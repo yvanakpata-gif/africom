@@ -3,42 +3,63 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>KREATIV AFRICA</title>
 <style>
-:root{--bg:#090711;--panel:#151020;--purple:#9b5cff;--orange:#ff8a3d;--white:#f8f5ff;--muted:#aaa2b8}
+:root{
+--bg:#090711;--panel:#151020;--purple:#984cff;
+--light:#c69aff;--orange:#ff8a3d;--white:#f8f5ff;
+--muted:#aaa2b8;--line:#30243d
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 7%;background:#100c19;border-bottom:1px solid #30213e;position:sticky;top:0;z-index:5}
-.logo{font-size:22px;font-weight:900;letter-spacing:1px;color:#c49aff}
-nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-button{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(120deg,#8c42ed,#bd68ff);color:white;font-weight:bold;cursor:pointer}
+header{height:auto;min-height:75px;padding:15px 5%;background:#100c19;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:10}
+.logo{font-size:21px;font-weight:900;color:var(--light);white-space:nowrap}
+nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav button{background:transparent;color:#ddd;padding:10px 12px}
+nav button.active,nav button:hover{background:#30203f;color:white}
+button{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(120deg,#8539e8,#bd68ff);color:white;font-weight:bold;cursor:pointer}
 button:hover{opacity:.85}
 button.secondary{background:#292137;border:1px solid #59436e}
-main{max-width:1150px;margin:auto;padding:35px 20px}
+button.danger{background:#612b3d}
+main{max-width:1150px;margin:auto;padding:30px 20px;min-height:75vh}
+.page{display:none;animation:appear .2s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .hero{padding:65px 35px;border-radius:25px;background:linear-gradient(120deg,#24123c,#11101e 65%,#402044);border:1px solid #53316d}
-.hero h1{font-size:clamp(34px,6vw,60px);margin:0 0 15px}
-.hero h1 span{color:#c18aff}
-.hero p{color:#d0c4df;line-height:1.7;max-width:600px}
-.section-title{margin:45px 0 20px;font-size:27px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:var(--panel);border:1px solid #30243d;border-radius:17px;padding:20px}
-.art{height:145px;border-radius:13px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#452064,#171323)}
-.card h3{margin-bottom:8px}
+.hero h1{font-size:clamp(35px,6vw,62px);margin:0 0 15px}
+.hero h1 span{color:var(--light)}
+.hero p{color:#d0c4df;line-height:1.7;max-width:650px}
+h2{font-size:28px}
+.section-title{margin:35px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px}
+.card h3{margin:12px 0 7px}
 .muted{color:var(--muted);font-size:14px;line-height:1.6}
+.art{height:150px;border-radius:12px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#452064,#171323)}
 .filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
 .filters button{background:#211a2d}
 .filters button.active{background:#8c42ed}
-.panel{background:var(--panel);border:1px solid #392748;border-radius:18px;padding:22px;margin-top:25px}
 input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0e0b16;border:1px solid #51405e;border-radius:9px;color:white;font-size:15px}
-textarea{min-height:90px;resize:vertical}
+textarea{min-height:95px;resize:vertical}
 label{font-size:14px;color:#d7c9e5}
-.auth{max-width:480px;margin:30px auto}
+.auth{max-width:520px;margin:25px auto}
 .hidden{display:none!important}
-.status{padding:12px;border-radius:9px;background:#211a2d;margin:12px 0;color:#d9c6f4;line-height:1.5}
-footer{text-align:center;color:#93899f;padding:35px 15px;border-top:1px solid #30213e;margin-top:50px}
-@media(max-width:650px){header{padding:15px;align-items:flex-start;gap:12px;flex-direction:column}nav{gap:13px}.hero{padding:35px 22px}}
+.status{padding:12px;border-radius:9px;background:#211a2d;margin:12px 0;color:#d9c6f4;line-height:1.5;overflow-wrap:anywhere}
+.post-image{width:100%;height:230px;object-fit:cover;border-radius:12px;background:#211a2d}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.post-actions button{padding:9px 12px}
+.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(130deg,#8c42ed,#ff8a3d);display:grid;place-items:center;font-size:24px;font-weight:bold}
+.creator-head{display:flex;align-items:center;gap:13px}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #59436e;border-radius:13px}
+footer{text-align:center;color:#93899f;padding:30px 15px;border-top:1px solid var(--line);margin-top:40px}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:750px){
+ header{align-items:flex-start;flex-direction:column}
+ nav{width:100%}
+ nav button{padding:9px}
+ .hero{padding:38px 22px}
+}
 </style>
 </head>
 <body>
@@ -46,118 +67,144 @@ footer{text-align:center;color:#93899f;padding:35px 15px;border-top:1px solid #3
 <header>
   <div class="logo">✦ KREATIV AFRICA</div>
   <nav>
-    <a href="#accueil">Accueil</a>
-    <a href="#decouvrir">Découvrir</a>
-    <a href="#createurs">Créateurs</a>
-    <a href="#communaute">Communauté</a>
-    <button id="openAuth">Mon compte</button>
+    <button class="active" data-page="home">Accueil</button>
+    <button data-page="discover">Découvrir</button>
+    <button data-page="creators">Créateurs</button>
+    <button data-page="publish">+ Publier</button>
+    <button data-page="account">Mon compte</button>
   </nav>
 </header>
 
 <main>
-<section class="hero" id="accueil">
-  <h1>Ton talent mérite <span>d'être vu.</span></h1>
-  <p>Une plateforme pour révéler les talents africains. Présente tes créations, découvre de nouveaux artistes et construis ta communauté.</p>
-  <button onclick="document.getElementById('authSection').scrollIntoView({behavior:'smooth'})">Rejoindre la communauté</button>
+
+<!-- ACCUEIL -->
+<section id="home" class="page active">
+  <div class="hero">
+    <h1>Ton talent mérite <span>d'être vu.</span></h1>
+    <p>Découvre les talents africains, présente tes créations et construis ta communauté créative.</p>
+    <button data-page="discover">Explorer les créations</button>
+    <button class="secondary" data-page="account">Rejoindre la communauté</button>
+  </div>
+  <h2 class="section-title">Bienvenue dans l'univers créatif africain</h2>
+  <div class="grid">
+    <div class="card"><div class="art">🎨</div><h3>Art et illustration</h3><p class="muted">Découvre les artistes et leurs univers.</p></div>
+    <div class="card"><div class="art">👗</div><h3>Mode africaine</h3><p class="muted">Explore les styles et les créateurs de mode.</p></div>
+    <div class="card"><div class="art">💡</div><h3>Design digital</h3><p class="muted">Découvre les créations numériques.</p></div>
+    <div class="card"><div class="art">🧵</div><h3>Artisanat</h3><p class="muted">Mets en lumière les savoir-faire.</p></div>
+  </div>
 </section>
 
-<section id="decouvrir">
-  <h2 class="section-title">Découvrir les créations</h2>
+<!-- DECOUVRIR -->
+<section id="discover" class="page">
+  <h2>Découvrir les créations</h2>
+  <p class="muted">Les créations publiées par les membres de KREATIV AFRICA.</p>
   <div class="filters">
     <button class="active" data-filter="all">Tout</button>
     <button data-filter="art">Art</button>
     <button data-filter="mode">Mode</button>
     <button data-filter="design">Design</button>
     <button data-filter="artisanat">Artisanat</button>
+    <button data-filter="autre">Autre</button>
   </div>
-  <div class="grid" id="gallery">
-    <article class="card" data-category="art">
-      <div class="art">🎨</div>
-      <h3>Art et couleurs</h3>
-      <p class="muted">Exemple de présentation artistique.</p>
-    </article>
-    <article class="card" data-category="mode">
-      <div class="art">👗</div>
-      <h3>Mode africaine</h3>
-      <p class="muted">Exemple de création vestimentaire.</p>
-    </article>
-    <article class="card" data-category="design">
-      <div class="art">💻</div>
-      <h3>Design digital</h3>
-      <p class="muted">Exemple de création numérique.</p>
-    </article>
-    <article class="card" data-category="artisanat">
-      <div class="art">🧵</div>
-      <h3>Artisanat créatif</h3>
-      <p class="muted">Exemple de savoir-faire artisanal.</p>
-    </article>
-  </div>
-  <p class="muted">Les créations ci-dessus sont des exemples de démonstration.</p>
-</section>
-
-<section id="createurs">
-  <h2 class="section-title">Les univers créatifs</h2>
-  <div class="grid">
-    <div class="card"><h3>🎨 Artistes</h3><p class="muted">Peinture, illustration et dessin.</p></div>
-    <div class="card"><h3>👕 Créateurs de mode</h3><p class="muted">Vêtements, accessoires et tendances.</p></div>
-    <div class="card"><h3>✨ Designers</h3><p class="muted">Graphisme, identité visuelle et numérique.</p></div>
-    <div class="card"><h3>🪡 Artisans</h3><p class="muted">Objets faits main et créations originales.</p></div>
+  <div id="postsGrid" class="grid">
+    <div class="empty">Chargement des créations...</div>
   </div>
 </section>
 
-<section id="authSection" class="panel auth">
-  <div id="authForms">
-    <h2>Rejoins KREATIV AFRICA</h2>
-    <p class="muted">Crée ton compte ou connecte-toi pour accéder à ton espace créateur.</p>
-    <div class="filters">
-      <button id="showSignup" class="active">Inscription</button>
-      <button id="showLogin" class="secondary">Connexion</button>
+<!-- CREATEURS -->
+<section id="creators" class="page">
+  <h2>Les créateurs</h2>
+  <p class="muted">Rencontre les membres de notre communauté.</p>
+  <div id="creatorsGrid" class="grid">
+    <div class="empty">Chargement des créateurs...</div>
+  </div>
+</section>
+
+<!-- PUBLICATION -->
+<section id="publish" class="page">
+  <h2>Publier une création</h2>
+  <p class="muted">Présente ton travail à la communauté.</p>
+  <div class="panel auth">
+    <form id="publishForm">
+      <label>Titre de la création</label>
+      <input id="postTitle" maxlength="100" required placeholder="Exemple : Ma nouvelle création">
+      <label>Description</label>
+      <textarea id="postDescription" maxlength="1000" placeholder="Présente ta création..."></textarea>
+      <label>Catégorie</label>
+      <select id="postCategory">
+        <option value="art">Art</option>
+        <option value="mode">Mode</option>
+        <option value="design">Design</option>
+        <option value="artisanat">Artisanat</option>
+        <option value="autre">Autre</option>
+      </select>
+      <label>Image de ta création</label>
+      <input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <p class="small">Formats acceptés : JPG, PNG et WEBP. Taille maximale : 5 Mo.</p>
+      <button type="submit">Publier ma création</button>
+    </form>
+    <div id="publishMessage" class="status">Connecte-toi pour publier une création.</div>
+  </div>
+</section>
+
+<!-- COMPTE -->
+<section id="account" class="page">
+  <div class="panel auth">
+    <div id="authForms">
+      <h2>Mon compte</h2>
+      <p class="muted">Crée ton compte ou connecte-toi à KREATIV AFRICA.</p>
+      <div class="filters">
+        <button id="showSignup" class="active">Inscription</button>
+        <button id="showLogin" class="secondary">Connexion</button>
+      </div>
+      <form id="signupForm">
+        <label>Ton nom</label>
+        <input id="signupName" type="text" required maxlength="80" placeholder="Nom complet">
+        <label>Adresse e-mail</label>
+        <input id="signupEmail" type="email" required placeholder="Adresse e-mail">
+        <label>Mot de passe</label>
+        <input id="signupPassword" type="password" minlength="6" required placeholder="Au moins 6 caractères">
+        <button type="submit">Créer mon compte</button>
+      </form>
+      <form id="loginForm" class="hidden">
+        <label>Adresse e-mail</label>
+        <input id="loginEmail" type="email" required placeholder="Adresse e-mail">
+        <label>Mot de passe</label>
+        <input id="loginPassword" type="password" required placeholder="Mot de passe">
+        <button type="submit">Me connecter</button>
+      </form>
+      <div id="authMessage" class="status">Bienvenue sur KREATIV AFRICA.</div>
     </div>
 
-    <form id="signupForm">
-      <label>Ton nom</label>
-      <input id="signupName" type="text" placeholder="Nom complet" required>
-      <label>Adresse e-mail</label>
-      <input id="signupEmail" type="email" placeholder="exemple@email.com" required>
-      <label>Mot de passe</label>
-      <input id="signupPassword" type="password" minlength="6" placeholder="Au moins 6 caractères" required>
-      <button type="submit">Créer mon compte</button>
-    </form>
-
-    <form id="loginForm" class="hidden">
-      <label>Adresse e-mail</label>
-      <input id="loginEmail" type="email" placeholder="exemple@email.com" required>
-      <label>Mot de passe</label>
-      <input id="loginPassword" type="password" placeholder="Ton mot de passe" required>
-      <button type="submit">Me connecter</button>
-    </form>
-    <div id="authMessage" class="status" aria-live="polite">Choisis inscription ou connexion.</div>
-  </div>
-
-  <div id="userArea" class="hidden">
-    <h2>Mon espace créateur</h2>
-    <p id="welcomeText"></p>
-    <form id="profileForm">
-      <label>Nom affiché</label>
-      <input id="profileName" type="text" placeholder="Ton nom">
-      <label>Nom d'utilisateur</label>
-      <input id="profileUsername" type="text" placeholder="Ton pseudo">
-      <label>Ta présentation</label>
-      <textarea id="profileBio" placeholder="Parle de tes créations..."></textarea>
-      <button type="submit">Enregistrer mon profil</button>
-    </form>
-    <div id="profileMessage" class="status" aria-live="polite"></div>
-    <button id="logoutButton" class="secondary">Déconnexion</button>
+    <div id="userArea" class="hidden">
+      <h2>Mon espace créateur</h2>
+      <p id="welcomeText" class="muted"></p>
+      <form id="profileForm">
+        <label>Nom affiché</label>
+        <input id="profileName" maxlength="80" placeholder="Ton nom">
+        <label>Nom d'utilisateur</label>
+        <input id="profileUsername" maxlength="30" placeholder="Ton pseudo">
+        <label>Ta présentation</label>
+        <textarea id="profileBio" maxlength="500" placeholder="Parle de tes créations..."></textarea>
+        <button type="submit">Enregistrer mon profil</button>
+      </form>
+      <div id="profileMessage" class="status"></div>
+      <button id="viewMyProfile" class="secondary">Voir mon profil public</button>
+      <button id="logoutButton" class="secondary">Déconnexion</button>
+    </div>
   </div>
 </section>
 
-<section id="communaute">
-  <h2 class="section-title">Une communauté de talents</h2>
-  <div class="panel">
-    <h3>🌍 L'Afrique crée, le monde découvre.</h3>
-    <p class="muted">KREATIV AFRICA veut donner de la visibilité aux artistes, artisans, designers et créateurs africains.</p>
+<!-- PROFIL PUBLIC -->
+<section id="publicProfile" class="page">
+  <button class="secondary" data-page="creators">← Retour aux créateurs</button>
+  <div id="publicProfileContent" class="panel" style="margin-top:20px">
+    <div class="empty">Choisis un créateur pour voir son profil.</div>
   </div>
+  <h2 class="section-title">Ses créations</h2>
+  <div id="publicPosts" class="grid"></div>
 </section>
+
 </main>
 
 <footer>© 2026 KREATIV AFRICA — Les talents africains ont leur espace.</footer>
@@ -170,178 +217,433 @@ const SUPABASE_URL = 'https://hjaxpjuxoqtgquumqybt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
-const authMessage = $('authMessage');
 
-function message(text) {
-  authMessage.textContent = text;
+let currentUser = null;
+let currentFilter = 'all';
+let selectedCreator = null;
+let allPosts = [];
+
+function escapeHTML(value=''){
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
 }
 
-function showForm(type) {
-  $('signupForm').classList.toggle('hidden', type !== 'signup');
-  $('loginForm').classList.toggle('hidden', type !== 'login');
-  $('showSignup').classList.toggle('active', type === 'signup');
-  $('showLogin').classList.toggle('active', type === 'login');
-  $('showSignup').classList.toggle('secondary', type !== 'signup');
-  $('showLogin').classList.toggle('secondary', type !== 'login');
-  message(type === 'signup' ? 'Crée ton compte créateur.' : 'Connecte-toi à ton espace.');
-}
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = $(name);
+  if(target) target.classList.add('active');
 
-$('showSignup').addEventListener('click', () => showForm('signup'));
-$('showLogin').addEventListener('click', () => showForm('login'));
-
-$('openAuth').addEventListener('click', () => {
-  $('authSection').scrollIntoView({behavior:'smooth'});
-});
-
-$('signupForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  message('Création du compte en cours...');
-
-  const fullName = $('signupName').value.trim();
-  const email = $('signupEmail').value.trim();
-  const password = $('signupPassword').value;
-
-  const {data, error} = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {full_name: fullName}
-    }
+  document.querySelectorAll('nav [data-page]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===name);
   });
 
-  if (error) {
-    message('Erreur : ' + error.message);
-    return;
-  }
+  window.scrollTo({top:0,behavior:'smooth'});
 
-  if (data.session) {
-    message('Compte créé ! Ton espace est prêt.');
+  if(name==='discover') loadPosts();
+  if(name==='creators') loadCreators();
+  if(name==='publish' && !currentUser){
+    $('publishMessage').textContent='Connecte-toi dans Mon compte avant de publier.';
+  }
+}
+
+document.querySelectorAll('[data-page]').forEach(button=>{
+  button.addEventListener('click',()=>showPage(button.dataset.page));
+});
+
+function setAuthMessage(text){$('authMessage').textContent=text;}
+
+function showForm(type){
+  $('signupForm').classList.toggle('hidden',type!=='signup');
+  $('loginForm').classList.toggle('hidden',type!=='login');
+  $('showSignup').classList.toggle('active',type==='signup');
+  $('showLogin').classList.toggle('active',type==='login');
+  $('showSignup').classList.toggle('secondary',type!=='signup');
+  $('showLogin').classList.toggle('secondary',type!=='login');
+  setAuthMessage(type==='signup'?'Crée ton compte créateur.':'Connecte-toi à ton espace.');
+}
+
+$('showSignup').addEventListener('click',()=>showForm('signup'));
+$('showLogin').addEventListener('click',()=>showForm('login'));
+
+$('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  setAuthMessage('Création du compte en cours...');
+
+  const fullName=$('signupName').value.trim();
+  const email=$('signupEmail').value.trim();
+  const password=$('signupPassword').value;
+
+  const {data,error}=await supabase.auth.signUp({
+    email,password,options:{data:{full_name:fullName}}
+  });
+
+  if(error){setAuthMessage('Erreur : '+error.message);return;}
+
+  if(data.session){
+    setAuthMessage('Compte créé avec succès !');
     await refreshUser(data.session.user);
-  } else {
-    message('Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.');
+  }else{
+    setAuthMessage('Compte créé. Vérifie ton e-mail pour confirmer ton adresse, puis connecte-toi.');
     showForm('login');
   }
 });
 
-$('loginForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  message('Connexion en cours...');
-
-  const {data, error} = await supabase.auth.signInWithPassword({
-    email: $('loginEmail').value.trim(),
-    password: $('loginPassword').value
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  setAuthMessage('Connexion en cours...');
+  const {data,error}=await supabase.auth.signInWithPassword({
+    email:$('loginEmail').value.trim(),
+    password:$('loginPassword').value
   });
-
-  if (error) {
-    message('Erreur : ' + error.message);
-    return;
-  }
-
+  if(error){setAuthMessage('Erreur : '+error.message);return;}
   await refreshUser(data.user);
 });
 
-async function refreshUser(user) {
-  if (!user) return;
-
+async function refreshUser(user){
+  if(!user)return;
+  currentUser=user;
   $('authForms').classList.add('hidden');
   $('userArea').classList.remove('hidden');
-  $('welcomeText').textContent = 'Bienvenue dans ton espace, ' + (user.user_metadata?.full_name || user.email);
+  $('welcomeText').textContent='Bienvenue dans ton espace, '+(user.user_metadata?.full_name||user.email);
 
-  const {data: profile, error} = await supabase
-    .from('profiles')
-    .select('full_name, username, bio')
-    .eq('id', user.id)
-    .maybeSingle();
+  const {data:profile,error}=await supabase.from('profiles')
+    .select('full_name,username,bio').eq('id',user.id).maybeSingle();
 
-  if (error) {
-    $('profileMessage').textContent = 'Impossible de charger le profil : ' + error.message;
+  if(error){
+    $('profileMessage').textContent='Erreur de chargement : '+error.message;
     return;
   }
 
-  $('profileName').value = profile?.full_name || user.user_metadata?.full_name || '';
-  $('profileUsername').value = profile?.username || '';
-  $('profileBio').value = profile?.bio || '';
+  $('profileName').value=profile?.full_name||user.user_metadata?.full_name||'';
+  $('profileUsername').value=profile?.username||'';
+  $('profileBio').value=profile?.bio||'';
 
-  if (!profile) {
-    const {error: insertError} = await supabase.from('profiles').insert({
-      id: user.id,
-      full_name: user.user_metadata?.full_name || ''
+  if(!profile){
+    const {error:insertError}=await supabase.from('profiles').insert({
+      id:user.id,full_name:user.user_metadata?.full_name||''
     });
-
-    if (insertError) {
-      $('profileMessage').textContent = 'Compte connecté, mais le profil n’a pas pu être initialisé : ' + insertError.message;
-    } else {
-      $('profileMessage').textContent = 'Ton profil est prêt. Tu peux le compléter.';
-    }
-  } else {
-    $('profileMessage').textContent = 'Ton profil est chargé.';
+    if(insertError)$('profileMessage').textContent='Erreur : '+insertError.message;
+    else $('profileMessage').textContent='Ton profil est prêt. Complète-le !';
+  }else{
+    $('profileMessage').textContent='Ton profil est chargé.';
   }
 }
 
-$('profileForm').addEventListener('submit', async event => {
-  event.preventDefault();
+$('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){$('profileMessage').textContent='Connecte-toi d’abord.';return;}
 
-  const {data: userData} = await supabase.auth.getUser();
-  const user = userData.user;
-
-  if (!user) {
-    $('profileMessage').textContent = 'Reconnecte-toi pour modifier ton profil.';
-    return;
-  }
-
-  const username = $('profileUsername').value.trim();
-
-  const {error} = await supabase.from('profiles').upsert({
-    id: user.id,
-    full_name: $('profileName').value.trim(),
-    username: username || null,
-    bio: $('profileBio').value.trim()
+  const username=$('profileUsername').value.trim().toLowerCase();
+  const {error}=await supabase.from('profiles').upsert({
+    id:currentUser.id,
+    full_name:$('profileName').value.trim(),
+    username:username||null,
+    bio:$('profileBio').value.trim()
   });
 
-  $('profileMessage').textContent = error
-    ? 'Erreur : ' + error.message
-    : 'Profil enregistré avec succès !';
+  $('profileMessage').textContent=error?'Erreur : '+error.message:'Profil enregistré avec succès !';
 });
 
-$('logoutButton').addEventListener('click', async () => {
-  const {error} = await supabase.auth.signOut();
-  if (error) {
-    $('profileMessage').textContent = 'Erreur : ' + error.message;
-    return;
-  }
+$('logoutButton').addEventListener('click',async()=>{
+  const {error}=await supabase.auth.signOut();
+  if(error){$('profileMessage').textContent=error.message;return;}
+  currentUser=null;
   $('userArea').classList.add('hidden');
   $('authForms').classList.remove('hidden');
   showForm('login');
+  showPage('home');
 });
 
-supabase.auth.onAuthStateChange((event, session) => {
-  if (session?.user) {
+$('viewMyProfile').addEventListener('click',()=>{
+  if(currentUser) openPublicProfile(currentUser.id);
+});
+
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN' && session?.user){
+    currentUser=session.user;
+    $('authForms').classList.add('hidden');
+    $('userArea').classList.remove('hidden');
     refreshUser(session.user);
-  } else if (event === 'SIGNED_OUT') {
+  }
+  if(event==='SIGNED_OUT'){
+    currentUser=null;
     $('userArea').classList.add('hidden');
     $('authForms').classList.remove('hidden');
   }
 });
 
-const {data: initialSession} = await supabase.auth.getSession();
-if (initialSession.session?.user) {
-  await refreshUser(initialSession.session.user);
+const {data:sessionData}=await supabase.auth.getSession();
+if(sessionData.session?.user) await refreshUser(sessionData.session.user);
+
+// PUBLICATIONS
+function postCard(post){
+  const owner=post.profiles?.full_name||'Créateur';
+  const likes=post.likeCount||0;
+  const liked=post.likedByMe;
+  return `
+  <article class="card">
+    <img class="post-image" src="${escapeHTML(post.image_url)}" alt="${escapeHTML(post.title)}">
+    <h3>${escapeHTML(post.title)}</h3>
+    <p class="muted">${escapeHTML(post.description||'')}</p>
+    <p class="small">Par ${escapeHTML(owner)} · ${escapeHTML(post.category||'autre')}</p>
+    <div class="post-actions">
+      <button class="${liked?'':'secondary'}" data-like="${post.id}">${liked?'♥':'♡'} ${likes} J'aime</button>
+      <button class="secondary" data-creator="${post.user_id}">Voir le créateur</button>
+    </div>
+  </article>`;
 }
 
-// Filtres de la galerie
-document.querySelectorAll('[data-filter]').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
-    button.classList.add('active');
+async function loadPosts(){
+  $('postsGrid').innerHTML='<div class="empty">Chargement des créations...</div>';
 
-    const filter = button.dataset.filter;
-    document.querySelectorAll('#gallery [data-category]').forEach(card => {
-      card.classList.toggle('hidden', filter !== 'all' && card.dataset.category !== filter);
-    });
+  const {data:posts,error}=await supabase.from('posts')
+    .select('id,user_id,title,description,image_url,category,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    $('postsGrid').innerHTML='<div class="empty">Erreur : '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  const ids=[...new Set((posts||[]).map(p=>p.user_id))];
+  let profiles=[];
+  if(ids.length){
+    const result=await supabase.from('profiles').select('id,full_name').in('id',ids);
+    profiles=result.data||[];
+  }
+
+  const {data:likes}=await supabase.from('post_likes').select('post_id,user_id');
+  allPosts=(posts||[]).map(post=>{
+    const profile=profiles.find(p=>p.id===post.user_id);
+    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
+    return {
+      ...post,profiles:profile,
+      likeCount:postLikes.length,
+      likedByMe:!!currentUser&&postLikes.some(l=>l.user_id===currentUser.id)
+    };
+  });
+
+  renderPosts();
+}
+
+function renderPosts(){
+  const filtered=allPosts.filter(p=>currentFilter==='all'||p.category===currentFilter);
+  $('postsGrid').innerHTML=filtered.length
+    ?filtered.map(postCard).join('')
+    :'<div class="empty">Aucune création publiée dans cette catégorie pour le moment.</div>';
+}
+
+document.querySelectorAll('[data-filter]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    currentFilter=button.dataset.filter;
+    renderPosts();
   });
 });
+
+// Actions J'aime et profil
+document.addEventListener('click',async e=>{
+  const likeButton=e.target.closest('[data-like]');
+  if(likeButton){
+    if(!currentUser){alert('Connecte-toi pour aimer une création.');showPage('account');return;}
+    const postId=likeButton.dataset.like;
+    const post=allPosts.find(p=>p.id===postId);
+    if(!post)return;
+
+    if(post.likedByMe){
+      const {error}=await supabase.from('post_likes')
+        .delete().eq('post_id',postId).eq('user_id',currentUser.id);
+      if(error){alert(error.message);return;}
+    }else{
+      const {error}=await supabase.from('post_likes').insert({
+        post_id:postId,user_id:currentUser.id
+      });
+      if(error){alert(error.message);return;}
+    }
+    await loadPosts();
+    return;
+  }
+
+  const creatorButton=e.target.closest('[data-creator]');
+  if(creatorButton)openPublicProfile(creatorButton.dataset.creator);
+
+  const followButton=e.target.closest('[data-follow]');
+  if(followButton)toggleFollow(followButton.dataset.follow);
+});
+
+// CRÉATEURS
+async function loadCreators(){
+  $('creatorsGrid').innerHTML='<div class="empty">Chargement...</div>';
+  const {data:profiles,error}=await supabase.from('profiles')
+    .select('id,full_name,username,bio').order('created_at',{ascending:false});
+
+  if(error){
+    $('creatorsGrid').innerHTML='<div class="empty">Erreur : '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+  if(!profiles?.length){
+    $('creatorsGrid').innerHTML='<div class="empty">Aucun créateur pour le moment.</div>';
+    return;
+  }
+
+  let followRows=[];
+  if(currentUser){
+    const result=await supabase.from('follows').select('followed_id').eq('follower_id',currentUser.id);
+    followRows=result.data||[];
+  }
+
+  $('creatorsGrid').innerHTML=profiles.map(p=>{
+    const following=followRows.some(f=>f.followed_id===p.id);
+    return `<article class="card">
+      <div class="creator-head">
+        <div class="avatar">${escapeHTML((p.full_name||'C').charAt(0).toUpperCase())}</div>
+        <div><h3>${escapeHTML(p.full_name||'Créateur')}</h3>
+        <p class="small">@${escapeHTML(p.username||'createur')}</p></div>
+      </div>
+      <p class="muted">${escapeHTML(p.bio||'Créateur de KREATIV AFRICA.')}</p>
+      <div class="post-actions">
+        <button data-creator="${p.id}">Voir le profil</button>
+        ${currentUser&&currentUser.id!==p.id
+          ?`<button class="secondary" data-follow="${p.id}">${following?'Ne plus suivre':'Suivre'}</button>`:''}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// ABONNEMENTS
+async function toggleFollow(id){
+  if(!currentUser){alert('Connecte-toi pour suivre un créateur.');showPage('account');return;}
+  if(id===currentUser.id)return;
+
+  const {data:existing}=await supabase.from('follows').select('follower_id')
+    .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
+
+  let result;
+  if(existing){
+    result=await supabase.from('follows').delete()
+      .eq('follower_id',currentUser.id).eq('followed_id',id);
+  }else{
+    result=await supabase.from('follows').insert({
+      follower_id:currentUser.id,followed_id:id
+    });
+  }
+
+  if(result.error){alert('Erreur : '+result.error.message);return;}
+  await loadCreators();
+  if(selectedCreator===id) await openPublicProfile(id);
+}
+
+// PROFIL PUBLIC
+async function openPublicProfile(id){
+  selectedCreator=id;
+  showPage('publicProfile');
+  $('publicProfileContent').innerHTML='<div class="empty">Chargement du profil...</div>';
+  $('publicPosts').innerHTML='';
+
+  const {data:profile,error}=await supabase.from('profiles')
+    .select('id,full_name,username,bio').eq('id',id).maybeSingle();
+
+  if(error||!profile){
+    $('publicProfileContent').innerHTML='<div class="empty">Profil introuvable.</div>';
+    return;
+  }
+
+  const [{count:followers},{count:following},{data:posts}] = await Promise.all([
+    supabase.from('follows').select('*',{count:'exact',head:true}).eq('followed_id',id),
+    supabase.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id),
+    supabase.from('posts').select('id,user_id,title,description,image_url,category,created_at')
+      .eq('user_id',id).order('created_at',{ascending:false})
+  ]);
+
+  let isFollowing=false;
+  if(currentUser&&currentUser.id!==id){
+    const {data}=await supabase.from('follows').select('follower_id')
+      .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
+    isFollowing=!!data;
+  }
+
+  $('publicProfileContent').innerHTML=`
+    <div class="creator-head">
+      <div class="avatar">${escapeHTML((profile.full_name||'C').charAt(0).toUpperCase())}</div>
+      <div><h2>${escapeHTML(profile.full_name||'Créateur')}</h2>
+      <p class="muted">@${escapeHTML(profile.username||'createur')}</p></div>
+    </div>
+    <p>${escapeHTML(profile.bio||'Bienvenue sur mon profil créateur.')}</p>
+    <p class="muted">${followers||0} abonnés · ${following||0} abonnements · ${(posts||[]).length} créations</p>
+    ${currentUser&&currentUser.id!==id
+      ?`<button data-follow="${id}">${isFollowing?'Ne plus suivre':'Suivre ce créateur'}</button>`:''}
+  `;
+
+  const postIds=(posts||[]).map(p=>p.id);
+  let likes=[];
+  if(postIds.length){
+    const result=await supabase.from('post_likes').select('post_id,user_id').in('post_id',postIds);
+    likes=result.data||[];
+  }
+  const cards=(posts||[]).map(p=>{
+    const pl=likes.filter(l=>l.post_id===p.id);
+    return postCard({...p,profiles:profile,likeCount:pl.length,
+      likedByMe:!!currentUser&&pl.some(l=>l.user_id===currentUser.id)});
+  });
+  $('publicPosts').innerHTML=cards.length?cards.join(''):'<div class="empty">Ce créateur n’a pas encore publié de création.</div>';
+}
+
+// PUBLICATION ET STOCKAGE
+$('publishForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!currentUser){
+    $('publishMessage').textContent='Connecte-toi avant de publier.';
+    return;
+  }
+
+  const file=$('postImage').files[0];
+  if(!file){$('publishMessage').textContent='Choisis une image.';return;}
+  if(file.size>5*1024*1024){
+    $('publishMessage').textContent='Image trop volumineuse. Maximum : 5 Mo.';
+    return;
+  }
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    $('publishMessage').textContent='Format non accepté.';
+    return;
+  }
+
+  $('publishMessage').textContent='Envoi de ta création...';
+  const extension=file.name.split('.').pop().toLowerCase();
+  const filePath=`${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+  const {error:uploadError}=await supabase.storage.from('creations')
+    .upload(filePath,file,{contentType:file.type,upsert:false});
+
+  if(uploadError){
+    $('publishMessage').textContent='Erreur image : '+uploadError.message;
+    return;
+  }
+
+  const {data:urlData}=supabase.storage.from('creations').getPublicUrl(filePath);
+
+  const {error:postError}=await supabase.from('posts').insert({
+    user_id:currentUser.id,
+    title:$('postTitle').value.trim(),
+    description:$('postDescription').value.trim(),
+    category:$('postCategory').value,
+    image_url:urlData.publicUrl
+  });
+
+  if(postError){
+    $('publishMessage').textContent='Erreur publication : '+postError.message;
+    return;
+  }
+
+  $('publishForm').reset();
+  $('publishMessage').textContent='Ta création a été publiée avec succès !';
+  showPage('discover');
+});
+
+// Page de démarrage
+showPage('home');
 </script>
 </body>
 </html>
