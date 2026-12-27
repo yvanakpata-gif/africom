@@ -6,155 +6,342 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KREATIV AFRICA</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#090812;color:white;font-family:Arial,sans-serif}
-header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292238;position:sticky;top:0;background:#0c0a16;z-index:5}
-.logo{font-size:23px;font-weight:900;color:#bd80ff}
-.logo span{color:white}
-button{cursor:pointer;border:0;border-radius:9px;padding:12px 17px;font-weight:bold}
-.primary{background:#a34cff;color:white}
-nav{display:flex;gap:20px}
-nav a{color:#c9c2d5;text-decoration:none;font-size:14px}
-nav a:hover{color:#c184ff}
-main{max-width:1200px;margin:auto;padding:35px 22px}
-.hero{padding:55px 35px;border-radius:22px;background:linear-gradient(115deg,#32105d,#15102c 65%,#5a2080);margin-bottom:35px}
-.hero small{color:#e2baff;letter-spacing:3px}
-.hero h1{font-size:clamp(32px,6vw,58px);max-width:700px;margin:18px 0}
-.hero p{color:#e0d6ed;line-height:1.7;max-width:550px;margin-bottom:22px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 18px}
-.section-title h2{font-size:23px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-.filter{background:#1c1828;color:#ddd0ee;border:1px solid #383047}
-.filter.active{background:#9d45ed;color:white}
-.gallery{columns:3 230px;column-gap:17px}
-.card{break-inside:avoid;margin-bottom:17px;background:#171321;border:1px solid #292238;border-radius:15px;overflow:hidden}
-.art{height:190px;display:flex;align-items:center;justify-content:center;font-size:65px}
-.art.one{background:linear-gradient(135deg,#53206e,#e36c8b)}
-.art.two{background:linear-gradient(135deg,#103d52,#27b5a2)}
-.art.three{background:linear-gradient(135deg,#43265f,#e6a34b)}
-.art.four{background:linear-gradient(135deg,#25265e,#7d8bf5)}
-.art.five{background:linear-gradient(135deg,#6b263e,#ee916b)}
-.art.six{background:linear-gradient(135deg,#20503c,#9bc77b)}
-.card-content{padding:15px}
-.card-content h3{font-size:16px;margin-bottom:7px}
-.card-content p{font-size:13px;color:#aaa1b7}
-.creator{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.creator span{font-size:12px;color:#c7a5ee}
-.like{background:#292035;color:white;padding:8px 12px}
-.like.liked{background:#7d2c9f}
-footer{text-align:center;color:#81778e;padding:35px;border-top:1px solid #292238;margin-top:50px}
-.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
-.modal-box{background:#191425;border:1px solid #65408a;padding:25px;border-radius:18px;width:100%;max-width:430px}
-.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:13px;margin:9px 0;background:#0d0a16;border:1px solid #41334e;border-radius:8px;color:white}
-.modal-box h2{margin-bottom:15px}
-.close{float:right;background:#33263f;color:white}
-@media(max-width:650px){header{padding:17px;flex-wrap:wrap;gap:15px}nav{order:3;width:100%;justify-content:space-between}.hero{padding:35px 22px}}
+:root{--bg:#090711;--panel:#151020;--purple:#9b5cff;--orange:#ff8a3d;--white:#f8f5ff;--muted:#aaa2b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 7%;background:#100c19;border-bottom:1px solid #30213e;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px;color:#c49aff}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+button{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(120deg,#8c42ed,#bd68ff);color:white;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+button.secondary{background:#292137;border:1px solid #59436e}
+main{max-width:1150px;margin:auto;padding:35px 20px}
+.hero{padding:65px 35px;border-radius:25px;background:linear-gradient(120deg,#24123c,#11101e 65%,#402044);border:1px solid #53316d}
+.hero h1{font-size:clamp(34px,6vw,60px);margin:0 0 15px}
+.hero h1 span{color:#c18aff}
+.hero p{color:#d0c4df;line-height:1.7;max-width:600px}
+.section-title{margin:45px 0 20px;font-size:27px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid #30243d;border-radius:17px;padding:20px}
+.art{height:145px;border-radius:13px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#452064,#171323)}
+.card h3{margin-bottom:8px}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+.filters button{background:#211a2d}
+.filters button.active{background:#8c42ed}
+.panel{background:var(--panel);border:1px solid #392748;border-radius:18px;padding:22px;margin-top:25px}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0e0b16;border:1px solid #51405e;border-radius:9px;color:white;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-size:14px;color:#d7c9e5}
+.auth{max-width:480px;margin:30px auto}
+.hidden{display:none!important}
+.status{padding:12px;border-radius:9px;background:#211a2d;margin:12px 0;color:#d9c6f4;line-height:1.5}
+footer{text-align:center;color:#93899f;padding:35px 15px;border-top:1px solid #30213e;margin-top:50px}
+@media(max-width:650px){header{padding:15px;align-items:flex-start;gap:12px;flex-direction:column}nav{gap:13px}.hero{padding:35px 22px}}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">KREATIV<span> AFRICA</span></div>
-<nav>
-<a href="#accueil">Accueil</a>
-<a href="#galerie">Découvrir</a>
-<a href="#createurs">Créateurs</a>
-</nav>
-<button class="primary" onclick="ouvrir()">+ Publier</button>
+  <div class="logo">✦ KREATIV AFRICA</div>
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#decouvrir">Découvrir</a>
+    <a href="#createurs">Créateurs</a>
+    <a href="#communaute">Communauté</a>
+    <button id="openAuth">Mon compte</button>
+  </nav>
 </header>
 
 <main>
 <section class="hero" id="accueil">
-<small>LA CRÉATIVITÉ AFRICAINE</small>
-<h1>Ton talent mérite d'être vu.</h1>
-<p>Découvre les artistes, les designers, les artisans et les créateurs qui font bouger l'Afrique.</p>
-<button class="primary" onclick="document.getElementById('galerie').scrollIntoView({behavior:'smooth'})">Explorer les créations →</button>
+  <h1>Ton talent mérite <span>d'être vu.</span></h1>
+  <p>Une plateforme pour révéler les talents africains. Présente tes créations, découvre de nouveaux artistes et construis ta communauté.</p>
+  <button onclick="document.getElementById('authSection').scrollIntoView({behavior:'smooth'})">Rejoindre la communauté</button>
 </section>
 
-<section id="galerie">
-<div class="section-title">
-<h2>À découvrir</h2>
-<span style="color:#b98be8">L'univers des créateurs</span>
-</div>
-<div class="filters">
-<button class="filter active" onclick="filtrer('Tout',this)">Tout</button>
-<button class="filter" onclick="filtrer('Art',this)">Art</button>
-<button class="filter" onclick="filtrer('Mode',this)">Mode</button>
-<button class="filter" onclick="filtrer('Design',this)">Design</button>
-<button class="filter" onclick="filtrer('Artisanat',this)">Artisanat</button>
-</div>
+<section id="decouvrir">
+  <h2 class="section-title">Découvrir les créations</h2>
+  <div class="filters">
+    <button class="active" data-filter="all">Tout</button>
+    <button data-filter="art">Art</button>
+    <button data-filter="mode">Mode</button>
+    <button data-filter="design">Design</button>
+    <button data-filter="artisanat">Artisanat</button>
+  </div>
+  <div class="grid" id="gallery">
+    <article class="card" data-category="art">
+      <div class="art">🎨</div>
+      <h3>Art et couleurs</h3>
+      <p class="muted">Exemple de présentation artistique.</p>
+    </article>
+    <article class="card" data-category="mode">
+      <div class="art">👗</div>
+      <h3>Mode africaine</h3>
+      <p class="muted">Exemple de création vestimentaire.</p>
+    </article>
+    <article class="card" data-category="design">
+      <div class="art">💻</div>
+      <h3>Design digital</h3>
+      <p class="muted">Exemple de création numérique.</p>
+    </article>
+    <article class="card" data-category="artisanat">
+      <div class="art">🧵</div>
+      <h3>Artisanat créatif</h3>
+      <p class="muted">Exemple de savoir-faire artisanal.</p>
+    </article>
+  </div>
+  <p class="muted">Les créations ci-dessus sont des exemples de démonstration.</p>
+</section>
 
-<div class="gallery" id="galerie-cartes">
-<article class="card" data-type="Art">
-<div class="art one">🎨</div>
-<div class="card-content"><h3>Couleurs d'Afrique</h3><p>Une expression artistique originale.</p><div class="creator"><span>Par Créateur 01</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-<article class="card" data-type="Mode">
-<div class="art two">👗</div>
-<div class="card-content"><h3>Mode africaine</h3><p>La tradition rencontre le moderne.</p><div class="creator"><span>Par Créateur 02</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-<article class="card" data-type="Design">
-<div class="art three">✨</div>
-<div class="card-content"><h3>Design créatif</h3><p>Une vision nouvelle du design.</p><div class="creator"><span>Par Créateur 03</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-<article class="card" data-type="Artisanat">
-<div class="art four">🧵</div>
-<div class="card-content"><h3>Artisanat moderne</h3><p>Le savoir-faire africain à l'honneur.</p><div class="creator"><span>Par Créateur 04</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-<article class="card" data-type="Art">
-<div class="art five">🖼️</div>
-<div class="card-content"><h3>Vision artistique</h3><p>Des idées qui racontent une histoire.</p><div class="creator"><span>Par Créateur 05</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-<article class="card" data-type="Design">
-<div class="art six">💡</div>
-<div class="card-content"><h3>Nouvelle inspiration</h3><p>La créativité sans frontières.</p><div class="creator"><span>Par Créateur 06</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
-</article>
-</div>
+<section id="createurs">
+  <h2 class="section-title">Les univers créatifs</h2>
+  <div class="grid">
+    <div class="card"><h3>🎨 Artistes</h3><p class="muted">Peinture, illustration et dessin.</p></div>
+    <div class="card"><h3>👕 Créateurs de mode</h3><p class="muted">Vêtements, accessoires et tendances.</p></div>
+    <div class="card"><h3>✨ Designers</h3><p class="muted">Graphisme, identité visuelle et numérique.</p></div>
+    <div class="card"><h3>🪡 Artisans</h3><p class="muted">Objets faits main et créations originales.</p></div>
+  </div>
+</section>
+
+<section id="authSection" class="panel auth">
+  <div id="authForms">
+    <h2>Rejoins KREATIV AFRICA</h2>
+    <p class="muted">Crée ton compte ou connecte-toi pour accéder à ton espace créateur.</p>
+    <div class="filters">
+      <button id="showSignup" class="active">Inscription</button>
+      <button id="showLogin" class="secondary">Connexion</button>
+    </div>
+
+    <form id="signupForm">
+      <label>Ton nom</label>
+      <input id="signupName" type="text" placeholder="Nom complet" required>
+      <label>Adresse e-mail</label>
+      <input id="signupEmail" type="email" placeholder="exemple@email.com" required>
+      <label>Mot de passe</label>
+      <input id="signupPassword" type="password" minlength="6" placeholder="Au moins 6 caractères" required>
+      <button type="submit">Créer mon compte</button>
+    </form>
+
+    <form id="loginForm" class="hidden">
+      <label>Adresse e-mail</label>
+      <input id="loginEmail" type="email" placeholder="exemple@email.com" required>
+      <label>Mot de passe</label>
+      <input id="loginPassword" type="password" placeholder="Ton mot de passe" required>
+      <button type="submit">Me connecter</button>
+    </form>
+    <div id="authMessage" class="status" aria-live="polite">Choisis inscription ou connexion.</div>
+  </div>
+
+  <div id="userArea" class="hidden">
+    <h2>Mon espace créateur</h2>
+    <p id="welcomeText"></p>
+    <form id="profileForm">
+      <label>Nom affiché</label>
+      <input id="profileName" type="text" placeholder="Ton nom">
+      <label>Nom d'utilisateur</label>
+      <input id="profileUsername" type="text" placeholder="Ton pseudo">
+      <label>Ta présentation</label>
+      <textarea id="profileBio" placeholder="Parle de tes créations..."></textarea>
+      <button type="submit">Enregistrer mon profil</button>
+    </form>
+    <div id="profileMessage" class="status" aria-live="polite"></div>
+    <button id="logoutButton" class="secondary">Déconnexion</button>
+  </div>
+</section>
+
+<section id="communaute">
+  <h2 class="section-title">Une communauté de talents</h2>
+  <div class="panel">
+    <h3>🌍 L'Afrique crée, le monde découvre.</h3>
+    <p class="muted">KREATIV AFRICA veut donner de la visibilité aux artistes, artisans, designers et créateurs africains.</p>
+  </div>
 </section>
 </main>
 
-<footer id="createurs">KREATIV AFRICA © 2026 — Les talents africains ont leur place.</footer>
+<footer>© 2026 KREATIV AFRICA — Les talents africains ont leur espace.</footer>
 
-<div class="modal" id="publication">
-<div class="modal-box">
-<button class="close" onclick="fermer()">Fermer ✕</button>
-<h2>Publier une création</h2>
-<input id="nom" placeholder="Titre de ta création">
-<textarea id="description" placeholder="Présente ta création"></textarea>
-<select id="categorie">
-<option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option>
-</select>
-<button class="primary" onclick="publier()">Publier</button>
-</div>
-</div>
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-<script>
-function ouvrir(){document.getElementById('publication').style.display='flex'}
-function fermer(){document.getElementById('publication').style.display='none'}
-function aimer(b){b.classList.toggle('liked');b.textContent=b.classList.contains('liked')?'♥ Aimé':'♡ J’aime'}
-function filtrer(type,b){
-document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
-b.classList.add('active');
-document.querySelectorAll('.card').forEach(c=>{
-c.style.display=(type==='Tout'||c.dataset.type===type)?'':'none';
+const SUPABASE_URL = 'https://hjaxpjuxoqtgquumqybt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const authMessage = $('authMessage');
+
+function message(text) {
+  authMessage.textContent = text;
+}
+
+function showForm(type) {
+  $('signupForm').classList.toggle('hidden', type !== 'signup');
+  $('loginForm').classList.toggle('hidden', type !== 'login');
+  $('showSignup').classList.toggle('active', type === 'signup');
+  $('showLogin').classList.toggle('active', type === 'login');
+  $('showSignup').classList.toggle('secondary', type !== 'signup');
+  $('showLogin').classList.toggle('secondary', type !== 'login');
+  message(type === 'signup' ? 'Crée ton compte créateur.' : 'Connecte-toi à ton espace.');
+}
+
+$('showSignup').addEventListener('click', () => showForm('signup'));
+$('showLogin').addEventListener('click', () => showForm('login'));
+
+$('openAuth').addEventListener('click', () => {
+  $('authSection').scrollIntoView({behavior:'smooth'});
 });
+
+$('signupForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  message('Création du compte en cours...');
+
+  const fullName = $('signupName').value.trim();
+  const email = $('signupEmail').value.trim();
+  const password = $('signupPassword').value;
+
+  const {data, error} = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {full_name: fullName}
+    }
+  });
+
+  if (error) {
+    message('Erreur : ' + error.message);
+    return;
+  }
+
+  if (data.session) {
+    message('Compte créé ! Ton espace est prêt.');
+    await refreshUser(data.session.user);
+  } else {
+    message('Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.');
+    showForm('login');
+  }
+});
+
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  message('Connexion en cours...');
+
+  const {data, error} = await supabase.auth.signInWithPassword({
+    email: $('loginEmail').value.trim(),
+    password: $('loginPassword').value
+  });
+
+  if (error) {
+    message('Erreur : ' + error.message);
+    return;
+  }
+
+  await refreshUser(data.user);
+});
+
+async function refreshUser(user) {
+  if (!user) return;
+
+  $('authForms').classList.add('hidden');
+  $('userArea').classList.remove('hidden');
+  $('welcomeText').textContent = 'Bienvenue dans ton espace, ' + (user.user_metadata?.full_name || user.email);
+
+  const {data: profile, error} = await supabase
+    .from('profiles')
+    .select('full_name, username, bio')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    $('profileMessage').textContent = 'Impossible de charger le profil : ' + error.message;
+    return;
+  }
+
+  $('profileName').value = profile?.full_name || user.user_metadata?.full_name || '';
+  $('profileUsername').value = profile?.username || '';
+  $('profileBio').value = profile?.bio || '';
+
+  if (!profile) {
+    const {error: insertError} = await supabase.from('profiles').insert({
+      id: user.id,
+      full_name: user.user_metadata?.full_name || ''
+    });
+
+    if (insertError) {
+      $('profileMessage').textContent = 'Compte connecté, mais le profil n’a pas pu être initialisé : ' + insertError.message;
+    } else {
+      $('profileMessage').textContent = 'Ton profil est prêt. Tu peux le compléter.';
+    }
+  } else {
+    $('profileMessage').textContent = 'Ton profil est chargé.';
+  }
 }
-function publier(){
-let nom=document.getElementById('nom').value.trim();
-let desc=document.getElementById('description').value.trim();
-let cat=document.getElementById('categorie').value;
-if(!nom||!desc){alert('Remplis le titre et la description.');return}
-let carte=document.createElement('article');
-carte.className='card';
-carte.dataset.type=cat;
-carte.innerHTML='<div class="art three">🌟</div><div class="card-content"><h3></h3><p></p><div class="creator"><span>Nouvelle création</span><button class="like" onclick="aimer(this)">♡ J’aime</button></div></div>';
-carte.querySelector('h3').textContent=nom;
-carte.querySelector('p').textContent=desc;
-document.getElementById('galerie-cartes').prepend(carte);
-document.getElementById('nom').value='';
-document.getElementById('description').value='';
-fermer();
-document.getElementById('galerie').scrollIntoView({behavior:'smooth'});
+
+$('profileForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const {data: userData} = await supabase.auth.getUser();
+  const user = userData.user;
+
+  if (!user) {
+    $('profileMessage').textContent = 'Reconnecte-toi pour modifier ton profil.';
+    return;
+  }
+
+  const username = $('profileUsername').value.trim();
+
+  const {error} = await supabase.from('profiles').upsert({
+    id: user.id,
+    full_name: $('profileName').value.trim(),
+    username: username || null,
+    bio: $('profileBio').value.trim()
+  });
+
+  $('profileMessage').textContent = error
+    ? 'Erreur : ' + error.message
+    : 'Profil enregistré avec succès !';
+});
+
+$('logoutButton').addEventListener('click', async () => {
+  const {error} = await supabase.auth.signOut();
+  if (error) {
+    $('profileMessage').textContent = 'Erreur : ' + error.message;
+    return;
+  }
+  $('userArea').classList.add('hidden');
+  $('authForms').classList.remove('hidden');
+  showForm('login');
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session?.user) {
+    refreshUser(session.user);
+  } else if (event === 'SIGNED_OUT') {
+    $('userArea').classList.add('hidden');
+    $('authForms').classList.remove('hidden');
+  }
+});
+
+const {data: initialSession} = await supabase.auth.getSession();
+if (initialSession.session?.user) {
+  await refreshUser(initialSession.session.user);
 }
+
+// Filtres de la galerie
+document.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+
+    const filter = button.dataset.filter;
+    document.querySelectorAll('#gallery [data-category]').forEach(card => {
+      card.classList.toggle('hidden', filter !== 'all' && card.dataset.category !== filter);
+    });
+  });
+});
 </script>
 </body>
 </html>
