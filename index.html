@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KREATIV AFRICA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090812;color:white;font-family:Arial,sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292238;position:sticky;top:0;background:#0c0a16;z-index:5}
+.logo{font-size:23px;font-weight:900;color:#bd80ff}
+.logo span{color:white}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 17px;font-weight:bold}
+.primary{background:#a34cff;color:white}
+nav{display:flex;gap:20px}
+nav a{color:#c9c2d5;text-decoration:none;font-size:14px}
+nav a:hover{color:#c184ff}
+main{max-width:1200px;margin:auto;padding:35px 22px}
+.hero{padding:55px 35px;border-radius:22px;background:linear-gradient(115deg,#32105d,#15102c 65%,#5a2080);margin-bottom:35px}
+.hero small{color:#e2baff;letter-spacing:3px}
+.hero h1{font-size:clamp(32px,6vw,58px);max-width:700px;margin:18px 0}
+.hero p{color:#e0d6ed;line-height:1.7;max-width:550px;margin-bottom:22px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 18px}
+.section-title h2{font-size:23px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filter{background:#1c1828;color:#ddd0ee;border:1px solid #383047}
+.filter.active{background:#9d45ed;color:white}
+.gallery{columns:3 230px;column-gap:17px}
+.card{break-inside:avoid;margin-bottom:17px;background:#171321;border:1px solid #292238;border-radius:15px;overflow:hidden}
+.art{height:190px;display:flex;align-items:center;justify-content:center;font-size:65px}
+.art.one{background:linear-gradient(135deg,#53206e,#e36c8b)}
+.art.two{background:linear-gradient(135deg,#103d52,#27b5a2)}
+.art.three{background:linear-gradient(135deg,#43265f,#e6a34b)}
+.art.four{background:linear-gradient(135deg,#25265e,#7d8bf5)}
+.art.five{background:linear-gradient(135deg,#6b263e,#ee916b)}
+.art.six{background:linear-gradient(135deg,#20503c,#9bc77b)}
+.card-content{padding:15px}
+.card-content h3{font-size:16px;margin-bottom:7px}
+.card-content p{font-size:13px;color:#aaa1b7}
+.creator{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.creator span{font-size:12px;color:#c7a5ee}
+.like{background:#292035;color:white;padding:8px 12px}
+.like.liked{background:#7d2c9f}
+footer{text-align:center;color:#81778e;padding:35px;border-top:1px solid #292238;margin-top:50px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#191425;border:1px solid #65408a;padding:25px;border-radius:18px;width:100%;max-width:430px}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:13px;margin:9px 0;background:#0d0a16;border:1px solid #41334e;border-radius:8px;color:white}
+.modal-box h2{margin-bottom:15px}
+.close{float:right;background:#33263f;color:white}
+@media(max-width:650px){header{padding:17px;flex-wrap:wrap;gap:15px}nav{order:3;width:100%;justify-content:space-between}.hero{padding:35px 22px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">KREATIV<span> AFRICA</span></div>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#galerie">Découvrir</a>
+<a href="#createurs">Créateurs</a>
+</nav>
+<button class="primary" onclick="ouvrir()">+ Publier</button>
+</header>
+
+<main>
+<section class="hero" id="accueil">
+<small>LA CRÉATIVITÉ AFRICAINE</small>
+<h1>Ton talent mérite d'être vu.</h1>
+<p>Découvre les artistes, les designers, les artisans et les créateurs qui font bouger l'Afrique.</p>
+<button class="primary" onclick="document.getElementById('galerie').scrollIntoView({behavior:'smooth'})">Explorer les créations →</button>
+</section>
+
+<section id="galerie">
+<div class="section-title">
+<h2>À découvrir</h2>
+<span style="color:#b98be8">L'univers des créateurs</span>
+</div>
+<div class="filters">
+<button class="filter active" onclick="filtrer('Tout',this)">Tout</button>
+<button class="filter" onclick="filtrer('Art',this)">Art</button>
+<button class="filter" onclick="filtrer('Mode',this)">Mode</button>
+<button class="filter" onclick="filtrer('Design',this)">Design</button>
+<button class="filter" onclick="filtrer('Artisanat',this)">Artisanat</button>
+</div>
+
+<div class="gallery" id="galerie-cartes">
+<article class="card" data-type="Art">
+<div class="art one">🎨</div>
+<div class="card-content"><h3>Couleurs d'Afrique</h3><p>Une expression artistique originale.</p><div class="creator"><span>Par Créateur 01</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+<article class="card" data-type="Mode">
+<div class="art two">👗</div>
+<div class="card-content"><h3>Mode africaine</h3><p>La tradition rencontre le moderne.</p><div class="creator"><span>Par Créateur 02</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+<article class="card" data-type="Design">
+<div class="art three">✨</div>
+<div class="card-content"><h3>Design créatif</h3><p>Une vision nouvelle du design.</p><div class="creator"><span>Par Créateur 03</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+<article class="card" data-type="Artisanat">
+<div class="art four">🧵</div>
+<div class="card-content"><h3>Artisanat moderne</h3><p>Le savoir-faire africain à l'honneur.</p><div class="creator"><span>Par Créateur 04</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+<article class="card" data-type="Art">
+<div class="art five">🖼️</div>
+<div class="card-content"><h3>Vision artistique</h3><p>Des idées qui racontent une histoire.</p><div class="creator"><span>Par Créateur 05</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+<article class="card" data-type="Design">
+<div class="art six">💡</div>
+<div class="card-content"><h3>Nouvelle inspiration</h3><p>La créativité sans frontières.</p><div class="creator"><span>Par Créateur 06</span><button class="like" onclick="aimer(this)">♡ J'aime</button></div></div>
+</article>
+</div>
+</section>
+</main>
+
+<footer id="createurs">KREATIV AFRICA © 2026 — Les talents africains ont leur place.</footer>
+
+<div class="modal" id="publication">
+<div class="modal-box">
+<button class="close" onclick="fermer()">Fermer ✕</button>
+<h2>Publier une création</h2>
+<input id="nom" placeholder="Titre de ta création">
+<textarea id="description" placeholder="Présente ta création"></textarea>
+<select id="categorie">
+<option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option>
+</select>
+<button class="primary" onclick="publier()">Publier</button>
+</div>
+</div>
+
+<script>
+function ouvrir(){document.getElementById('publication').style.display='flex'}
+function fermer(){document.getElementById('publication').style.display='none'}
+function aimer(b){b.classList.toggle('liked');b.textContent=b.classList.contains('liked')?'♥ Aimé':'♡ J’aime'}
+function filtrer(type,b){
+document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=(type==='Tout'||c.dataset.type===type)?'':'none';
+});
+}
+function publier(){
+let nom=document.getElementById('nom').value.trim();
+let desc=document.getElementById('description').value.trim();
+let cat=document.getElementById('categorie').value;
+if(!nom||!desc){alert('Remplis le titre et la description.');return}
+let carte=document.createElement('article');
+carte.className='card';
+carte.dataset.type=cat;
+carte.innerHTML='<div class="art three">🌟</div><div class="card-content"><h3></h3><p></p><div class="creator"><span>Nouvelle création</span><button class="like" onclick="aimer(this)">♡ J’aime</button></div></div>';
+carte.querySelector('h3').textContent=nom;
+carte.querySelector('p').textContent=desc;
+document.getElementById('galerie-cartes').prepend(carte);
+document.getElementById('nom').value='';
+document.getElementById('description').value='';
+fermer();
+document.getElementById('galerie').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
