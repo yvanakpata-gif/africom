@@ -3,646 +3,741 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KREATIV AFRICA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0813">
+<title>KREATIV AFRICA | L'univers des talents africains</title>
+
 <style>
 :root{
---bg:#090711;--panel:#151020;--purple:#984cff;
---light:#c69aff;--orange:#ff8a3d;--white:#f8f5ff;
---muted:#aaa2b8;--line:#30243d
+ --bg:#0b0813;
+ --panel:#171123;
+ --panel2:#21172f;
+ --purple:#a34cff;
+ --purple2:#7431d5;
+ --pink:#e18aff;
+ --orange:#ff9955;
+ --white:#faf7ff;
+ --muted:#aaa0b8;
+ --line:#342641;
+ --green:#54d6a0;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{height:auto;min-height:75px;padding:15px 5%;background:#100c19;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:10}
-.logo{font-size:21px;font-weight:900;color:var(--light);white-space:nowrap}
-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-nav button{background:transparent;color:#ddd;padding:10px 12px}
-nav button.active,nav button:hover{background:#30203f;color:white}
-button{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(120deg,#8539e8,#bd68ff);color:white;font-weight:bold;cursor:pointer}
-button:hover{opacity:.85}
-button.secondary{background:#292137;border:1px solid #59436e}
-button.danger{background:#612b3d}
-main{max-width:1150px;margin:auto;padding:30px 20px;min-height:75vh}
-.page{display:none;animation:appear .2s ease}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font-family:Inter,Arial,sans-serif;min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:20;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:20px;padding:15px 5%;
+ background:rgba(13,9,21,.94);
+ backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--line)
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px;color:#d5a4ff}
+.logo span{color:var(--orange)}
+nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+nav button,.nav-button{
+ border:0;background:transparent;color:#d8cfe1;
+ padding:11px 13px;border-radius:10px;font-size:13px
+}
+nav button:hover,nav button.active{background:#342044;color:white}
+button.primary{
+ border:0;color:white;font-weight:700;padding:12px 18px;
+ border-radius:11px;background:linear-gradient(120deg,#8238e8,#c05cff);
+ box-shadow:0 5px 20px #8d3be52c
+}
+button.primary:hover{filter:brightness(1.12)}
+button.secondary{
+ border:1px solid #604779;background:#261b33;
+ color:white;padding:11px 16px;border-radius:10px
+}
+button.danger{background:#6b263b;border:0;color:white;padding:10px 13px;border-radius:9px}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1200px;margin:auto;padding:35px 22px;min-height:75vh}
+.page{display:none;animation:fade .25s ease}
 .page.active{display:block}
-@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.hero{padding:65px 35px;border-radius:25px;background:linear-gradient(120deg,#24123c,#11101e 65%,#402044);border:1px solid #53316d}
-.hero h1{font-size:clamp(35px,6vw,62px);margin:0 0 15px}
-.hero h1 span{color:var(--light)}
-.hero p{color:#d0c4df;line-height:1.7;max-width:650px}
-h2{font-size:28px}
-.section-title{margin:35px 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px}
-.card h3{margin:12px 0 7px}
-.muted{color:var(--muted);font-size:14px;line-height:1.6}
-.art{height:150px;border-radius:12px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#452064,#171323)}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
-.filters button{background:#211a2d}
-.filters button.active{background:#8c42ed}
-input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#0e0b16;border:1px solid #51405e;border-radius:9px;color:white;font-size:15px}
-textarea{min-height:95px;resize:vertical}
-label{font-size:14px;color:#d7c9e5}
-.auth{max-width:520px;margin:25px auto}
-.hidden{display:none!important}
-.status{padding:12px;border-radius:9px;background:#211a2d;margin:12px 0;color:#d9c6f4;line-height:1.5;overflow-wrap:anywhere}
-.post-image{width:100%;height:230px;object-fit:cover;border-radius:12px;background:#211a2d}
-.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.post-actions button{padding:9px 12px}
-.avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(130deg,#8c42ed,#ff8a3d);display:grid;place-items:center;font-size:24px;font-weight:bold}
-.creator-head{display:flex;align-items:center;gap:13px}
-.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #59436e;border-radius:13px}
-footer{text-align:center;color:#93899f;padding:30px 15px;border-top:1px solid var(--line);margin-top:40px}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{
+ position:relative;overflow:hidden;padding:75px 50px;
+ border:1px solid #51316b;border-radius:27px;
+ background:
+ radial-gradient(circle at 85% 20%,#8038a955,transparent 30%),
+ radial-gradient(circle at 10% 90%,#5222a755,transparent 35%),
+ linear-gradient(125deg,#25113c,#100c1b 65%,#28152f)
+}
+.hero:after{
+ content:"✦";position:absolute;right:8%;top:18%;
+ font-size:170px;color:#d49aff12
+}
+.hero-content{position:relative;z-index:1;max-width:720px}
+.eyebrow{color:#d5a5ff;font-size:12px;font-weight:bold;letter-spacing:3px;text-transform:uppercase}
+.hero h1{font-size:clamp(39px,6vw,70px);line-height:1.05;margin:17px 0}
+.gradient-text{
+ background:linear-gradient(90deg,#c78aff,#ff9d70);
+ -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.hero p{font-size:16px;color:#c9bdd6;line-height:1.8;max-width:610px}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.section-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap;margin:40px 0 20px
+}
+h2{font-size:29px;margin:0 0 12px}
+h3{margin:10px 0}
+.muted{color:var(--muted);line-height:1.65;font-size:14px}
 .small{font-size:12px;color:var(--muted)}
-@media(max-width:750px){
- header{align-items:flex-start;flex-direction:column}
- nav{width:100%}
- nav button{padding:9px}
- .hero{padding:38px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:19px}
+.card,.panel{
+ background:linear-gradient(145deg,#1b1428,#120e1c);
+ border:1px solid var(--line);border-radius:17px;padding:19px;
+ box-shadow:0 12px 35px #00000018
+}
+.card{transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#704b91}
+.art-tile{
+ height:155px;border-radius:13px;display:grid;place-items:center;
+ font-size:62px;background:linear-gradient(135deg,#42205d,#1c142a)
+}
+.category-tag{
+ display:inline-block;background:#39214d;color:#dfb9ff;
+ padding:5px 9px;border-radius:20px;font-size:11px
+}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.filters button{
+ border:1px solid var(--line);background:#1d1628;color:#d9cde4;
+ padding:10px 15px;border-radius:10px
+}
+.filters button.active{background:var(--purple2);border-color:var(--purple2);color:white}
+.search{
+ width:min(100%,400px);padding:12px 15px;background:#100c18;
+ border:1px solid #514064;border-radius:11px;color:white;outline:none
+}
+.search:focus,input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+input,textarea,select{
+ width:100%;padding:13px 14px;margin:8px 0 17px;
+ background:#0e0a16;border:1px solid #493858;
+ border-radius:10px;color:white;outline:none
+}
+textarea{min-height:110px;resize:vertical}
+label{font-size:13px;color:#d8c9e6}
+.auth{max-width:550px;margin:15px auto}
+.status{
+ padding:13px;border:1px solid var(--line);border-radius:10px;
+ background:#21192b;color:#e0ccef;font-size:14px;
+ margin:13px 0;overflow-wrap:anywhere;line-height:1.6
+}
+.status.success{border-color:#287d5d;color:#8de9be}
+.status.error{border-color:#923d53;color:#ffb4c3}
+.hidden{display:none!important}
+.post-image{
+ width:100%;height:230px;object-fit:cover;border-radius:12px;
+ background:#21172f
+}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.post-actions button{padding:9px 12px;font-size:12px}
+.creator-head{display:flex;align-items:center;gap:14px}
+.avatar{
+ width:65px;height:65px;flex-shrink:0;border-radius:50%;
+ display:grid;place-items:center;font-size:24px;font-weight:bold;
+ background:linear-gradient(135deg,#873be6,#e18aff,#ff9955);
+ color:white;overflow:hidden
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.empty{
+ padding:30px;text-align:center;color:var(--muted);
+ border:1px dashed #59436e;border-radius:14px;grid-column:1/-1
+}
+.stats{display:flex;gap:25px;flex-wrap:wrap;margin:20px 0}
+.stat strong{display:block;font-size:23px;color:#d4a0ff}
+.stat span{font-size:12px;color:var(--muted)}
+.feature{
+ padding:22px;border:1px solid var(--line);border-radius:15px;
+ background:#181222
+}
+.feature-icon{font-size:30px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.profile-cover{
+ padding:30px;border-radius:17px;
+ background:linear-gradient(120deg,#37204e,#171020)
+}
+footer{
+ border-top:1px solid var(--line);padding:30px 15px;
+ text-align:center;color:#93899f;margin-top:45px;font-size:13px
+}
+footer strong{color:#d0a0ff}
+@media(max-width:760px){
+ header{align-items:flex-start;flex-direction:column;padding:14px 17px}
+ nav{width:100%;gap:3px}
+ nav button{padding:9px;font-size:12px}
+ main{padding:25px 15px}
+ .hero{padding:45px 23px}
+ .hero:after{font-size:100px}
+ .two-col{grid-template-columns:1fr}
+ h2{font-size:25px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">✦ KREATIV AFRICA</div>
-  <nav>
-    <button class="active" data-page="home">Accueil</button>
-    <button data-page="discover">Découvrir</button>
-    <button data-page="creators">Créateurs</button>
-    <button data-page="publish">+ Publier</button>
-    <button data-page="account">Mon compte</button>
-  </nav>
+ <div class="logo">✦ KREATIV <span>AFRICA</span></div>
+ <nav>
+  <button class="active" data-page="home">Accueil</button>
+  <button data-page="discover">Découvrir</button>
+  <button data-page="creators">Créateurs</button>
+  <button data-page="publish">Publier</button>
+  <button data-page="account">Mon compte</button>
+ </nav>
 </header>
 
 <main>
 
 <!-- ACCUEIL -->
 <section id="home" class="page active">
-  <div class="hero">
-    <h1>Ton talent mérite <span>d'être vu.</span></h1>
-    <p>Découvre les talents africains, présente tes créations et construis ta communauté créative.</p>
-    <button data-page="discover">Explorer les créations</button>
-    <button class="secondary" data-page="account">Rejoindre la communauté</button>
+ <div class="hero">
+  <div class="hero-content">
+   <div class="eyebrow">La créativité africaine en mouvement</div>
+   <h1>Ton talent.<br><span class="gradient-text">Ton univers.</span><br>Ta communauté.</h1>
+   <p>
+    KREATIV AFRICA rassemble les artistes, designers, artisans,
+    créateurs de mode et passionnés qui font rayonner la créativité africaine.
+   </p>
+   <div class="hero-buttons">
+    <button class="primary" data-page="discover">Découvrir les créations</button>
+    <button class="secondary" data-page="account">Rejoindre KREATIV AFRICA</button>
+   </div>
   </div>
-  <h2 class="section-title">Bienvenue dans l'univers créatif africain</h2>
-  <div class="grid">
-    <div class="card"><div class="art">🎨</div><h3>Art et illustration</h3><p class="muted">Découvre les artistes et leurs univers.</p></div>
-    <div class="card"><div class="art">👗</div><h3>Mode africaine</h3><p class="muted">Explore les styles et les créateurs de mode.</p></div>
-    <div class="card"><div class="art">💡</div><h3>Design digital</h3><p class="muted">Découvre les créations numériques.</p></div>
-    <div class="card"><div class="art">🧵</div><h3>Artisanat</h3><p class="muted">Mets en lumière les savoir-faire.</p></div>
-  </div>
+ </div>
+
+ <div class="section-head">
+  <div><div class="eyebrow">Explore ton inspiration</div><h2>Un univers, mille talents.</h2></div>
+ </div>
+ <div class="grid">
+  <div class="feature"><div class="feature-icon">🎨</div><h3>Art & illustration</h3><p class="muted">Dessins, peintures et créations artistiques.</p></div>
+  <div class="feature"><div class="feature-icon">👗</div><h3>Mode & style</h3><p class="muted">Mode africaine, vêtements et accessoires.</p></div>
+  <div class="feature"><div class="feature-icon">💻</div><h3>Design digital</h3><p class="muted">Identités visuelles, affiches et créations numériques.</p></div>
+  <div class="feature"><div class="feature-icon">🧵</div><h3>Artisanat</h3><p class="muted">Objets faits main et savoir-faire locaux.</p></div>
+ </div>
+
+ <div class="section-head">
+  <div><div class="eyebrow">La communauté</div><h2>Les créations récentes</h2></div>
+  <button class="secondary" data-page="discover">Tout découvrir →</button>
+ </div>
+ <div id="homePosts" class="grid"><div class="empty">Chargement...</div></div>
 </section>
 
 <!-- DECOUVRIR -->
 <section id="discover" class="page">
-  <h2>Découvrir les créations</h2>
-  <p class="muted">Les créations publiées par les membres de KREATIV AFRICA.</p>
-  <div class="filters">
-    <button class="active" data-filter="all">Tout</button>
-    <button data-filter="art">Art</button>
-    <button data-filter="mode">Mode</button>
-    <button data-filter="design">Design</button>
-    <button data-filter="artisanat">Artisanat</button>
-    <button data-filter="autre">Autre</button>
-  </div>
-  <div id="postsGrid" class="grid">
-    <div class="empty">Chargement des créations...</div>
-  </div>
+ <div class="eyebrow">Galerie communautaire</div>
+ <h2>Découvrir les créations</h2>
+ <p class="muted">Explore les œuvres publiées par les créateurs de KREATIV AFRICA.</p>
+ <input class="search" id="postSearch" placeholder="Rechercher une création...">
+ <div class="filters">
+  <button class="active" data-filter="all">Tout</button>
+  <button data-filter="art">Art</button>
+  <button data-filter="mode">Mode</button>
+  <button data-filter="design">Design</button>
+  <button data-filter="artisanat">Artisanat</button>
+  <button data-filter="autre">Autre</button>
+ </div>
+ <div id="postsGrid" class="grid"><div class="empty">Chargement des créations...</div></div>
 </section>
 
 <!-- CREATEURS -->
 <section id="creators" class="page">
-  <h2>Les créateurs</h2>
-  <p class="muted">Rencontre les membres de notre communauté.</p>
-  <div id="creatorsGrid" class="grid">
-    <div class="empty">Chargement des créateurs...</div>
-  </div>
+ <div class="eyebrow">Les talents de la communauté</div>
+ <h2>Rencontre les créateurs</h2>
+ <p class="muted">Découvre leurs univers et suis les profils qui t'inspirent.</p>
+ <input class="search" id="creatorSearch" placeholder="Rechercher un créateur ou un pseudo...">
+ <div id="creatorsGrid" class="grid"><div class="empty">Chargement...</div></div>
 </section>
 
-<!-- PUBLICATION -->
+<!-- PUBLIER -->
 <section id="publish" class="page">
-  <h2>Publier une création</h2>
-  <p class="muted">Présente ton travail à la communauté.</p>
-  <div class="panel auth">
-    <form id="publishForm">
-      <label>Titre de la création</label>
-      <input id="postTitle" maxlength="100" required placeholder="Exemple : Ma nouvelle création">
-      <label>Description</label>
-      <textarea id="postDescription" maxlength="1000" placeholder="Présente ta création..."></textarea>
-      <label>Catégorie</label>
-      <select id="postCategory">
-        <option value="art">Art</option>
-        <option value="mode">Mode</option>
-        <option value="design">Design</option>
-        <option value="artisanat">Artisanat</option>
-        <option value="autre">Autre</option>
-      </select>
-      <label>Image de ta création</label>
-      <input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" required>
-      <p class="small">Formats acceptés : JPG, PNG et WEBP. Taille maximale : 5 Mo.</p>
-      <button type="submit">Publier ma création</button>
-    </form>
-    <div id="publishMessage" class="status">Connecte-toi pour publier une création.</div>
-  </div>
+ <div class="eyebrow">Montre ton talent</div>
+ <h2>Publier une création</h2>
+ <p class="muted">Partage ton travail avec toute la communauté.</p>
+ <div class="panel auth">
+  <form id="publishForm">
+   <label>Titre de ta création</label>
+   <input id="postTitle" maxlength="100" required placeholder="Donne un titre à ton œuvre">
+   <label>Description</label>
+   <textarea id="postDescription" maxlength="1000" placeholder="Raconte l'histoire de ta création..."></textarea>
+   <label>Catégorie</label>
+   <select id="postCategory">
+    <option value="art">Art</option>
+    <option value="mode">Mode</option>
+    <option value="design">Design</option>
+    <option value="artisanat">Artisanat</option>
+    <option value="autre">Autre</option>
+   </select>
+   <label>Image de ta création</label>
+   <input id="postImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+   <p class="small">JPG, PNG ou WEBP. Taille maximale : 5 Mo.</p>
+   <button class="primary" id="publishButton" type="submit">Publier ma création</button>
+  </form>
+  <div id="publishMessage" class="status">Connecte-toi pour publier.</div>
+ </div>
 </section>
 
-<!-- COMPTE -->
+<!-- MON COMPTE -->
 <section id="account" class="page">
-  <div class="panel auth">
-    <div id="authForms">
-      <h2>Mon compte</h2>
-      <p class="muted">Crée ton compte ou connecte-toi à KREATIV AFRICA.</p>
-      <div class="filters">
-        <button id="showSignup" class="active">Inscription</button>
-        <button id="showLogin" class="secondary">Connexion</button>
-      </div>
-      <form id="signupForm">
-        <label>Ton nom</label>
-        <input id="signupName" type="text" required maxlength="80" placeholder="Nom complet">
-        <label>Adresse e-mail</label>
-        <input id="signupEmail" type="email" required placeholder="Adresse e-mail">
-        <label>Mot de passe</label>
-        <input id="signupPassword" type="password" minlength="6" required placeholder="Au moins 6 caractères">
-        <button type="submit">Créer mon compte</button>
-      </form>
-      <form id="loginForm" class="hidden">
-        <label>Adresse e-mail</label>
-        <input id="loginEmail" type="email" required placeholder="Adresse e-mail">
-        <label>Mot de passe</label>
-        <input id="loginPassword" type="password" required placeholder="Mot de passe">
-        <button type="submit">Me connecter</button>
-      </form>
-      <div id="authMessage" class="status">Bienvenue sur KREATIV AFRICA.</div>
-    </div>
-
-    <div id="userArea" class="hidden">
-      <h2>Mon espace créateur</h2>
-      <p id="welcomeText" class="muted"></p>
-      <form id="profileForm">
-        <label>Nom affiché</label>
-        <input id="profileName" maxlength="80" placeholder="Ton nom">
-        <label>Nom d'utilisateur</label>
-        <input id="profileUsername" maxlength="30" placeholder="Ton pseudo">
-        <label>Ta présentation</label>
-        <textarea id="profileBio" maxlength="500" placeholder="Parle de tes créations..."></textarea>
-        <button type="submit">Enregistrer mon profil</button>
-      </form>
-      <div id="profileMessage" class="status"></div>
-      <button id="viewMyProfile" class="secondary">Voir mon profil public</button>
-      <button id="logoutButton" class="secondary">Déconnexion</button>
-    </div>
+ <div class="panel auth">
+  <div id="authForms">
+   <div class="eyebrow">Ton espace personnel</div>
+   <h2>Bienvenue dans ton espace</h2>
+   <p class="muted">Crée ton compte ou retrouve ton espace créateur.</p>
+   <div class="filters">
+    <button id="showSignup" class="active">Inscription</button>
+    <button id="showLogin">Connexion</button>
+   </div>
+   <form id="signupForm">
+    <label>Ton nom</label>
+    <input id="signupName" required maxlength="80" placeholder="Ton nom">
+    <label>Adresse e-mail</label>
+    <input id="signupEmail" type="email" required placeholder="Ton e-mail">
+    <label>Mot de passe</label>
+    <input id="signupPassword" type="password" minlength="6" required placeholder="Au moins 6 caractères">
+    <button class="primary">Créer mon compte</button>
+   </form>
+   <form id="loginForm" class="hidden">
+    <label>Adresse e-mail</label>
+    <input id="loginEmail" type="email" required>
+    <label>Mot de passe</label>
+    <input id="loginPassword" type="password" required>
+    <button class="primary">Me connecter</button>
+   </form>
+   <div id="authMessage" class="status">Bienvenue sur KREATIV AFRICA.</div>
   </div>
+
+  <div id="userArea" class="hidden">
+   <div class="eyebrow">Espace créateur</div>
+   <h2>Mon compte</h2>
+   <p id="welcomeText" class="muted"></p>
+   <form id="profileForm">
+    <label>Nom affiché</label>
+    <input id="profileName" maxlength="80" required>
+    <label>Nom d'utilisateur</label>
+    <input id="profileUsername" maxlength="30" placeholder="Exemple : boss">
+    <label>Ma présentation</label>
+    <textarea id="profileBio" maxlength="500" placeholder="Présente ton univers créatif..."></textarea>
+    <button class="primary">Enregistrer mon profil</button>
+   </form>
+   <div id="profileMessage" class="status"></div>
+   <div class="hero-buttons">
+    <button class="secondary" id="viewMyProfile">Voir mon profil public</button>
+    <button class="secondary" data-page="publish">Publier</button>
+    <button class="danger" id="logoutButton">Déconnexion</button>
+   </div>
+  </div>
+ </div>
 </section>
 
 <!-- PROFIL PUBLIC -->
 <section id="publicProfile" class="page">
-  <button class="secondary" data-page="creators">← Retour aux créateurs</button>
-  <div id="publicProfileContent" class="panel" style="margin-top:20px">
-    <div class="empty">Choisis un créateur pour voir son profil.</div>
-  </div>
-  <h2 class="section-title">Ses créations</h2>
-  <div id="publicPosts" class="grid"></div>
+ <button class="secondary" data-page="creators">← Retour aux créateurs</button>
+ <div id="publicProfileContent" class="profile-cover" style="margin-top:20px">
+  <div class="empty">Chargement du profil...</div>
+ </div>
+ <div class="section-head"><h2>Ses créations</h2></div>
+ <div id="publicPosts" class="grid"></div>
 </section>
 
 </main>
 
-<footer>© 2026 KREATIV AFRICA — Les talents africains ont leur espace.</footer>
+<footer>
+ <strong>KREATIV AFRICA</strong><br>
+ La créativité africaine mérite d'être découverte.<br><br>
+ © 2026 KREATIV AFRICA
+</footer>
 
 <script type="module">
-import { createClient } from
+import {createClient} from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL = 'https://hjaxpjuxoqtgquumqybt.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4';
+const SUPABASE_URL='https://hjaxpjuxoqtgquumqybt.supabase.co';
+const SUPABASE_KEY='sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-let currentUser = null;
-let currentFilter = 'all';
-let selectedCreator = null;
-let allPosts = [];
+let currentUser=null;
+let allPosts=[];
+let currentFilter='all';
+let selectedCreator=null;
+let allCreators=[];
 
-function escapeHTML(value=''){
-  return String(value).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
+function safe(value=''){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
 }
-
+function message(id,text,type=''){
+ const el=$(id);
+ el.textContent=text;
+ el.className='status '+type;
+}
 function showPage(name){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  const target = $(name);
-  if(target) target.classList.add('active');
-
-  document.querySelectorAll('nav [data-page]').forEach(b=>{
-    b.classList.toggle('active',b.dataset.page===name);
-  });
-
-  window.scrollTo({top:0,behavior:'smooth'});
-
-  if(name==='discover') loadPosts();
-  if(name==='creators') loadCreators();
-  if(name==='publish' && !currentUser){
-    $('publishMessage').textContent='Connecte-toi dans Mon compte avant de publier.';
-  }
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(name)?.classList.add('active');
+ document.querySelectorAll('nav [data-page]').forEach(b=>
+  b.classList.toggle('active',b.dataset.page===name)
+ );
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(name==='discover')loadPosts();
+ if(name==='creators')loadCreators();
+ if(name==='home')loadHomePosts();
+ if(name==='publish'&&!currentUser)message('publishMessage','Connecte-toi dans Mon compte pour publier.');
 }
+document.querySelectorAll('[data-page]').forEach(b=>
+ b.addEventListener('click',()=>showPage(b.dataset.page))
+);
 
-document.querySelectorAll('[data-page]').forEach(button=>{
-  button.addEventListener('click',()=>showPage(button.dataset.page));
-});
-
-function setAuthMessage(text){$('authMessage').textContent=text;}
-
-function showForm(type){
-  $('signupForm').classList.toggle('hidden',type!=='signup');
-  $('loginForm').classList.toggle('hidden',type!=='login');
-  $('showSignup').classList.toggle('active',type==='signup');
-  $('showLogin').classList.toggle('active',type==='login');
-  $('showSignup').classList.toggle('secondary',type!=='signup');
-  $('showLogin').classList.toggle('secondary',type!=='login');
-  setAuthMessage(type==='signup'?'Crée ton compte créateur.':'Connecte-toi à ton espace.');
+function showAuthForm(type){
+ $('signupForm').classList.toggle('hidden',type!=='signup');
+ $('loginForm').classList.toggle('hidden',type!=='login');
+ $('showSignup').classList.toggle('active',type==='signup');
+ $('showLogin').classList.toggle('active',type==='login');
+ message('authMessage',type==='signup'?'Crée ton compte créateur.':'Connecte-toi à ton espace.');
 }
+$('showSignup').onclick=()=>showAuthForm('signup');
+$('showLogin').onclick=()=>showAuthForm('login');
 
-$('showSignup').addEventListener('click',()=>showForm('signup'));
-$('showLogin').addEventListener('click',()=>showForm('login'));
-
-$('signupForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  setAuthMessage('Création du compte en cours...');
-
-  const fullName=$('signupName').value.trim();
-  const email=$('signupEmail').value.trim();
-  const password=$('signupPassword').value;
-
-  const {data,error}=await supabase.auth.signUp({
-    email,password,options:{data:{full_name:fullName}}
-  });
-
-  if(error){setAuthMessage('Erreur : '+error.message);return;}
-
-  if(data.session){
-    setAuthMessage('Compte créé avec succès !');
-    await refreshUser(data.session.user);
-  }else{
-    setAuthMessage('Compte créé. Vérifie ton e-mail pour confirmer ton adresse, puis connecte-toi.');
-    showForm('login');
-  }
-});
-
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  setAuthMessage('Connexion en cours...');
-  const {data,error}=await supabase.auth.signInWithPassword({
-    email:$('loginEmail').value.trim(),
-    password:$('loginPassword').value
-  });
-  if(error){setAuthMessage('Erreur : '+error.message);return;}
-  await refreshUser(data.user);
-});
-
-async function refreshUser(user){
-  if(!user)return;
-  currentUser=user;
+async function loadProfile(){
+ if(!currentUser)return;
+ $('welcomeText').textContent='Connecté avec '+currentUser.email;
+ const {data,error}=await supabase.from('profiles')
+  .select('id,full_name,username,bio')
+  .eq('id',currentUser.id).maybeSingle();
+ if(error){message('profileMessage','Erreur de lecture : '+error.message,'error');return}
+ $('profileName').value=data?.full_name||currentUser.user_metadata?.full_name||'';
+ $('profileUsername').value=data?.username||'';
+ $('profileBio').value=data?.bio||'';
+ message('profileMessage',data?'Ton profil est chargé.':'Complète ton profil.');
+}
+async function setUser(user){
+ currentUser=user;
+ $('authForms').classList.add('hidden');
+ $('userArea').classList.remove('hidden');
+ await loadProfile();
+}
+$('signupForm').onsubmit=async e=>{
+ e.preventDefault();
+ message('authMessage','Création du compte...');
+ const {data,error}=await supabase.auth.signUp({
+  email:$('signupEmail').value.trim(),
+  password:$('signupPassword').value,
+  options:{data:{full_name:$('signupName').value.trim()}}
+ });
+ if(error){message('authMessage','Erreur : '+error.message,'error');return}
+ if(data.session){await setUser(data.user);message('profileMessage','Compte créé ! Complète ton profil.','success')}
+ else{showAuthForm('login');message('authMessage','Compte créé. Vérifie ton e-mail de confirmation, puis connecte-toi.','success')}
+};
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();
+ message('authMessage','Connexion...');
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email:$('loginEmail').value.trim(),password:$('loginPassword').value
+ });
+ if(error){message('authMessage','Erreur : '+error.message,'error');return}
+ await setUser(data.user);
+};
+$('profileForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentUser)return;
+ const username=$('profileUsername').value.trim().toLowerCase().replace(/^@/,'');
+ const {error}=await supabase.from('profiles').upsert({
+  id:currentUser.id,
+  full_name:$('profileName').value.trim(),
+  username:username||null,
+  bio:$('profileBio').value.trim()
+ });
+ if(error)message('profileMessage','Erreur : '+error.message,'error');
+ else message('profileMessage','Profil enregistré avec succès !','success');
+};
+$('logoutButton').onclick=async()=>{
+ const {error}=await supabase.auth.signOut();
+ if(error){message('profileMessage',error.message,'error');return}
+ currentUser=null;
+ $('userArea').classList.add('hidden');
+ $('authForms').classList.remove('hidden');
+ showAuthForm('login');
+ showPage('home');
+};
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user){
+  currentUser=session.user;
   $('authForms').classList.add('hidden');
   $('userArea').classList.remove('hidden');
-  $('welcomeText').textContent='Bienvenue dans ton espace, '+(user.user_metadata?.full_name||user.email);
-
-  const {data:profile,error}=await supabase.from('profiles')
-    .select('full_name,username,bio').eq('id',user.id).maybeSingle();
-
-  if(error){
-    $('profileMessage').textContent='Erreur de chargement : '+error.message;
-    return;
-  }
-
-  $('profileName').value=profile?.full_name||user.user_metadata?.full_name||'';
-  $('profileUsername').value=profile?.username||'';
-  $('profileBio').value=profile?.bio||'';
-
-  if(!profile){
-    const {error:insertError}=await supabase.from('profiles').insert({
-      id:user.id,full_name:user.user_metadata?.full_name||''
-    });
-    if(insertError)$('profileMessage').textContent='Erreur : '+insertError.message;
-    else $('profileMessage').textContent='Ton profil est prêt. Complète-le !';
-  }else{
-    $('profileMessage').textContent='Ton profil est chargé.';
-  }
-}
-
-$('profileForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(!currentUser){$('profileMessage').textContent='Connecte-toi d’abord.';return;}
-
-  const username=$('profileUsername').value.trim().toLowerCase();
-  const {error}=await supabase.from('profiles').upsert({
-    id:currentUser.id,
-    full_name:$('profileName').value.trim(),
-    username:username||null,
-    bio:$('profileBio').value.trim()
-  });
-
-  $('profileMessage').textContent=error?'Erreur : '+error.message:'Profil enregistré avec succès !';
-});
-
-$('logoutButton').addEventListener('click',async()=>{
-  const {error}=await supabase.auth.signOut();
-  if(error){$('profileMessage').textContent=error.message;return;}
+  loadProfile();
+ }
+ if(event==='SIGNED_OUT'){
   currentUser=null;
   $('userArea').classList.add('hidden');
   $('authForms').classList.remove('hidden');
-  showForm('login');
-  showPage('home');
+ }
 });
+const {data:session}=await supabase.auth.getSession();
+if(session.session?.user)await setUser(session.session.user);
 
-$('viewMyProfile').addEventListener('click',()=>{
-  if(currentUser) openPublicProfile(currentUser.id);
-});
-
-supabase.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_IN' && session?.user){
-    currentUser=session.user;
-    $('authForms').classList.add('hidden');
-    $('userArea').classList.remove('hidden');
-    refreshUser(session.user);
-  }
-  if(event==='SIGNED_OUT'){
-    currentUser=null;
-    $('userArea').classList.add('hidden');
-    $('authForms').classList.remove('hidden');
-  }
-});
-
-const {data:sessionData}=await supabase.auth.getSession();
-if(sessionData.session?.user) await refreshUser(sessionData.session.user);
-
-// PUBLICATIONS
-function postCard(post){
-  const owner=post.profiles?.full_name||'Créateur';
-  const likes=post.likeCount||0;
-  const liked=post.likedByMe;
-  return `
-  <article class="card">
-    <img class="post-image" src="${escapeHTML(post.image_url)}" alt="${escapeHTML(post.title)}">
-    <h3>${escapeHTML(post.title)}</h3>
-    <p class="muted">${escapeHTML(post.description||'')}</p>
-    <p class="small">Par ${escapeHTML(owner)} · ${escapeHTML(post.category||'autre')}</p>
-    <div class="post-actions">
-      <button class="${liked?'':'secondary'}" data-like="${post.id}">${liked?'♥':'♡'} ${likes} J'aime</button>
-      <button class="secondary" data-creator="${post.user_id}">Voir le créateur</button>
-    </div>
-  </article>`;
+function postCard(p){
+ const liked=p.likedByMe;
+ const own=currentUser&&currentUser.id===p.user_id;
+ return `<article class="card">
+  <img class="post-image" src="${safe(p.image_url)}" alt="${safe(p.title)}" loading="lazy">
+  <div style="margin-top:13px"><span class="category-tag">${safe(p.category||'autre')}</span></div>
+  <h3>${safe(p.title)}</h3>
+  <p class="muted">${safe(p.description||'')}</p>
+  <p class="small">Par ${safe(p.profiles?.full_name||'Créateur')}</p>
+  <div class="post-actions">
+   <button class="${liked?'primary':'secondary'}" data-like="${p.id}">${liked?'♥':'♡'} ${p.likeCount||0}</button>
+   <button class="secondary" data-creator="${p.user_id}">Profil</button>
+   ${own?`<button class="secondary" data-edit="${p.id}">Modifier</button><button class="danger" data-delete="${p.id}">Supprimer</button>`:''}
+  </div>
+ </article>`;
 }
-
+async function enrichPosts(posts){
+ const ids=[...new Set(posts.map(p=>p.user_id))];
+ let profiles=[];
+ if(ids.length){
+  const r=await supabase.from('profiles').select('id,full_name,username').in('id',ids);
+  if(r.error)throw r.error;
+  profiles=r.data||[];
+ }
+ const postIds=posts.map(p=>p.id);
+ let likes=[];
+ if(postIds.length){
+  const r=await supabase.from('post_likes').select('post_id,user_id').in('post_id',postIds);
+  if(r.error)throw r.error;
+  likes=r.data||[];
+ }
+ return posts.map(p=>{
+  const pl=likes.filter(l=>l.post_id===p.id);
+  return {...p,profiles:profiles.find(x=>x.id===p.user_id),
+   likeCount:pl.length,
+   likedByMe:!!currentUser&&pl.some(l=>l.user_id===currentUser.id)};
+ });
+}
+async function fetchPosts(){
+ const {data,error}=await supabase.from('posts')
+  .select('id,user_id,title,description,image_url,category,created_at')
+  .order('created_at',{ascending:false});
+ if(error)throw error;
+ return enrichPosts(data||[]);
+}
 async function loadPosts(){
-  $('postsGrid').innerHTML='<div class="empty">Chargement des créations...</div>';
-
-  const {data:posts,error}=await supabase.from('posts')
-    .select('id,user_id,title,description,image_url,category,created_at')
-    .order('created_at',{ascending:false});
-
-  if(error){
-    $('postsGrid').innerHTML='<div class="empty">Erreur : '+escapeHTML(error.message)+'</div>';
-    return;
-  }
-
-  const ids=[...new Set((posts||[]).map(p=>p.user_id))];
-  let profiles=[];
-  if(ids.length){
-    const result=await supabase.from('profiles').select('id,full_name').in('id',ids);
-    profiles=result.data||[];
-  }
-
-  const {data:likes}=await supabase.from('post_likes').select('post_id,user_id');
-  allPosts=(posts||[]).map(post=>{
-    const profile=profiles.find(p=>p.id===post.user_id);
-    const postLikes=(likes||[]).filter(l=>l.post_id===post.id);
-    return {
-      ...post,profiles:profile,
-      likeCount:postLikes.length,
-      likedByMe:!!currentUser&&postLikes.some(l=>l.user_id===currentUser.id)
-    };
-  });
-
-  renderPosts();
+ $('postsGrid').innerHTML='<div class="empty">Chargement...</div>';
+ try{allPosts=await fetchPosts();renderPosts()}
+ catch(e){$('postsGrid').innerHTML='<div class="empty">Impossible de charger les créations : '+safe(e.message)+'</div>'}
 }
-
 function renderPosts(){
-  const filtered=allPosts.filter(p=>currentFilter==='all'||p.category===currentFilter);
-  $('postsGrid').innerHTML=filtered.length
-    ?filtered.map(postCard).join('')
-    :'<div class="empty">Aucune création publiée dans cette catégorie pour le moment.</div>';
+ const query=$('postSearch').value.trim().toLowerCase();
+ const list=allPosts.filter(p=>
+  (currentFilter==='all'||p.category===currentFilter)&&
+  (p.title+' '+p.description+' '+(p.profiles?.full_name||'')).toLowerCase().includes(query)
+ );
+ $('postsGrid').innerHTML=list.length?list.map(postCard).join(''):
+ '<div class="empty">Aucune création trouvée. Essaie une autre recherche ou publie la première création !</div>';
+}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');currentFilter=b.dataset.filter;renderPosts();
+});
+$('postSearch').oninput=renderPosts;
+
+async function loadHomePosts(){
+ try{
+  const posts=await fetchPosts();
+  $('homePosts').innerHTML=posts.slice(0,4).length?
+   posts.slice(0,4).map(postCard).join(''):
+   '<div class="empty">Les premières créations arrivent bientôt.</div>';
+ }catch(e){$('homePosts').innerHTML='<div class="empty">Galerie momentanément indisponible.</div>'}
 }
 
-document.querySelectorAll('[data-filter]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));
-    button.classList.add('active');
-    currentFilter=button.dataset.filter;
-    renderPosts();
-  });
-});
-
-// Actions J'aime et profil
-document.addEventListener('click',async e=>{
-  const likeButton=e.target.closest('[data-like]');
-  if(likeButton){
-    if(!currentUser){alert('Connecte-toi pour aimer une création.');showPage('account');return;}
-    const postId=likeButton.dataset.like;
-    const post=allPosts.find(p=>p.id===postId);
-    if(!post)return;
-
-    if(post.likedByMe){
-      const {error}=await supabase.from('post_likes')
-        .delete().eq('post_id',postId).eq('user_id',currentUser.id);
-      if(error){alert(error.message);return;}
-    }else{
-      const {error}=await supabase.from('post_likes').insert({
-        post_id:postId,user_id:currentUser.id
-      });
-      if(error){alert(error.message);return;}
-    }
-    await loadPosts();
-    return;
-  }
-
-  const creatorButton=e.target.closest('[data-creator]');
-  if(creatorButton)openPublicProfile(creatorButton.dataset.creator);
-
-  const followButton=e.target.closest('[data-follow]');
-  if(followButton)toggleFollow(followButton.dataset.follow);
-});
-
-// CRÉATEURS
 async function loadCreators(){
-  $('creatorsGrid').innerHTML='<div class="empty">Chargement...</div>';
-  const {data:profiles,error}=await supabase.from('profiles')
-    .select('id,full_name,username,bio').order('created_at',{ascending:false});
-
-  if(error){
-    $('creatorsGrid').innerHTML='<div class="empty">Erreur : '+escapeHTML(error.message)+'</div>';
-    return;
-  }
-  if(!profiles?.length){
-    $('creatorsGrid').innerHTML='<div class="empty">Aucun créateur pour le moment.</div>';
-    return;
-  }
-
-  let followRows=[];
-  if(currentUser){
-    const result=await supabase.from('follows').select('followed_id').eq('follower_id',currentUser.id);
-    followRows=result.data||[];
-  }
-
-  $('creatorsGrid').innerHTML=profiles.map(p=>{
-    const following=followRows.some(f=>f.followed_id===p.id);
-    return `<article class="card">
-      <div class="creator-head">
-        <div class="avatar">${escapeHTML((p.full_name||'C').charAt(0).toUpperCase())}</div>
-        <div><h3>${escapeHTML(p.full_name||'Créateur')}</h3>
-        <p class="small">@${escapeHTML(p.username||'createur')}</p></div>
-      </div>
-      <p class="muted">${escapeHTML(p.bio||'Créateur de KREATIV AFRICA.')}</p>
-      <div class="post-actions">
-        <button data-creator="${p.id}">Voir le profil</button>
-        ${currentUser&&currentUser.id!==p.id
-          ?`<button class="secondary" data-follow="${p.id}">${following?'Ne plus suivre':'Suivre'}</button>`:''}
-      </div>
-    </article>`;
-  }).join('');
+ $('creatorsGrid').innerHTML='<div class="empty">Chargement des créateurs...</div>';
+ try{
+  const {data,error}=await supabase.from('profiles').select('id,full_name,username,bio');
+  if(error)throw error;
+  allCreators=data||[];
+  renderCreators();
+ }catch(e){$('creatorsGrid').innerHTML='<div class="empty">Erreur : '+safe(e.message)+'</div>'}
 }
+function renderCreators(){
+ const q=$('creatorSearch').value.trim().toLowerCase();
+ const list=allCreators.filter(p=>
+  ((p.full_name||'')+' '+(p.username||'')+' '+(p.bio||'')).toLowerCase().includes(q)
+ );
+ $('creatorsGrid').innerHTML=list.length?list.map(p=>`
+  <article class="card">
+   <div class="creator-head">
+    <div class="avatar">${safe((p.full_name||'C').charAt(0).toUpperCase())}</div>
+    <div><h3>${safe(p.full_name||'Créateur')}</h3>
+    <span class="small">@${safe(p.username||'createur')}</span></div>
+   </div>
+   <p class="muted">${safe(p.bio||'Créateur sur KREATIV AFRICA.')}</p>
+   <div class="post-actions">
+    <button class="primary" data-creator="${p.id}">Voir le profil</button>
+    ${currentUser&&currentUser.id!==p.id?`<button class="secondary" data-follow="${p.id}">Suivre</button>`:''}
+   </div>
+  </article>`).join(''):'<div class="empty">Aucun créateur trouvé.</div>';
+}
+$('creatorSearch').oninput=renderCreators;
 
-// ABONNEMENTS
 async function toggleFollow(id){
-  if(!currentUser){alert('Connecte-toi pour suivre un créateur.');showPage('account');return;}
-  if(id===currentUser.id)return;
-
-  const {data:existing}=await supabase.from('follows').select('follower_id')
-    .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
-
-  let result;
-  if(existing){
-    result=await supabase.from('follows').delete()
-      .eq('follower_id',currentUser.id).eq('followed_id',id);
-  }else{
-    result=await supabase.from('follows').insert({
-      follower_id:currentUser.id,followed_id:id
-    });
-  }
-
-  if(result.error){alert('Erreur : '+result.error.message);return;}
-  await loadCreators();
-  if(selectedCreator===id) await openPublicProfile(id);
+ if(!currentUser){alert('Connecte-toi pour suivre un créateur.');showPage('account');return}
+ if(id===currentUser.id)return;
+ const {data,error}=await supabase.from('follows').select('follower_id')
+  .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
+ if(error){alert(error.message);return}
+ const result=data
+  ?await supabase.from('follows').delete().eq('follower_id',currentUser.id).eq('followed_id',id)
+  :await supabase.from('follows').insert({follower_id:currentUser.id,followed_id:id});
+ if(result.error){alert(result.error.message);return}
+ await loadCreators();
+ if(selectedCreator===id)await openPublicProfile(id);
 }
 
-// PROFIL PUBLIC
 async function openPublicProfile(id){
-  selectedCreator=id;
-  showPage('publicProfile');
-  $('publicProfileContent').innerHTML='<div class="empty">Chargement du profil...</div>';
-  $('publicPosts').innerHTML='';
-
-  const {data:profile,error}=await supabase.from('profiles')
-    .select('id,full_name,username,bio').eq('id',id).maybeSingle();
-
-  if(error||!profile){
-    $('publicProfileContent').innerHTML='<div class="empty">Profil introuvable.</div>';
-    return;
-  }
-
+ selectedCreator=id;showPage('publicProfile');
+ $('publicProfileContent').innerHTML='<div class="empty">Chargement...</div>';
+ $('publicPosts').innerHTML='';
+ try{
+  const {data:p,error}=await supabase.from('profiles')
+   .select('id,full_name,username,bio').eq('id',id).maybeSingle();
+  if(error)throw error;
+  if(!p)throw new Error('Profil introuvable');
   const [{count:followers},{count:following},{data:posts}] = await Promise.all([
-    supabase.from('follows').select('*',{count:'exact',head:true}).eq('followed_id',id),
-    supabase.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id),
-    supabase.from('posts').select('id,user_id,title,description,image_url,category,created_at')
-      .eq('user_id',id).order('created_at',{ascending:false})
+   supabase.from('follows').select('*',{count:'exact',head:true}).eq('followed_id',id),
+   supabase.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',id),
+   supabase.from('posts').select('id,user_id,title,description,image_url,category,created_at')
+    .eq('user_id',id).order('created_at',{ascending:false})
   ]);
-
   let isFollowing=false;
   if(currentUser&&currentUser.id!==id){
-    const {data}=await supabase.from('follows').select('follower_id')
-      .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
-    isFollowing=!!data;
+   const r=await supabase.from('follows').select('follower_id')
+    .eq('follower_id',currentUser.id).eq('followed_id',id).maybeSingle();
+   isFollowing=!!r.data;
   }
-
   $('publicProfileContent').innerHTML=`
-    <div class="creator-head">
-      <div class="avatar">${escapeHTML((profile.full_name||'C').charAt(0).toUpperCase())}</div>
-      <div><h2>${escapeHTML(profile.full_name||'Créateur')}</h2>
-      <p class="muted">@${escapeHTML(profile.username||'createur')}</p></div>
-    </div>
-    <p>${escapeHTML(profile.bio||'Bienvenue sur mon profil créateur.')}</p>
-    <p class="muted">${followers||0} abonnés · ${following||0} abonnements · ${(posts||[]).length} créations</p>
-    ${currentUser&&currentUser.id!==id
-      ?`<button data-follow="${id}">${isFollowing?'Ne plus suivre':'Suivre ce créateur'}</button>`:''}
+   <div class="creator-head">
+    <div class="avatar">${safe((p.full_name||'C').charAt(0).toUpperCase())}</div>
+    <div><h2>${safe(p.full_name||'Créateur')}</h2>
+    <span class="muted">@${safe(p.username||'createur')}</span></div>
+   </div>
+   <p class="muted">${safe(p.bio||'Bienvenue dans mon univers créatif.')}</p>
+   <div class="stats">
+    <div class="stat"><strong>${followers||0}</strong><span>Abonnés</span></div>
+    <div class="stat"><strong>${following||0}</strong><span>Abonnements</span></div>
+    <div class="stat"><strong>${posts?.length||0}</strong><span>Créations</span></div>
+   </div>
+   ${currentUser&&currentUser.id!==id?`<button class="primary" data-follow="${id}">${isFollowing?'Ne plus suivre':'Suivre ce créateur'}</button>`:''}
   `;
-
-  const postIds=(posts||[]).map(p=>p.id);
-  let likes=[];
-  if(postIds.length){
-    const result=await supabase.from('post_likes').select('post_id,user_id').in('post_id',postIds);
-    likes=result.data||[];
-  }
-  const cards=(posts||[]).map(p=>{
-    const pl=likes.filter(l=>l.post_id===p.id);
-    return postCard({...p,profiles:profile,likeCount:pl.length,
-      likedByMe:!!currentUser&&pl.some(l=>l.user_id===currentUser.id)});
-  });
-  $('publicPosts').innerHTML=cards.length?cards.join(''):'<div class="empty">Ce créateur n’a pas encore publié de création.</div>';
+  const enriched=await enrichPosts(posts||[]);
+  $('publicPosts').innerHTML=enriched.length?enriched.map(postCard).join(''):
+   '<div class="empty">Ce créateur n’a pas encore publié de création.</div>';
+ }catch(e){
+  $('publicProfileContent').innerHTML='<div class="empty">Erreur : '+safe(e.message)+'</div>';
+ }
 }
 
-// PUBLICATION ET STOCKAGE
-$('publishForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(!currentUser){
-    $('publishMessage').textContent='Connecte-toi avant de publier.';
-    return;
-  }
+$('viewMyProfile').onclick=()=>currentUser&&openPublicProfile(currentUser.id);
 
-  const file=$('postImage').files[0];
-  if(!file){$('publishMessage').textContent='Choisis une image.';return;}
-  if(file.size>5*1024*1024){
-    $('publishMessage').textContent='Image trop volumineuse. Maximum : 5 Mo.';
-    return;
-  }
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-    $('publishMessage').textContent='Format non accepté.';
-    return;
-  }
-
-  $('publishMessage').textContent='Envoi de ta création...';
-  const extension=file.name.split('.').pop().toLowerCase();
-  const filePath=`${currentUser.id}/${crypto.randomUUID()}.${extension}`;
-
+// PUBLICATION : diagnostic précis
+$('publishForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentUser){message('publishMessage','Connecte-toi avant de publier.','error');return}
+ const file=$('postImage').files[0];
+ if(!file){message('publishMessage','Choisis une image.','error');return}
+ if(file.size>5*1024*1024){message('publishMessage','Image trop volumineuse : maximum 5 Mo.','error');return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  message('publishMessage','Format non accepté. Utilise JPG, PNG ou WEBP.','error');return
+ }
+ const button=$('publishButton');
+ button.disabled=true;
+ button.textContent='Envoi en cours...';
+ try{
+  message('publishMessage','Étape 1/2 : envoi de l’image...');
+  const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const path=currentUser.id+'/'+crypto.randomUUID()+'.'+extension;
   const {error:uploadError}=await supabase.storage.from('creations')
-    .upload(filePath,file,{contentType:file.type,upsert:false});
-
-  if(uploadError){
-    $('publishMessage').textContent='Erreur image : '+uploadError.message;
-    return;
-  }
-
-  const {data:urlData}=supabase.storage.from('creations').getPublicUrl(filePath);
-
+   .upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw new Error('Stockage : '+uploadError.message);
+  const {data:urlData}=supabase.storage.from('creations').getPublicUrl(path);
+  if(!urlData?.publicUrl)throw new Error('Supabase n’a pas retourné l’adresse de l’image.');
+  message('publishMessage','Étape 2/2 : enregistrement de la publication...');
   const {error:postError}=await supabase.from('posts').insert({
-    user_id:currentUser.id,
-    title:$('postTitle').value.trim(),
-    description:$('postDescription').value.trim(),
-    category:$('postCategory').value,
-    image_url:urlData.publicUrl
+   user_id:currentUser.id,
+   title:$('postTitle').value.trim(),
+   description:$('postDescription').value.trim(),
+   category:$('postCategory').value,
+   image_url:urlData.publicUrl
   });
-
-  if(postError){
-    $('publishMessage').textContent='Erreur publication : '+postError.message;
-    return;
-  }
-
+  if(postError)throw new Error('Publication : '+postError.message);
   $('publishForm').reset();
-  $('publishMessage').textContent='Ta création a été publiée avec succès !';
+  message('publishMessage','Ta création a été publiée avec succès !','success');
   showPage('discover');
+ }catch(err){
+  message('publishMessage','Échec : '+err.message+'. Vérifie ta connexion internet et les règles Storage de Supabase.','error');
+ }finally{
+  button.disabled=false;
+  button.textContent='Publier ma création';
+ }
+};
+
+// ACTIONS SUR LES PUBLICATIONS
+document.addEventListener('click',async e=>{
+ const like=e.target.closest('[data-like]');
+ if(like){
+  if(!currentUser){alert('Connecte-toi pour aimer une création.');showPage('account');return}
+  const post=allPosts.find(p=>p.id===like.dataset.like);
+  if(!post)return;
+  const result=post.likedByMe
+   ?await supabase.from('post_likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id)
+   :await supabase.from('post_likes').insert({post_id:post.id,user_id:currentUser.id});
+  if(result.error){alert(result.error.message);return}
+  await loadPosts();return;
+ }
+ const creator=e.target.closest('[data-creator]');
+ if(creator){await openPublicProfile(creator.dataset.creator);return}
+ const follow=e.target.closest('[data-follow]');
+ if(follow){await toggleFollow(follow.dataset.follow);return}
+ const edit=e.target.closest('[data-edit]');
+ if(edit){await editPost(edit.dataset.edit);return}
+ const del=e.target.closest('[data-delete]');
+ if(del){await deletePost(del.dataset.delete);return}
 });
 
-// Page de démarrage
+async function editPost(id){
+ const p=allPosts.find(x=>x.id===id);
+ if(!p)return;
+ const title=prompt('Nouveau titre :',p.title);
+ if(title===null)return;
+ const description=prompt('Nouvelle description :',p.description||'');
+ if(description===null)return;
+ const {error}=await supabase.from('posts').update({
+  title:title.trim(),description:description.trim()
+ }).eq('id',id).eq('user_id',currentUser.id);
+ if(error){alert('Erreur : '+error.message);return}
+ await loadPosts();
+ alert('Publication modifiée.');
+}
+async function deletePost(id){
+ if(!currentUser||!confirm('Supprimer définitivement cette publication ?'))return;
+ const p=allPosts.find(x=>x.id===id);
+ const {error}=await supabase.from('posts').delete()
+  .eq('id',id).eq('user_id',currentUser.id);
+ if(error){alert('Erreur : '+error.message);return}
+ // L’image peut être conservée dans Storage pour le moment.
+ await loadPosts();
+ alert('Publication supprimée.');
+}
+
 showPage('home');
 </script>
 </body>
