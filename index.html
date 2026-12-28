@@ -7,312 +7,91 @@
 <meta name="theme-color" content="#090711">
 <title>AFRICOM — La créativité africaine</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
- --bg:#090711;
- --panel:#171120;
- --line:#342640;
- --purple:#933cff;
- --pink:#c45cff;
- --orange:#ff9c52;
- --text:#f7f3ff;
- --muted:#aaa0b9;
+ --bg:#090711;--panel:#171120;--line:#342640;
+ --purple:#933cff;--pink:#c45cff;--orange:#ff9c52;
+ --text:#f7f3ff;--muted:#aaa0b9
 }
 *{box-sizing:border-box}
-body{
- margin:0;
- background:radial-gradient(circle at 70% 0,#281344,transparent 35%),var(--bg);
- color:var(--text);
- font-family:Arial,sans-serif;
-}
+body{margin:0;background:radial-gradient(circle at 70% 0,#281344,transparent 35%),var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 
-.top{
- height:68px;
- position:sticky;
- top:0;
- z-index:20;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
- padding:0 22px;
- background:#0b0812ed;
- border-bottom:1px solid var(--line);
-}
-.logo{
- font-size:23px;
- font-weight:950;
- color:white;
- text-decoration:none;
- letter-spacing:1px;
-}
+/* IDENTITÉ */
+.top{height:68px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 22px;background:#0b0812ed;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:950;color:white;text-decoration:none;letter-spacing:1px}
+.logo-symbol{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#933cff,#ff9c52);display:grid;place-items:center;box-shadow:0 0 22px #933cff55}
+.logo-symbol svg{width:25px;height:25px}
 .logo span{color:#bd72ff}
 .top-actions{display:flex;gap:9px;align-items:center}
-.primary{
- border:0;
- background:linear-gradient(110deg,var(--purple),var(--pink));
- color:white;
- font-weight:bold;
- padding:12px 17px;
- border-radius:12px;
-}
-.ghost{
- padding:11px 15px;
- border-radius:12px;
- border:1px solid var(--line);
- background:#21192d;
- color:white;
-}
-#topAccount{
- display:flex;
- align-items:center;
- gap:9px;
- padding:5px 12px 5px 6px;
- border-radius:25px;
-}
-#topAvatar{
- width:38px;
- height:38px;
- border-radius:50%;
- object-fit:cover;
- background:#342640;
-}
-#topAccountName{
- max-width:130px;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
- font-weight:800;
-}
-.welcome-screen{
- max-width:1150px;
- margin:55px auto;
- padding:25px;
-}
-.welcome-head{
- text-align:center;
- max-width:760px;
- margin:0 auto 38px;
-}
-.kicker{
- font-size:12px;
- letter-spacing:2px;
- color:#c28aff;
- font-weight:bold;
-}
-.welcome-head h1{
- font-size:clamp(38px,7vw,68px);
- margin:17px 0;
-}
-.gradient{
- background:linear-gradient(90deg,#c18aff,#ff9a68);
- color:transparent;
- background-clip:text;
-}
-.welcome-head p{
- color:var(--muted);
- font-size:17px;
- line-height:1.7;
-}
-.choice-grid{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:18px;
-}
-.choice-card{
- min-height:280px;
- text-align:left;
- padding:25px;
- border:1px solid #49345e;
- border-radius:22px;
- background:linear-gradient(145deg,#21152f,#100d18);
- color:white;
- display:flex;
- flex-direction:column;
- transition:.2s;
-}
-.choice-card:hover{
- transform:translateY(-5px);
- border-color:#b36aff;
-}
+.primary{border:0;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:bold;padding:12px 17px;border-radius:12px}
+.ghost{padding:11px 15px;border-radius:12px;border:1px solid var(--line);background:#21192d;color:white}
+#topAccount{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:25px}
+#topAvatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#342640}
+#topAccountName{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+
+/* ACCUEIL */
+.welcome-screen{display:none;max-width:1150px;margin:55px auto;padding:25px}
+body.landing-mode .welcome-screen{display:block}
+body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
+.welcome-head{text-align:center;max-width:760px;margin:0 auto 38px}
+.kicker{font-size:12px;letter-spacing:2px;color:#c28aff;font-weight:bold}
+.welcome-head h1{font-size:clamp(38px,7vw,68px);margin:17px 0}
+.gradient{background:linear-gradient(90deg,#c18aff,#ff9a68);color:transparent;background-clip:text}
+.welcome-head p{color:var(--muted);font-size:17px;line-height:1.7}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.choice-card{min-height:280px;text-align:left;padding:25px;border:1px solid #49345e;border-radius:22px;background:linear-gradient(145deg,#21152f,#100d18);color:white;display:flex;flex-direction:column;transition:.2s}
+.choice-card:hover{transform:translateY(-5px);border-color:#b36aff}
 .choice-icon{font-size:35px;color:#c28aff}
 .choice-card h2{font-size:23px;margin:20px 0 10px}
 .choice-card p{color:var(--muted);line-height:1.7}
 .choice-go{margin-top:auto;color:#d9b2ff;font-weight:bold}
 
-.layout{
- display:grid;
- grid-template-columns:220px minmax(0,1fr) 230px;
- gap:22px;
- max-width:1450px;
- margin:auto;
- padding:22px;
-}
-.sidebar,.rightbar{
- position:sticky;
- top:88px;
- height:calc(100vh - 110px);
- overflow:auto;
-}
-.side-title{
- font-size:11px;
- letter-spacing:1.5px;
- color:#9587a4;
- font-weight:bold;
- padding:12px;
-}
-.sidebtn{
- display:block;
- width:100%;
- text-align:left;
- padding:13px;
- border:0;
- border-radius:11px;
- background:transparent;
- color:#d3c9df;
- margin:3px 0;
-}
-.sidebtn:hover,.sidebtn.active{
- background:#2b1c3b;
- color:white;
-}
+/* APPLICATION */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:22px;max-width:1450px;margin:auto;padding:22px}
+.sidebar,.rightbar{position:sticky;top:88px;height:calc(100vh - 110px);overflow:auto}
+.side-title{font-size:11px;letter-spacing:1.5px;color:#9587a4;font-weight:bold;padding:12px}
+.sidebtn{display:block;width:100%;text-align:left;padding:13px;border:0;border-radius:11px;background:transparent;color:#d3c9df;margin:3px 0}
+.sidebtn:hover,.sidebtn.active{background:#2b1c3b;color:white}
 .main{min-width:0}
 .page{display:none;min-height:75vh}
 .page.active{display:block}
-.hero,.panel,.feature-card,.card{
- background:linear-gradient(145deg,#1c1427,#100d18);
- border:1px solid var(--line);
- border-radius:19px;
-}
+.hero,.panel,.feature-card,.card{background:linear-gradient(145deg,#1c1427,#100d18);border:1px solid var(--line);border-radius:19px}
 .hero{padding:30px;margin-bottom:25px}
 .hero h1{font-size:clamp(35px,5vw,55px);margin:12px 0}
 .muted{color:var(--muted);line-height:1.7}
-.eyebrow{
- font-size:11px;
- letter-spacing:2px;
- color:#c28aff;
- font-weight:bold;
-}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#c28aff;font-weight:bold}
 .panel{padding:22px;margin:17px 0;max-width:760px}
-.field{
- display:block;
- margin:15px 0;
- color:#ded4e9;
- font-size:13px;
-}
-.field input,.field textarea,.field select{
- display:block;
- width:100%;
- margin-top:7px;
- background:#0e0b15;
- border:1px solid #493c58;
- border-radius:11px;
- padding:12px;
- color:white;
-}
+.field{display:block;margin:15px 0;color:#ded4e9;font-size:13px}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:7px;background:#0e0b15;border:1px solid #493c58;border-radius:11px;padding:12px;color:white}
 .field textarea{min-height:100px}
 .tabs{display:flex;gap:9px;margin:15px 0}
-.tabs button{
- padding:10px 15px;
- border:1px solid var(--line);
- background:transparent;
- color:white;
- border-radius:10px;
-}
+.tabs button{padding:10px 15px;border:1px solid var(--line);background:transparent;color:white;border-radius:10px}
 .tabs button.active{background:var(--purple)}
-.google-btn{
- width:100%;
- padding:13px;
- background:white;
- color:#222;
- border:0;
- border-radius:11px;
- font-weight:bold;
- margin:12px 0;
-}
+.google-btn{width:100%;padding:13px;background:white;color:#222;border:0;border-radius:11px;font-weight:bold;margin:12px 0}
 .google-mark{color:#4285f4;font-size:18px;margin-right:8px}
 .or-line{text-align:center;color:var(--muted);font-size:12px;margin:18px 0}
-.notice{
- margin-top:12px;
- padding:12px;
- border-radius:10px;
- background:#241a30;
- color:#e9dcf5;
- line-height:1.5;
-}
+.notice{margin-top:12px;padding:12px;border-radius:10px;background:#241a30;color:#e9dcf5;line-height:1.5}
 .notice.error{color:#ffbdc9;border:1px solid #8b3e54}
-.grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:15px;
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .card{overflow:hidden}
-.card img{
- width:100%;
- height:220px;
- object-fit:cover;
-}
+.card img{width:100%;height:220px;object-fit:cover}
 .card-body{padding:15px}
 .card h3{margin:5px 0}
-.small{
- padding:8px 12px;
- border-radius:9px;
- border:1px solid var(--line);
- background:#261b33;
- color:white;
-}
-.feature-grid{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:14px;
- margin:20px 0;
-}
+.small{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#261b33;color:white}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
 .feature-card{padding:20px}
 .feature-card h3{margin:12px 0}
-.feature-card p{
- color:var(--muted);
- line-height:1.6;
- font-size:14px;
-}
-.empty{
- padding:25px;
- text-align:center;
- color:var(--muted);
- border:1px dashed #493b58;
- border-radius:14px;
- grid-column:1/-1;
-}
-.footer{
- text-align:center;
- padding:25px;
- color:var(--muted);
- font-size:12px;
-}
+.feature-card p{color:var(--muted);line-height:1.6;font-size:14px}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #493b58;border-radius:14px;grid-column:1/-1}
+.footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 .mobile-nav{display:none}
-.top-avatar{flex-shrink:0}
-.post-author{
- display:flex;
- align-items:center;
- gap:9px;
- margin-bottom:12px;
- color:#d8c6e9;
- font-size:13px;
-}
-.post-author img{
- width:30px;
- height:30px;
- border-radius:50%;
- object-fit:cover;
-}
+.post-author{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#d8c6e9;font-size:13px}
+.post-author img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .post-date{font-size:11px;color:var(--muted)}
-@media(max-width:950px){
- .layout{grid-template-columns:190px 1fr}
- .rightbar{display:none}
-}
+@media(max-width:950px){.layout{grid-template-columns:190px 1fr}.rightbar{display:none}}
 @media(max-width:700px){
  .top{padding:10px 13px;height:auto}
  .layout{display:block;padding:12px}
@@ -321,47 +100,29 @@ button{cursor:pointer}
  .choice-card{min-height:220px}
  .welcome-screen{margin:25px auto;padding:15px}
  .grid{grid-template-columns:1fr}
- .mobile-nav{
-  display:flex;
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:30;
-  background:#100c18;
-  border-top:1px solid var(--line);
-  justify-content:space-around;
-  padding:8px 2px;
- }
- .mobile-nav button{
-  border:0;
-  background:none;
-  color:#d3c9df;
-  font-size:11px;
- }
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#100c18;border-top:1px solid var(--line);justify-content:space-around;padding:8px 2px}
+ .mobile-nav button{border:0;background:none;color:#d3c9df;font-size:11px}
  .main{padding-bottom:60px}
  #topAccountName{display:none}
 }
 </style>
 </head>
-
 <body class="landing-mode">
 
 <header class="top">
  <a class="logo" href="#" onclick="showPage('welcome');return false">
+  <span class="logo-symbol">
+   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 29V11L20 23L32 11V29" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20" cy="8" r="3" fill="white"/>
+   </svg>
+  </span>
   AFRI<span>COM</span>
  </a>
  <div class="top-actions">
-  <button class="primary" id="topPublish"
-   onclick="showPage('publish')" hidden>
-   ＋ Lancer mon histoire
-  </button>
-  <button class="ghost" id="topLogin"
-   onclick="showPage('account')">
-   Se connecter
-  </button>
-  <button class="ghost" id="topAccount"
-   onclick="showPage('account')" hidden>
+  <button class="primary" id="topPublish" onclick="showPage('publish')" hidden>＋ Lancer mon histoire</button>
+  <button class="ghost" id="topLogin" onclick="showPage('account')">Se connecter</button>
+  <button class="ghost" id="topAccount" onclick="showPage('account')" hidden>
    <img id="topAvatar" alt="Photo de profil" src="">
    <span id="topAccountName">Mon profil</span>
   </button>
@@ -372,34 +133,22 @@ button{cursor:pointer}
  <div class="welcome-head">
   <div class="kicker">✦ LA PLATEFORME CRÉATIVE AFRICAINE</div>
   <h1>Bienvenue sur <span class="gradient">AFRICOM</span></h1>
-  <p>
-   Un seul compte pour partager tes créations, découvrir des talents,
-   présenter tes produits et développer ton activité.
-  </p>
+  <p>Un seul compte pour partager tes créations, découvrir des talents, présenter tes produits et développer ton activité.</p>
  </div>
-
  <div class="choice-grid">
   <button class="choice-card" onclick="enterSpace('social')">
-   <span class="choice-icon">◉</span>
-   <h2>Réseaux sociaux</h2>
-   <p>Publie tes photos et créations, découvre des talents,
-   suis des membres et échange avec la communauté.</p>
+   <span class="choice-icon">◉</span><h2>Réseaux sociaux</h2>
+   <p>Publie tes photos et créations, découvre des talents, suis des membres et échange avec la communauté.</p>
    <span class="choice-go">Entrer dans l’espace social →</span>
   </button>
-
   <button class="choice-card" onclick="enterSpace('business')">
-   <span class="choice-icon">▣</span>
-   <h2>Marketing digital</h2>
-   <p>Présente tes produits, prépare tes pages de vente
-   et développe ton activité avec tes outils business.</p>
+   <span class="choice-icon">▣</span><h2>Marketing digital</h2>
+   <p>Présente tes produits, prépare tes pages de vente et développe ton activité avec tes outils business.</p>
    <span class="choice-go">Entrer dans l’espace business →</span>
   </button>
-
   <button class="choice-card" onclick="enterSpace('both')">
-   <span class="choice-icon">✦</span>
-   <h2>Explorer les deux</h2>
-   <p>Accède à toute l’expérience AFRICOM :
-   réseaux sociaux et marketing digital réunis.</p>
+   <span class="choice-icon">✦</span><h2>Explorer les deux</h2>
+   <p>Accède à toute l’expérience AFRICOM : réseaux sociaux et marketing digital réunis.</p>
    <span class="choice-go">Explorer AFRICOM →</span>
   </button>
  </div>
@@ -413,137 +162,74 @@ button{cursor:pointer}
   <button class="sidebtn" onclick="showPage('discover')">⌕ Découvrir</button>
   <button class="sidebtn" onclick="showPage('publish')">＋ Publier</button>
   <button class="sidebtn" onclick="showPage('messages')">✉ Messages</button>
-
   <div class="side-title">MARKETING DIGITAL</div>
   <button class="sidebtn" onclick="showPage('marketing')">✦ Mon espace business</button>
   <button class="sidebtn" onclick="showPage('products')">▤ Mes produits</button>
   <button class="sidebtn" onclick="showPage('sales')">↗ Pages de vente</button>
   <button class="sidebtn" onclick="showPage('shop')">▣ Marketplace</button>
-
   <div class="side-title">MON ESPACE</div>
   <button class="sidebtn" onclick="showPage('account')">◉ Mon compte</button>
+  <button class="sidebtn" onclick="showPage('welcome')">← Retour à l'accueil</button>
  </aside>
 
  <main class="main">
-
   <section id="home" class="page active">
    <div class="hero">
     <div class="eyebrow">LA SCÈNE CRÉATIVE AFRICAINE</div>
     <h1>Ton talent mérite <span class="gradient">d’être vu.</span></h1>
-    <p class="muted">
-     Découvre les talents du continent, partage tes créations
-     et construis ton univers avec une communauté créative.
-    </p>
-    <button class="primary" onclick="showPage('discover')">
-     Explorer les créations
-    </button>
-    <button class="ghost" onclick="showPage('publish')">
-     Présenter mon travail
-    </button>
+    <p class="muted">Découvre les talents du continent, partage tes créations et construis ton univers avec une communauté créative.</p>
+    <button class="primary" onclick="showPage('discover')">Explorer les créations</button>
+    <button class="ghost" onclick="showPage('publish')">Présenter mon travail</button>
    </div>
-   <h2>Créations récentes</h2>
-   <div id="homePosts" class="grid">
-    <div class="empty">Chargement des créations...</div>
-   </div>
+   <h2>Créations récentes</h2><div id="homePosts" class="grid"><div class="empty">Chargement des créations...</div></div>
   </section>
 
   <section id="discover" class="page">
-   <div class="eyebrow">GALERIE COMMUNAUTAIRE</div>
-   <h1>Découvrir</h1>
+   <div class="eyebrow">GALERIE COMMUNAUTAIRE</div><h1>Découvrir</h1>
    <p class="muted">Explore les créations publiées par les membres d’AFRICOM.</p>
-   <div id="allPosts" class="grid">
-    <div class="empty">Chargement des créations...</div>
-   </div>
+   <div id="allPosts" class="grid"><div class="empty">Chargement des créations...</div></div>
   </section>
 
   <section id="publish" class="page">
-   <div class="eyebrow">PARTAGE TON UNIVERS</div>
-   <h1>Publier une création</h1>
+   <div class="eyebrow">PARTAGE TON UNIVERS</div><h1>Publier une création</h1>
    <div class="panel">
     <form id="postForm">
-     <label class="field">
-      Titre
-      <input id="postTitle" required maxlength="100">
-     </label>
-     <label class="field">
-      Description
-      <textarea id="postDescription" maxlength="1500"></textarea>
-     </label>
-     <label class="field">
-      Catégorie
-      <select id="postCategory">
-       <option>Art</option>
-       <option>Mode</option>
-       <option>Design</option>
-       <option>Artisanat</option>
-       <option>Autre</option>
-      </select>
-     </label>
-     <label class="field">
-      Photo
-      <input id="postImage" type="file"
-       accept="image/png,image/jpeg,image/webp" required>
-     </label>
-     <button class="primary" id="postSubmit" type="submit">
-      Publier ma création
-     </button>
+     <label class="field">Titre<input id="postTitle" required maxlength="100"></label>
+     <label class="field">Description<textarea id="postDescription" maxlength="1500"></textarea></label>
+     <label class="field">Catégorie<select id="postCategory"><option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option><option>Autre</option></select></label>
+     <label class="field">Photo<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+     <button class="primary" id="postSubmit" type="submit">Publier ma création</button>
     </form>
     <div id="postMessage" class="notice"></div>
    </div>
   </section>
 
   <section id="messages" class="page">
-   <div class="eyebrow">COMMUNAUTÉ</div>
-   <h1>Messages</h1>
-   <div class="panel">
-    <p class="muted">La messagerie sera accessible avec ton compte AFRICOM.</p>
-    <button class="primary" onclick="showPage('account')">Mon compte</button>
-   </div>
+   <div class="eyebrow">COMMUNAUTÉ</div><h1>Messages</h1>
+   <div class="panel"><p class="muted">La messagerie sera accessible avec ton compte AFRICOM.</p><button class="primary" onclick="showPage('account')">Mon compte</button></div>
   </section>
 
   <section id="marketing" class="page">
-   <div class="eyebrow">TON ESPACE ENTREPRENEUR</div>
-   <h1>Marketing digital</h1>
-   <div class="hero">
-    <h2>Transforme tes idées en activité.</h2>
-    <p class="muted">Présente tes produits, prépare tes pages de vente
-    et fais connaître ton activité.</p>
+   <div class="eyebrow">TON ESPACE ENTREPRENEUR</div><h1>Marketing digital</h1>
+   <div class="hero"><h2>Transforme tes idées en activité.</h2>
+    <p class="muted">Présente tes produits, prépare tes pages de vente et fais connaître ton activité.</p>
     <button class="primary" onclick="showPage('products')">＋ Ajouter un produit</button>
     <button class="ghost" onclick="showPage('sales')">Créer une page de vente</button>
    </div>
    <div class="feature-grid">
-    <article class="feature-card">
-     <h3>🛍️ Mes produits</h3>
-     <p>Ajoute une photo, un nom, un prix et une description.</p>
-     <button class="small" onclick="showPage('products')">Gérer mes produits</button>
-    </article>
-    <article class="feature-card">
-     <h3>📣 Pages de vente</h3>
-     <p>Prépare une présentation claire de ton offre.</p>
-     <button class="small" onclick="showPage('sales')">Créer une page</button>
-    </article>
-    <article class="feature-card">
-     <h3>🌍 Marketplace</h3>
-     <p>Découvre les produits ajoutés sur cet appareil.</p>
-     <button class="small" onclick="showPage('shop')">Voir la marketplace</button>
-    </article>
+    <article class="feature-card"><h3>🛍️ Mes produits</h3><p>Ajoute une photo, un nom, un prix et une description.</p><button class="small" onclick="showPage('products')">Gérer mes produits</button></article>
+    <article class="feature-card"><h3>📣 Pages de vente</h3><p>Prépare une présentation claire de ton offre.</p><button class="small" onclick="showPage('sales')">Créer une page</button></article>
+    <article class="feature-card"><h3>🌍 Marketplace</h3><p>Découvre les produits ajoutés sur cet appareil.</p><button class="small" onclick="showPage('shop')">Voir la marketplace</button></article>
    </div>
   </section>
 
   <section id="products" class="page">
-   <div class="eyebrow">ESPACE BUSINESS</div>
-   <h1>Mes produits</h1>
+   <div class="eyebrow">ESPACE BUSINESS</div><h1>Mes produits</h1>
    <div class="panel">
     <form id="productForm">
-     <label class="field">Nom du produit
-      <input id="productName" required maxlength="90">
-     </label>
-     <label class="field">Prix en FCFA
-      <input id="productPrice" type="number" min="0" required>
-     </label>
-     <label class="field">Description
-      <textarea id="productDescription"></textarea>
-     </label>
+     <label class="field">Nom du produit<input id="productName" required maxlength="90"></label>
+     <label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label>
+     <label class="field">Description<textarea id="productDescription"></textarea></label>
      <button class="primary" type="submit">Enregistrer le produit</button>
     </form>
     <div id="productNotice" class="notice"></div>
@@ -552,97 +238,49 @@ button{cursor:pointer}
   </section>
 
   <section id="sales" class="page">
-   <div class="eyebrow">OUTIL DE PROMOTION</div>
-   <h1>Pages de vente</h1>
+   <div class="eyebrow">OUTIL DE PROMOTION</div><h1>Pages de vente</h1>
    <div class="panel">
     <form id="salesForm">
-     <label class="field">Nom de ton offre
-      <input id="salesName" required>
-     </label>
-     <label class="field">Prix affiché
-      <input id="salesPrice" placeholder="Ex. 8 500 FCFA">
-     </label>
-     <label class="field">Description
-      <textarea id="salesDescription" required></textarea>
-     </label>
-     <label class="field">Contact
-      <input id="salesContact">
-     </label>
+     <label class="field">Nom de ton offre<input id="salesName" required></label>
+     <label class="field">Prix affiché<input id="salesPrice" placeholder="Ex. 8 500 FCFA"></label>
+     <label class="field">Description<textarea id="salesDescription" required></textarea></label>
+     <label class="field">Contact<input id="salesContact"></label>
      <button class="primary" type="submit">Créer ma présentation</button>
     </form>
    </div>
-   <div class="panel">
-    <h3>Aperçu</h3>
-    <p id="salesPreview" class="muted">Ta présentation apparaîtra ici.</p>
-    <button class="small" onclick="copySales()">Copier le texte</button>
-   </div>
+   <div class="panel"><h3>Aperçu</h3><p id="salesPreview" class="muted">Ta présentation apparaîtra ici.</p><button class="small" onclick="copySales()">Copier le texte</button></div>
   </section>
 
   <section id="shop" class="page">
-   <div class="eyebrow">VITRINE AFRICOM</div>
-   <h1>Marketplace</h1>
-   <div id="marketProducts" class="grid">
-    <div class="empty">Aucun produit ajouté.</div>
-   </div>
+   <div class="eyebrow">VITRINE AFRICOM</div><h1>Marketplace</h1>
+   <div id="marketProducts" class="grid"><div class="empty">Aucun produit ajouté.</div></div>
   </section>
 
   <section id="account" class="page">
-   <div class="eyebrow">ESPACE PERSONNEL</div>
-   <h1>Mon compte</h1>
-
+   <div class="eyebrow">ESPACE PERSONNEL</div><h1>Mon compte</h1>
    <div id="authPanel" class="panel">
-    <h2>Bienvenue sur AFRICOM</h2>
-    <p class="muted">Crée ton compte ou connecte-toi à ton espace.</p>
-
-    <button id="googleLogin" class="google-btn" type="button">
-     <span class="google-mark">G</span> Continuer avec Google
-    </button>
-
+    <h2>Bienvenue sur AFRICOM</h2><p class="muted">Crée ton compte ou connecte-toi à ton espace.</p>
+    <button id="googleLogin" class="google-btn" type="button"><span class="google-mark">G</span> Continuer avec Google</button>
     <div class="or-line">OU CONTINUER AVEC E-MAIL</div>
-
-    <div class="tabs">
-     <button id="signupTab" class="active" type="button">Inscription</button>
-     <button id="loginTab" type="button">Connexion</button>
-    </div>
-
+    <div class="tabs"><button id="signupTab" class="active" type="button">Inscription</button><button id="loginTab" type="button">Connexion</button></div>
     <form id="authForm">
-     <label id="nameField" class="field">Ton nom
-      <input id="authName" autocomplete="name" required>
-     </label>
-     <label class="field">Adresse e-mail
-      <input id="authEmail" type="email" autocomplete="email" required>
-     </label>
-     <label class="field">Mot de passe
-      <input id="authPassword" type="password" minlength="6" required>
-     </label>
-     <button id="authSubmit" class="primary" type="submit">
-      Créer mon compte
-     </button>
+     <label id="nameField" class="field">Ton nom<input id="authName" autocomplete="name" required></label>
+     <label class="field">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" required></label>
+     <label class="field">Mot de passe<input id="authPassword" type="password" minlength="6" required></label>
+     <button id="authSubmit" class="primary" type="submit">Créer mon compte</button>
     </form>
     <div id="authMessage" class="notice"></div>
-    <p class="muted">
-     Pour activer Google, configure le fournisseur Google dans
-     Supabase → Authentication → Sign In / Providers.
-    </p>
+    <p class="muted">Pour activer Google, configure le fournisseur Google dans Supabase → Authentication → Sign In / Providers.</p>
    </div>
-
    <div id="profilePanel" class="panel" hidden>
     <h2>Mon profil</h2>
     <div style="display:flex;align-items:center;gap:15px;margin:15px 0">
-     <img id="profileAvatarPreview" src="" alt="Photo de profil"
-      style="width:75px;height:75px;border-radius:50%;object-fit:cover;background:#342640">
-     <div>
-      <strong id="profileDisplayName">Mon profil</strong>
-      <p class="muted">Ton espace personnel AFRICOM</p>
-     </div>
+     <img id="profileAvatarPreview" src="" alt="Photo de profil" style="width:75px;height:75px;border-radius:50%;object-fit:cover;background:#342640">
+     <div><strong id="profileDisplayName">Mon profil</strong><p class="muted">Ton espace personnel AFRICOM</p></div>
     </div>
     <form id="profileForm">
-     <label class="field">Nom d’utilisateur
-      <input id="profileUsername" required maxlength="30">
-     </label>
-     <label class="field">Présentation
-      <textarea id="profileBio" maxlength="500"></textarea>
-     </label>
+     <label class="field">Nom d’utilisateur<input id="profileUsername" required maxlength="30"></label>
+     <label class="field">Présentation<textarea id="profileBio" maxlength="500"></textarea></label>
      <button class="primary" type="submit">Enregistrer mon profil</button>
     </form>
     <div id="profileMessage" class="notice"></div>
@@ -651,10 +289,7 @@ button{cursor:pointer}
   </section>
  </main>
 
- <aside class="rightbar">
-  <h3>AFRICOM</h3>
-  <p class="muted">La créativité africaine mérite sa scène.</p>
- </aside>
+ <aside class="rightbar"><h3>AFRICOM</h3><p class="muted">La créativité africaine mérite sa scène.</p></aside>
 </div>
 
 <nav class="mobile-nav">
@@ -664,702 +299,274 @@ button{cursor:pointer}
  <button onclick="showPage('marketing')">▣ Business</button>
  <button onclick="showPage('account')">◉ Compte</button>
 </nav>
-
 <footer class="footer">AFRICOM · Crée, partage, découvre et développe tes projets.</footer>
 
 <script>
-/* =====================================
-   CONFIGURATION SUPABASE
-===================================== */
-
-const SUPABASE_URL =
- "https://hjaxpjuxoqtgquumqybt.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
- "sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
-
-const db = window.supabase?.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
-) || null;
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let authMode = "signup";
-let products = [];
-let activeSpace = null;
-
-/* =====================================
-   OUTILS
-===================================== */
+const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)||null;
+const $=id=>document.getElementById(id);
+let currentUser=null,authMode="signup",products=[],activeSpace=null;
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function avatarURL(name){
- return "https://ui-avatars.com/api/?name=" +
-  encodeURIComponent(name || "AFRICOM") +
-  "&background=39244d&color=ffffff";
+ return "https://ui-avatars.com/api/?name="+encodeURIComponent(name||"AFRICOM")+"&background=39244d&color=ffffff";
 }
-
 function setNotice(id,message,error=false){
- const el=$(id);
- if(!el)return;
- el.textContent=message;
- el.classList.toggle("error",error);
+ const el=$(id);if(!el)return;
+ el.textContent=message;el.classList.toggle("error",error);
 }
-
 function displayName(user){
- return user?.user_metadata?.full_name ||
-  user?.user_metadata?.name ||
-  user?.email?.split("@")[0] ||
-  "Mon profil";
+ return user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"Mon profil";
 }
-
 function userPicture(user){
- return user?.user_metadata?.avatar_url ||
-  user?.user_metadata?.picture ||
-  avatarURL(displayName(user));
+ return user?.user_metadata?.avatar_url||user?.user_metadata?.picture||avatarURL(displayName(user));
 }
 
-/* =====================================
-   NAVIGATION
-===================================== */
-
-const SOCIAL_PAGES=[
- "home","discover","publish","messages"
-];
-
-const BUSINESS_PAGES=[
- "marketing","products","sales","shop"
-];
-
+/* NAVIGATION */
+const SOCIAL_PAGES=["home","discover","publish","messages"];
+const BUSINESS_PAGES=["marketing","products","sales","shop"];
 function applySpace(space){
  activeSpace=space;
-
- document.body.classList.remove(
-  "landing-mode","social-mode","business-mode","both-mode"
- );
-
+ document.body.classList.remove("landing-mode","social-mode","business-mode","both-mode");
  document.body.classList.add(space+"-mode");
 }
-
 function enterSpace(space){
  applySpace(space);
-
- if(space==="social"){
-  showPage("home");
- }else if(space==="business"){
-  showPage("marketing");
- }else{
-  showPage("home");
- }
+ showPage(space==="business"?"marketing":"home");
 }
-
 function showPage(name){
  if(name==="welcome"){
   activeSpace=null;
-
-  document.body.classList.remove(
-   "social-mode","business-mode","both-mode"
-  );
-
+  document.body.classList.remove("social-mode","business-mode","both-mode");
   document.body.classList.add("landing-mode");
-
-  document.querySelectorAll(".page").forEach(page=>{
-   page.classList.remove("active");
-  });
-
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   window.scrollTo({top:0,behavior:"smooth"});
   return;
  }
-
- if(SOCIAL_PAGES.includes(name) && activeSpace==="business"){
-  name="marketing";
- }
-
- if(BUSINESS_PAGES.includes(name) && activeSpace==="social"){
-  name="home";
- }
-
+ if(!activeSpace)activeSpace="both";
+ if(SOCIAL_PAGES.includes(name)&&activeSpace==="business")name="marketing";
+ if(BUSINESS_PAGES.includes(name)&&activeSpace==="social")name="home";
  document.body.classList.remove("landing-mode");
-
- document.querySelectorAll(".page").forEach(page=>{
-  page.classList.toggle("active",page.id===name);
- });
-
- document.querySelectorAll(".sidebtn").forEach(button=>{
-  button.classList.remove("active");
- });
-
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll(".sidebtn").forEach(b=>b.classList.toggle("active",b.getAttribute("onclick")===`showPage('${name}')`));
  if(name==="account")refreshAccount();
- if(name==="discover")loadPosts();
- if(name==="home")loadPosts();
-
- if(name==="products" || name==="shop")drawProducts();
-
+ if(name==="discover"||name==="home")loadPosts();
+ if(name==="products"||name==="shop")drawProducts();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* =====================================
-   EN-TÊTE ET COMPTE
-===================================== */
-
+/* COMPTE */
 function updateHeader(user){
- const login=$("topLogin");
- const account=$("topAccount");
- const publish=$("topPublish");
- const avatar=$("topAvatar");
- const name=$("topAccountName");
-
- if(!user){
-  login.hidden=false;
-  account.hidden=true;
-  publish.hidden=true;
-  avatar.removeAttribute("src");
-  name.textContent="Mon profil";
-  return;
- }
-
- login.hidden=true;
- account.hidden=false;
- publish.hidden=false;
-
- const label=displayName(user);
- name.textContent=label;
- avatar.src=userPicture(user);
+ $("topLogin").hidden=!!user;
+ $("topAccount").hidden=!user;
+ $("topPublish").hidden=!user;
+ if(!user){$("topAvatar").removeAttribute("src");$("topAccountName").textContent="Mon profil";return;}
+ $("topAccountName").textContent=displayName(user);
+ $("topAvatar").src=userPicture(user);
 }
-
-/* =====================================
-   INSCRIPTION / CONNEXION
-===================================== */
-
 function setAuthMode(mode){
  authMode=mode;
-
  $("signupTab").classList.toggle("active",mode==="signup");
  $("loginTab").classList.toggle("active",mode==="login");
-
  $("nameField").hidden=mode==="login";
  $("authName").required=mode==="signup";
-
- $("authSubmit").textContent=
-  mode==="signup"?"Créer mon compte":"Me connecter";
-
+ $("authSubmit").textContent=mode==="signup"?"Créer mon compte":"Me connecter";
  setNotice("authMessage","");
 }
-
 $("signupTab").onclick=()=>setAuthMode("signup");
 $("loginTab").onclick=()=>setAuthMode("login");
 
-$("googleLogin").onclick=async()=>{
- if(!db){
-  return setNotice("authMessage","Service de connexion indisponible.",true);
- }
-
- const {error}=await db.auth.signInWithOAuth({
-  provider:"google",
-  options:{
-   redirectTo:window.location.origin+window.location.pathname
-  }
- });
-
- if(error)setNotice("authMessage",error.message,true);
-};
-
 async function ensureProfile(user){
  if(!user)return;
-
- const {error}=await db.from("profiles").upsert({
-  id:user.id
- },{
-  onConflict:"id",
-  ignoreDuplicates:true
- });
-
+ const {error}=await db.from("profiles").upsert({id:user.id},{onConflict:"id",ignoreDuplicates:true});
  if(error)console.warn("Profil:",error.message);
 }
-
+$("googleLogin").onclick=async()=>{
+ if(!db)return setNotice("authMessage","Service de connexion indisponible.",true);
+ const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+ if(error)setNotice("authMessage",error.message,true);
+};
 $("authForm").onsubmit=async e=>{
  e.preventDefault();
-
- if(!db){
-  return setNotice("authMessage","Service de connexion indisponible.",true);
- }
-
+ if(!db)return setNotice("authMessage","Service de connexion indisponible.",true);
  $("authSubmit").disabled=true;
-
  try{
-  const email=$("authEmail").value.trim();
-  const password=$("authPassword").value;
-
+  const email=$("authEmail").value.trim(),password=$("authPassword").value;
   if(authMode==="signup"){
-   const {data,error}=await db.auth.signUp({
-    email,
-    password,
-    options:{
-     data:{
-      full_name:$("authName").value.trim()
-     }
-    }
-   });
-
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});
    if(error)throw error;
-
-   if(data.session && data.user){
-    currentUser=data.user;
-    await ensureProfile(data.user);
-    await refreshAccount();
-    showPage("home");
-   }else{
-    setNotice(
-     "authMessage",
-     "Inscription envoyée. Vérifie tes e-mails pour confirmer ton compte."
-    );
-   }
+   if(data.session&&data.user){
+    currentUser=data.user;await ensureProfile(data.user);await refreshAccount();showPage("home");
+   }else setNotice("authMessage","Inscription envoyée. Vérifie tes e-mails pour confirmer ton compte.");
   }else{
-   const {data,error}=await db.auth.signInWithPassword({
-    email,password
-   });
-
+   const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
-
-   currentUser=data.user;
-   await ensureProfile(data.user);
-   await refreshAccount();
-   showPage("home");
+   currentUser=data.user;await ensureProfile(data.user);await refreshAccount();showPage("home");
   }
-
- }catch(error){
-  setNotice("authMessage",error.message||"Connexion impossible.",true);
- }finally{
-  $("authSubmit").disabled=false;
- }
+ }catch(error){setNotice("authMessage",error.message||"Connexion impossible.",true);}
+ finally{$("authSubmit").disabled=false;}
 };
-
-/* =====================================
-   PROFIL UTILISATEUR
-===================================== */
 
 async function refreshAccount(){
  if(!db)return;
-
  const {data:{user},error:userError}=await db.auth.getUser();
-
- if(userError){
-  console.warn(userError);
-  return;
- }
-
- currentUser=user;
- updateHeader(user);
-
- $("authPanel").hidden=!!user;
- $("profilePanel").hidden=!user;
-
+ if(userError){console.warn(userError);return;}
+ currentUser=user;updateHeader(user);
+ $("authPanel").hidden=!!user;$("profilePanel").hidden=!user;
  if(!user)return;
-
- const name=displayName(user);
-
  await ensureProfile(user);
-
- const {data,error}=await db.from("profiles")
-  .select("username,bio,avatar_url")
-  .eq("id",user.id)
-  .maybeSingle();
-
- if(error){
-  console.warn("Lecture du profil:",error.message);
- }
-
- const username=data?.username||"";
- const shownName=username?"@"+username:name;
-
- $("profileUsername").value=username;
- $("profileBio").value=data?.bio||"";
-
- $("profileDisplayName").textContent=shownName;
- $("topAccountName").textContent=shownName;
-
- const picture=data?.avatar_url || userPicture(user);
-
- $("topAvatar").src=picture;
- $("profileAvatarPreview").src=picture;
+ const {data,error}=await db.from("profiles").select("username,bio,avatar_url").eq("id",user.id).maybeSingle();
+ if(error)console.warn("Lecture du profil:",error.message);
+ const username=data?.username||"",shownName=username?"@"+username:displayName(user);
+ $("profileUsername").value=username;$("profileBio").value=data?.bio||"";
+ $("profileDisplayName").textContent=shownName;$("topAccountName").textContent=shownName;
+ const picture=data?.avatar_url||userPicture(user);
+ $("topAvatar").src=picture;$("profileAvatarPreview").src=picture;
 }
-
 $("profileForm").onsubmit=async e=>{
- e.preventDefault();
-
- if(!db || !currentUser)return;
-
- const username=$("profileUsername").value
-  .trim()
-  .replace(/^@/,"")
-  .toLowerCase();
-
+ e.preventDefault();if(!db||!currentUser)return;
+ const username=$("profileUsername").value.trim().replace(/^@/,"").toLowerCase();
  const bio=$("profileBio").value.trim();
-
- if(!/^[a-z0-9_.]{3,30}$/.test(username)){
-  return setNotice(
-   "profileMessage",
-   "Le nom d'utilisateur doit contenir 3 à 30 caractères : lettres, chiffres, point ou tiret bas.",
-   true
-  );
- }
-
- const {error}=await db.from("profiles").upsert({
-  id:currentUser.id,
-  username,
-  bio
- },{
-  onConflict:"id"
- });
-
- if(error){
-  setNotice("profileMessage",error.message,true);
- }else{
-  setNotice("profileMessage","Profil enregistré !");
-  await refreshAccount();
- }
+ if(!/^[a-z0-9_.]{3,30}$/.test(username))return setNotice("profileMessage","Le nom d'utilisateur doit contenir 3 à 30 caractères : lettres, chiffres, point ou tiret bas.",true);
+ const {error}=await db.from("profiles").upsert({id:currentUser.id,username,bio},{onConflict:"id"});
+ if(error)setNotice("profileMessage",error.message,true);
+ else{setNotice("profileMessage","Profil enregistré !");await refreshAccount();}
 };
-
 $("logout").onclick=async()=>{
  if(!db)return;
-
  const {error}=await db.auth.signOut();
-
- if(error){
-  setNotice("profileMessage",error.message,true);
- }else{
-  currentUser=null;
-  updateHeader(null);
-  showPage("welcome");
- }
+ if(error)setNotice("profileMessage",error.message,true);
+ else{currentUser=null;updateHeader(null);showPage("welcome");}
 };
 
-/* =====================================
-   PUBLICATIONS : TABLE STORIES
-===================================== */
-
+/* PUBLICATIONS */
 $("postForm").onsubmit=async e=>{
  e.preventDefault();
-
- if(!db){
-  return setNotice("postMessage","Service indisponible.",true);
- }
-
+ if(!db)return setNotice("postMessage","Service indisponible.",true);
  const {data:{user},error:userError}=await db.auth.getUser();
-
- if(userError || !user){
-  showPage("account");
-  return setNotice(
-   "authMessage",
-   "Connecte-toi avant de publier.",
-   true
-  );
- }
-
+ if(userError||!user){showPage("account");return setNotice("authMessage","Connecte-toi avant de publier.",true);}
  const file=$("postImage").files[0];
-
- if(!file){
-  return setNotice("postMessage","Choisis une image.",true);
- }
-
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  return setNotice("postMessage","Format d'image non accepté.",true);
- }
-
- if(file.size>5*1024*1024){
-  return setNotice("postMessage","Image limitée à 5 Mo.",true);
- }
-
- $("postSubmit").disabled=true;
- $("postSubmit").textContent="Publication en cours...";
-
+ if(!file)return setNotice("postMessage","Choisis une image.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))return setNotice("postMessage","Format d'image non accepté.",true);
+ if(file.size>5*1024*1024)return setNotice("postMessage","Image limitée à 5 Mo.",true);
+ $("postSubmit").disabled=true;$("postSubmit").textContent="Publication en cours...";
+ let path=null;
  try{
   await ensureProfile(user);
-
-  const ext={
-   "image/jpeg":"jpg",
-   "image/png":"png",
-   "image/webp":"webp"
-  }[file.type];
-
-  const path=user.id+"/"+Date.now()+"."+ext;
-
-  const {error:uploadError}=await db.storage
-   .from("creations")
-   .upload(path,file,{
-    contentType:file.type,
-    upsert:false
-   });
-
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
+  path=user.id+"/"+Date.now()+"."+ext;
+  const {error:uploadError}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:false});
   if(uploadError)throw uploadError;
-
-  const {data:publicData}=db.storage
-   .from("creations")
-   .getPublicUrl(path);
-
-  const coverUrl=publicData.publicUrl;
-
+  const {data:publicData}=db.storage.from("creations").getPublicUrl(path);
   const {error:insertError}=await db.from("stories").insert({
-   user_id:user.id,
-   title:$("postTitle").value.trim(),
+   user_id:user.id,title:$("postTitle").value.trim(),
    content:$("postDescription").value.trim(),
-   cover_url:coverUrl,
-   category:$("postCategory").value
+   cover_url:publicData.publicUrl,category:$("postCategory").value
   });
-
-  if(insertError){
-   await db.storage.from("creations").remove([path]);
-   throw insertError;
-  }
-
-  $("postForm").reset();
-
-  setNotice("postMessage","Ta création a été publiée avec succès !");
-
-  await loadPosts();
-  showPage("discover");
-
+  if(insertError)throw insertError;
+  $("postForm").reset();setNotice("postMessage","Ta création a été publiée avec succès !");
+  await loadPosts();showPage("discover");
  }catch(error){
-  console.error(error);
-  setNotice("postMessage",error.message||"Publication impossible.",true);
- }finally{
-  $("postSubmit").disabled=false;
-  $("postSubmit").textContent="Publier ma création";
- }
+  if(path)await db.storage.from("creations").remove([path]);
+  console.error(error);setNotice("postMessage",error.message||"Publication impossible.",true);
+ }finally{$("postSubmit").disabled=false;$("postSubmit").textContent="Publier ma création";}
 };
 
-/* =====================================
-   CHARGEMENT DES PUBLICATIONS
-===================================== */
-
+/* PUBLICATIONS ET PROFILS : CHARGEMENT SÉPARÉ */
 async function loadPosts(){
  if(!db)return;
-
- const targets=["homePosts","allPosts"];
-
- targets.forEach(id=>{
-  $(id).innerHTML='<div class="empty">Chargement...</div>';
- });
-
- const {data,error}=await db.from("stories")
-  .select(`
-   id,
-   user_id,
-   title,
-   content,
-   cover_url,
-   category,
-   created_at,
-   profiles(username,avatar_url)
-  `)
-  .order("created_at",{ascending:false})
-  .limit(40);
-
+ $("homePosts").innerHTML='<div class="empty">Chargement...</div>';
+ $("allPosts").innerHTML='<div class="empty">Chargement...</div>';
+ const {data:posts,error}=await db.from("stories")
+  .select("id,user_id,title,content,cover_url,category,created_at")
+  .order("created_at",{ascending:false}).limit(40);
  if(error){
   console.error("Chargement stories:",error);
-
-  const message=
-   '<div class="empty">Impossible de charger les créations. Vérifie les règles d’accès Supabase.</div>';
-
-  $("homePosts").innerHTML=message;
-  $("allPosts").innerHTML=message;
-  return;
+  const msg='<div class="empty">Impossible de charger les créations. Vérifie les règles d’accès Supabase.</div>';
+  $("homePosts").innerHTML=msg;$("allPosts").innerHTML=msg;return;
  }
-
- const html=(data||[]).map(post=>{
-  const profile=Array.isArray(post.profiles)
-   ?post.profiles[0]
-   :post.profiles;
-
-  const author=profile?.username
-   ?"@"+profile.username
-   :"Membre AFRICOM";
-
+ const ids=[...new Set((posts||[]).map(p=>p.user_id).filter(Boolean))];
+ let profileMap={};
+ if(ids.length){
+  const {data:profiles,error:profileError}=await db.from("profiles").select("id,username,avatar_url").in("id",ids);
+  if(profileError)console.warn("Profils des créateurs:",profileError.message);
+  (profiles||[]).forEach(p=>profileMap[p.id]=p);
+ }
+ const html=(posts||[]).map(post=>{
+  const profile=profileMap[post.user_id];
+  const author=profile?.username?"@"+profile.username:"Membre AFRICOM";
   const avatar=profile?.avatar_url||avatarURL(author);
-
-  const date=post.created_at
-   ?new Date(post.created_at).toLocaleDateString("fr-FR")
-   :"";
-
-  return `
-   <article class="card">
-    <img
-     src="${escapeHTML(post.cover_url||"")}"
-     alt="${escapeHTML(post.title)}"
-     loading="lazy"
-    >
-    <div class="card-body">
-     <div class="post-author">
-      <img src="${escapeHTML(avatar)}" alt="">
-      <span>${escapeHTML(author)}</span>
-     </div>
-
-     <span class="eyebrow">
-      ${escapeHTML(post.category||"Création")}
-     </span>
-
-     <h3>${escapeHTML(post.title)}</h3>
-
-     <p class="muted">
-      ${escapeHTML(post.content||"")}
-     </p>
-
-     <div class="post-date">${escapeHTML(date)}</div>
-    </div>
-   </article>
-  `;
- }).join("");
-
- const empty=
-  '<div class="empty">Aucune création publiée pour le moment. Sois parmi les premiers à partager ton talent !</div>';
-
- $("allPosts").innerHTML=html||empty;
- $("homePosts").innerHTML=html||empty;
-}
-
-/* =====================================
-   PRODUITS
-   CONSERVÉS SUR CET APPAREIL
-===================================== */
-
-function drawProducts(){
- const html=products.map(p=>`
-  <article class="card">
+  const date=post.created_at?new Date(post.created_at).toLocaleDateString("fr-FR"):"";
+  return `<article class="card">
+   <img src="${escapeHTML(post.cover_url||"")}" alt="${escapeHTML(post.title)}" loading="lazy">
    <div class="card-body">
-    <h3>${escapeHTML(p.name)}</h3>
-    <p class="eyebrow">
-     ${Number(p.price).toLocaleString("fr-FR")} FCFA
-    </p>
-    <p class="muted">${escapeHTML(p.description)}</p>
-    <button class="small" onclick="deleteProduct('${escapeHTML(p.id)}')">
-     Supprimer
-    </button>
+    <div class="post-author"><img src="${escapeHTML(avatar)}" alt=""><span>${escapeHTML(author)}</span></div>
+    <span class="eyebrow">${escapeHTML(post.category||"Création")}</span>
+    <h3>${escapeHTML(post.title)}</h3>
+    <p class="muted">${escapeHTML(post.content||"")}</p>
+    <div class="post-date">${escapeHTML(date)}</div>
    </div>
-  </article>
- `).join("");
-
- $("myProducts").innerHTML=
-  html||'<div class="empty">Aucun produit ajouté.</div>';
-
- $("marketProducts").innerHTML=
-  html||'<div class="empty">Aucun produit ajouté.</div>';
+  </article>`;
+ }).join("");
+ const empty='<div class="empty">Aucune création publiée pour le moment. Sois parmi les premiers à partager ton talent !</div>';
+ $("allPosts").innerHTML=html||empty;$("homePosts").innerHTML=html||empty;
 }
 
+/* PRODUITS : STOCKAGE LOCAL SUR CET APPAREIL */
+function drawProducts(){
+ const html=products.map(p=>`<article class="card"><div class="card-body">
+  <h3>${escapeHTML(p.name)}</h3>
+  <p class="eyebrow">${Number(p.price).toLocaleString("fr-FR")} FCFA</p>
+  <p class="muted">${escapeHTML(p.description)}</p>
+  <button class="small" onclick="deleteProduct('${escapeHTML(p.id)}')">Supprimer</button>
+ </div></article>`).join("");
+ $("myProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
+ $("marketProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
+}
 $("productForm").onsubmit=e=>{
  e.preventDefault();
-
- products.unshift({
-  id:String(Date.now()),
-  name:$("productName").value.trim(),
-  price:Number($("productPrice").value),
-  description:$("productDescription").value.trim()
- });
-
+ products.unshift({id:String(Date.now()),name:$("productName").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim()});
  localStorage.setItem("africom_products",JSON.stringify(products));
-
- $("productForm").reset();
-
- setNotice("productNotice","Produit enregistré sur cet appareil.");
-
- drawProducts();
+ $("productForm").reset();setNotice("productNotice","Produit enregistré sur cet appareil.");drawProducts();
 };
-
 function deleteProduct(id){
  products=products.filter(p=>p.id!==id);
- localStorage.setItem("africom_products",JSON.stringify(products));
- drawProducts();
+ localStorage.setItem("africom_products",JSON.stringify(products));drawProducts();
 }
 
-/* =====================================
-   PAGES DE VENTE
-===================================== */
-
+/* PAGES DE VENTE */
 $("salesForm").onsubmit=e=>{
  e.preventDefault();
-
- const name=$("salesName").value.trim();
- const price=$("salesPrice").value.trim();
- const description=$("salesDescription").value.trim();
- const contact=$("salesContact").value.trim();
-
- $("salesPreview").textContent=
-  name+"\n\n"+
-  description+"\n\n"+
-  (price?"Prix : "+price+"\n\n":"")+
-  (contact?"Contact : "+contact+"\n\n":"")+
-  "Présenté avec AFRICOM.";
+ const name=$("salesName").value.trim(),price=$("salesPrice").value.trim();
+ const description=$("salesDescription").value.trim(),contact=$("salesContact").value.trim();
+ $("salesPreview").textContent=name+"\n\n"+description+"\n\n"+(price?"Prix : "+price+"\n\n":"")+(contact?"Contact : "+contact+"\n\n":"")+"Présenté avec AFRICOM.";
 };
-
 function copySales(){
  const text=$("salesPreview").textContent;
-
- if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(text)
-   .then(()=>alert("Texte copié !"))
-   .catch(()=>alert("Impossible de copier le texte."));
- }
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Texte copié !")).catch(()=>alert("Impossible de copier le texte."));
 }
 
-/* =====================================
-   DÉMARRAGE
-===================================== */
-
-try{
- products=JSON.parse(
-  localStorage.getItem("africom_products")||"[]"
- );
-}catch{
- products=[];
-}
-
+/* DÉMARRAGE */
+try{products=JSON.parse(localStorage.getItem("africom_products")||"[]");if(!Array.isArray(products))products=[];}catch{products=[];}
 drawProducts();
-
 if(db){
-
  db.auth.onAuthStateChange((event,session)=>{
   updateHeader(session?.user||null);
-
-  if(event==="SIGNED_IN"){
-   setTimeout(async()=>{
-    await refreshAccount();
-    await loadPosts();
-   },0);
-  }
-
-  if(event==="SIGNED_OUT"){
-   currentUser=null;
-   updateHeader(null);
-  }
+  if(event==="SIGNED_IN")setTimeout(async()=>{await refreshAccount();await loadPosts();},0);
+  if(event==="SIGNED_OUT"){currentUser=null;updateHeader(null);}
  });
-
  (async()=>{
-  try{
-   await refreshAccount();
-   await loadPosts();
-  }catch(error){
-   console.error("Initialisation AFRICOM:",error);
-  }
-
+  try{await refreshAccount();await loadPosts();}
+  catch(error){console.error("Initialisation AFRICOM:",error);}
   showPage("welcome");
  })();
-
 }else{
- updateHeader(null);
- showPage("welcome");
+ updateHeader(null);showPage("welcome");
  console.error("Supabase n'a pas pu être initialisé.");
 }
 </script>
-
 </body>
 </html>
