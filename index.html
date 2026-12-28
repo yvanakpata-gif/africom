@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -18,8 +17,6 @@ body{margin:0;background:radial-gradient(circle at 70% 0,#281344,transparent 35%
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
-
-/* IDENTITÉ */
 .top{height:68px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 22px;background:#0b0812ed;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:950;color:white;text-decoration:none;letter-spacing:1px}
 .logo-symbol{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#933cff,#ff9c52);display:grid;place-items:center;box-shadow:0 0 22px #933cff55}
@@ -31,8 +28,6 @@ button{cursor:pointer}
 #topAccount{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:25px}
 #topAvatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#342640}
 #topAccountName{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
-
-/* ACCUEIL */
 .welcome-screen{display:none;max-width:1150px;margin:55px auto;padding:25px}
 body.landing-mode .welcome-screen{display:block}
 body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
@@ -48,8 +43,6 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
 .choice-card h2{font-size:23px;margin:20px 0 10px}
 .choice-card p{color:var(--muted);line-height:1.7}
 .choice-go{margin-top:auto;color:#d9b2ff;font-weight:bold}
-
-/* APPLICATION */
 .layout{display:grid;grid-template-columns:220px minmax(0,1fr) 230px;gap:22px;max-width:1450px;margin:auto;padding:22px}
 .sidebar,.rightbar{position:sticky;top:88px;height:calc(100vh - 110px);overflow:auto}
 .side-title{font-size:11px;letter-spacing:1.5px;color:#9587a4;font-weight:bold;padding:12px}
@@ -73,7 +66,7 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
 .google-btn{width:100%;padding:13px;background:white;color:#222;border:0;border-radius:11px;font-weight:bold;margin:12px 0}
 .google-mark{color:#4285f4;font-size:18px;margin-right:8px}
 .or-line{text-align:center;color:var(--muted);font-size:12px;margin:18px 0}
-.notice{margin-top:12px;padding:12px;border-radius:10px;background:#241a30;color:#e9dcf5;line-height:1.5}
+.notice{margin-top:12px;padding:12px;border-radius:10px;background:#241a30;color:#e9dcf5;line-height:1.5;white-space:pre-wrap}
 .notice.error{color:#ffbdc9;border:1px solid #8b3e54}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .card{overflow:hidden}
@@ -91,6 +84,14 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
 .post-author{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#d8c6e9;font-size:13px}
 .post-author img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .post-date{font-size:11px;color:var(--muted)}
+.product-price{font-size:18px;color:#d8aaff;font-weight:bold;margin:10px 0}
+.message-list{display:grid;gap:9px;margin:15px 0}
+.message-item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#15101e;text-align:left;color:white;width:100%}
+.message-item.active{border-color:var(--purple);background:#291a3b}
+.message-bubble{padding:12px 15px;border-radius:14px;margin:9px 0;max-width:85%;background:#241a30;overflow-wrap:anywhere}
+.message-bubble.mine{margin-left:auto;background:#56308a}
+.message-meta{font-size:11px;color:#b9a9ca;margin-top:5px}
+.conversation{padding:15px;background:#0e0b15;border:1px solid var(--line);border-radius:14px;min-height:130px;max-height:420px;overflow:auto}
 @media(max-width:950px){.layout{grid-template-columns:190px 1fr}.rightbar{display:none}}
 @media(max-width:700px){
  .top{padding:10px 13px;height:auto}
@@ -205,8 +206,28 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
   </section>
 
   <section id="messages" class="page">
-   <div class="eyebrow">COMMUNAUTÉ</div><h1>Messages</h1>
-   <div class="panel"><p class="muted">La messagerie sera accessible avec ton compte AFRICOM.</p><button class="primary" onclick="showPage('account')">Mon compte</button></div>
+   <div class="eyebrow">COMMUNAUTÉ AFRICOM</div><h1>Messages</h1>
+   <div class="panel">
+    <h3>Nouvelle conversation</h3>
+    <label class="field">Choisir un membre
+     <select id="messageRecipient"><option value="">Chargement des membres...</option></select>
+    </label>
+    <button class="primary" type="button" onclick="openConversation()">Ouvrir la conversation</button>
+    <div id="messageNotice" class="notice"></div>
+   </div>
+   <div class="panel">
+    <h3>Mes conversations</h3>
+    <button class="small" onclick="loadConversations()">↻ Actualiser</button>
+    <div id="conversationList" class="message-list"><div class="empty">Connecte-toi pour voir tes conversations.</div></div>
+   </div>
+   <div class="panel" id="chatPanel" hidden>
+    <h3 id="chatTitle">Conversation</h3>
+    <div id="chatMessages" class="conversation"></div>
+    <form id="messageForm">
+     <label class="field">Ton message<textarea id="messageText" maxlength="2000" required placeholder="Écris ton message..."></textarea></label>
+     <button class="primary" id="sendMessage" type="submit">Envoyer le message</button>
+    </form>
+   </div>
   </section>
 
   <section id="marketing" class="page">
@@ -219,7 +240,7 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
    <div class="feature-grid">
     <article class="feature-card"><h3>🛍️ Mes produits</h3><p>Ajoute une photo, un nom, un prix et une description.</p><button class="small" onclick="showPage('products')">Gérer mes produits</button></article>
     <article class="feature-card"><h3>📣 Pages de vente</h3><p>Prépare une présentation claire de ton offre.</p><button class="small" onclick="showPage('sales')">Créer une page</button></article>
-    <article class="feature-card"><h3>🌍 Marketplace</h3><p>Découvre les produits ajoutés sur cet appareil.</p><button class="small" onclick="showPage('shop')">Voir la marketplace</button></article>
+    <article class="feature-card"><h3>🌍 Marketplace</h3><p>Découvre les produits publiés par les membres.</p><button class="small" onclick="showPage('shop')">Voir la marketplace</button></article>
    </div>
   </section>
 
@@ -228,32 +249,37 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
    <div class="panel">
     <form id="productForm">
      <label class="field">Nom du produit<input id="productName" required maxlength="90"></label>
-     <label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label>
-     <label class="field">Description<textarea id="productDescription"></textarea></label>
-     <button class="primary" type="submit">Enregistrer le produit</button>
+     <label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" step="1" required></label>
+     <label class="field">Description<textarea id="productDescription" maxlength="1500"></textarea></label>
+     <button class="primary" id="productSubmit" type="submit">Enregistrer le produit</button>
     </form>
     <div id="productNotice" class="notice"></div>
    </div>
-   <div id="myProducts" class="grid"></div>
+   <h2>Mes produits enregistrés</h2>
+   <div id="myProducts" class="grid"><div class="empty">Chargement...</div></div>
   </section>
 
   <section id="sales" class="page">
    <div class="eyebrow">OUTIL DE PROMOTION</div><h1>Pages de vente</h1>
    <div class="panel">
     <form id="salesForm">
-     <label class="field">Nom de ton offre<input id="salesName" required></label>
-     <label class="field">Prix affiché<input id="salesPrice" placeholder="Ex. 8 500 FCFA"></label>
-     <label class="field">Description<textarea id="salesDescription" required></textarea></label>
-     <label class="field">Contact<input id="salesContact"></label>
-     <button class="primary" type="submit">Créer ma présentation</button>
+     <label class="field">Nom de ton offre<input id="salesName" required maxlength="120"></label>
+     <label class="field">Prix affiché<input id="salesPrice" maxlength="80" placeholder="Ex. 8 500 FCFA"></label>
+     <label class="field">Description<textarea id="salesDescription" maxlength="3000" required></textarea></label>
+     <label class="field">Contact<input id="salesContact" maxlength="120" placeholder="E-mail ou téléphone professionnel"></label>
+     <button class="primary" id="salesSubmit" type="submit">Enregistrer ma page de vente</button>
     </form>
+    <div id="salesNotice" class="notice"></div>
    </div>
-   <div class="panel"><h3>Aperçu</h3><p id="salesPreview" class="muted">Ta présentation apparaîtra ici.</p><button class="small" onclick="copySales()">Copier le texte</button></div>
+   <h2>Mes pages de vente</h2>
+   <div id="mySalesPages" class="grid"><div class="empty">Chargement...</div></div>
   </section>
 
   <section id="shop" class="page">
    <div class="eyebrow">VITRINE AFRICOM</div><h1>Marketplace</h1>
-   <div id="marketProducts" class="grid"><div class="empty">Aucun produit ajouté.</div></div>
+   <p class="muted">Découvre les produits présentés par les membres d’AFRICOM.</p>
+   <button class="small" onclick="loadProducts()">↻ Actualiser les produits</button>
+   <div id="marketProducts" class="grid"><div class="empty">Chargement des produits...</div></div>
   </section>
 
   <section id="account" class="page">
@@ -303,10 +329,12 @@ body.landing-mode .layout,body.landing-mode .mobile-nav{display:none}
 
 <script>
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LE7g8mDUZdg_wUSs6in4";
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)||null;
 const $=id=>document.getElementById(id);
-let currentUser=null,authMode="signup",products=[],activeSpace=null;
+
+let currentUser=null,authMode="signup",activeSpace=null;
+let currentConversation=null,memberMap={};
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -328,6 +356,7 @@ function userPicture(user){
 /* NAVIGATION */
 const SOCIAL_PAGES=["home","discover","publish","messages"];
 const BUSINESS_PAGES=["marketing","products","sales","shop"];
+
 function applySpace(space){
  activeSpace=space;
  document.body.classList.remove("landing-mode","social-mode","business-mode","both-mode");
@@ -354,7 +383,9 @@ function showPage(name){
  document.querySelectorAll(".sidebtn").forEach(b=>b.classList.toggle("active",b.getAttribute("onclick")===`showPage('${name}')`));
  if(name==="account")refreshAccount();
  if(name==="discover"||name==="home")loadPosts();
- if(name==="products"||name==="shop")drawProducts();
+ if(name==="products"||name==="shop")loadProducts();
+ if(name==="sales")loadSalesPages();
+ if(name==="messages"){loadMembers();loadConversations();}
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -363,7 +394,11 @@ function updateHeader(user){
  $("topLogin").hidden=!!user;
  $("topAccount").hidden=!user;
  $("topPublish").hidden=!user;
- if(!user){$("topAvatar").removeAttribute("src");$("topAccountName").textContent="Mon profil";return;}
+ if(!user){
+  $("topAvatar").removeAttribute("src");
+  $("topAccountName").textContent="Mon profil";
+  return;
+ }
  $("topAccountName").textContent=displayName(user);
  $("topAvatar").src=userPicture(user);
 }
@@ -380,15 +415,19 @@ $("signupTab").onclick=()=>setAuthMode("signup");
 $("loginTab").onclick=()=>setAuthMode("login");
 
 async function ensureProfile(user){
- if(!user)return;
+ if(!user||!db)return;
  const {error}=await db.from("profiles").upsert({id:user.id},{onConflict:"id",ignoreDuplicates:true});
  if(error)console.warn("Profil:",error.message);
 }
 $("googleLogin").onclick=async()=>{
  if(!db)return setNotice("authMessage","Service de connexion indisponible.",true);
- const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+ const {error}=await db.auth.signInWithOAuth({
+  provider:"google",
+  options:{redirectTo:window.location.origin+window.location.pathname}
+ });
  if(error)setNotice("authMessage",error.message,true);
 };
+
 $("authForm").onsubmit=async e=>{
  e.preventDefault();
  if(!db)return setNotice("authMessage","Service de connexion indisponible.",true);
@@ -396,50 +435,88 @@ $("authForm").onsubmit=async e=>{
  try{
   const email=$("authEmail").value.trim(),password=$("authPassword").value;
   if(authMode==="signup"){
-   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:$("authName").value.trim()}}
+   });
    if(error)throw error;
    if(data.session&&data.user){
-    currentUser=data.user;await ensureProfile(data.user);await refreshAccount();showPage("home");
-   }else setNotice("authMessage","Inscription envoyée. Vérifie tes e-mails pour confirmer ton compte.");
+    currentUser=data.user;
+    await ensureProfile(data.user);
+    await refreshAccount();
+    showPage("home");
+   }else{
+    setNotice("authMessage","Inscription envoyée. Vérifie tes e-mails pour confirmer ton compte.");
+   }
   }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
+   const {data,error}=await db.auth.auth.signInWithPassword({email,password});
    if(error)throw error;
-   currentUser=data.user;await ensureProfile(data.user);await refreshAccount();showPage("home");
+   currentUser=data.user;
+   await ensureProfile(data.user);
+   await refreshAccount();
+   showPage("home");
   }
- }catch(error){setNotice("authMessage",error.message||"Connexion impossible.",true);}
- finally{$("authSubmit").disabled=false;}
+ }catch(error){
+  setNotice("authMessage",error.message||"Connexion impossible.",true);
+ }finally{
+  $("authSubmit").disabled=false;
+ }
 };
 
 async function refreshAccount(){
  if(!db)return;
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError){console.warn(userError);return;}
- currentUser=user;updateHeader(user);
- $("authPanel").hidden=!!user;$("profilePanel").hidden=!user;
+ currentUser=user;
+ updateHeader(user);
+ $("authPanel").hidden=!!user;
+ $("profilePanel").hidden=!user;
  if(!user)return;
+
  await ensureProfile(user);
- const {data,error}=await db.from("profiles").select("username,bio,avatar_url").eq("id",user.id).maybeSingle();
+ const {data,error}=await db.from("profiles")
+  .select("username,bio,avatar_url").eq("id",user.id).maybeSingle();
  if(error)console.warn("Lecture du profil:",error.message);
- const username=data?.username||"",shownName=username?"@"+username:displayName(user);
- $("profileUsername").value=username;$("profileBio").value=data?.bio||"";
- $("profileDisplayName").textContent=shownName;$("topAccountName").textContent=shownName;
+
+ const username=data?.username||"";
+ const shownName=username?"@"+username:displayName(user);
+ $("profileUsername").value=username;
+ $("profileBio").value=data?.bio||"";
+ $("profileDisplayName").textContent=shownName;
+ $("topAccountName").textContent=shownName;
  const picture=data?.avatar_url||userPicture(user);
- $("topAvatar").src=picture;$("profileAvatarPreview").src=picture;
+ $("topAvatar").src=picture;
+ $("profileAvatarPreview").src=picture;
 }
+
 $("profileForm").onsubmit=async e=>{
- e.preventDefault();if(!db||!currentUser)return;
+ e.preventDefault();
+ if(!db||!currentUser)return;
  const username=$("profileUsername").value.trim().replace(/^@/,"").toLowerCase();
  const bio=$("profileBio").value.trim();
- if(!/^[a-z0-9_.]{3,30}$/.test(username))return setNotice("profileMessage","Le nom d'utilisateur doit contenir 3 à 30 caractères : lettres, chiffres, point ou tiret bas.",true);
- const {error}=await db.from("profiles").upsert({id:currentUser.id,username,bio},{onConflict:"id"});
+ if(!/^[a-z0-9_.]{3,30}$/.test(username)){
+  return setNotice("profileMessage","Le nom d'utilisateur doit contenir 3 à 30 caractères : lettres, chiffres, point ou tiret bas.",true);
+ }
+ const {error}=await db.from("profiles").upsert(
+  {id:currentUser.id,username,bio},{onConflict:"id"}
+ );
  if(error)setNotice("profileMessage",error.message,true);
- else{setNotice("profileMessage","Profil enregistré !");await refreshAccount();}
+ else{
+  setNotice("profileMessage","Profil enregistré !");
+  await refreshAccount();
+ }
 };
+
 $("logout").onclick=async()=>{
  if(!db)return;
  const {error}=await db.auth.signOut();
  if(error)setNotice("profileMessage",error.message,true);
- else{currentUser=null;updateHeader(null);showPage("welcome");}
+ else{
+  currentUser=null;
+  currentConversation=null;
+  updateHeader(null);
+  showPage("welcome");
+ }
 };
 
 /* PUBLICATIONS */
@@ -447,54 +524,77 @@ $("postForm").onsubmit=async e=>{
  e.preventDefault();
  if(!db)return setNotice("postMessage","Service indisponible.",true);
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){showPage("account");return setNotice("authMessage","Connecte-toi avant de publier.",true);}
+ if(userError||!user){
+  showPage("account");
+  return setNotice("authMessage","Connecte-toi avant de publier.",true);
+ }
  const file=$("postImage").files[0];
  if(!file)return setNotice("postMessage","Choisis une image.",true);
- if(!["image/jpeg","image/png","image/webp"].includes(file.type))return setNotice("postMessage","Format d'image non accepté.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  return setNotice("postMessage","Format d'image non accepté.",true);
+ }
  if(file.size>5*1024*1024)return setNotice("postMessage","Image limitée à 5 Mo.",true);
- $("postSubmit").disabled=true;$("postSubmit").textContent="Publication en cours...";
+
+ $("postSubmit").disabled=true;
+ $("postSubmit").textContent="Publication en cours...";
  let path=null;
  try{
   await ensureProfile(user);
   const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
   path=user.id+"/"+Date.now()+"."+ext;
-  const {error:uploadError}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:false});
+  const {error:uploadError}=await db.storage.from("creations").upload(path,file,{
+   contentType:file.type,upsert:false
+  });
   if(uploadError)throw uploadError;
   const {data:publicData}=db.storage.from("creations").getPublicUrl(path);
   const {error:insertError}=await db.from("stories").insert({
-   user_id:user.id,title:$("postTitle").value.trim(),
+   user_id:user.id,
+   title:$("postTitle").value.trim(),
    content:$("postDescription").value.trim(),
-   cover_url:publicData.publicUrl,category:$("postCategory").value
+   cover_url:publicData.publicUrl,
+   category:$("postCategory").value
   });
   if(insertError)throw insertError;
-  $("postForm").reset();setNotice("postMessage","Ta création a été publiée avec succès !");
-  await loadPosts();showPage("discover");
+  $("postForm").reset();
+  setNotice("postMessage","Ta création a été publiée avec succès !");
+  await loadPosts();
+  showPage("discover");
  }catch(error){
   if(path)await db.storage.from("creations").remove([path]);
-  console.error(error);setNotice("postMessage",error.message||"Publication impossible.",true);
- }finally{$("postSubmit").disabled=false;$("postSubmit").textContent="Publier ma création";}
+  console.error(error);
+  setNotice("postMessage",error.message||"Publication impossible.",true);
+ }finally{
+  $("postSubmit").disabled=false;
+  $("postSubmit").textContent="Publier ma création";
+ }
 };
 
-/* PUBLICATIONS ET PROFILS : CHARGEMENT SÉPARÉ */
 async function loadPosts(){
  if(!db)return;
  $("homePosts").innerHTML='<div class="empty">Chargement...</div>';
  $("allPosts").innerHTML='<div class="empty">Chargement...</div>';
+
  const {data:posts,error}=await db.from("stories")
   .select("id,user_id,title,content,cover_url,category,created_at")
   .order("created_at",{ascending:false}).limit(40);
+
  if(error){
   console.error("Chargement stories:",error);
   const msg='<div class="empty">Impossible de charger les créations. Vérifie les règles d’accès Supabase.</div>';
-  $("homePosts").innerHTML=msg;$("allPosts").innerHTML=msg;return;
+  $("homePosts").innerHTML=msg;
+  $("allPosts").innerHTML=msg;
+  return;
  }
+
  const ids=[...new Set((posts||[]).map(p=>p.user_id).filter(Boolean))];
  let profileMap={};
  if(ids.length){
-  const {data:profiles,error:profileError}=await db.from("profiles").select("id,username,avatar_url").in("id",ids);
+  const {data:profiles,error:profileError}=await db.from("profiles")
+   .select("id,username,avatar_url").in("id",ids);
   if(profileError)console.warn("Profils des créateurs:",profileError.message);
   (profiles||[]).forEach(p=>profileMap[p.id]=p);
  }
+
  const html=(posts||[]).map(post=>{
   const profile=profileMap[post.user_id];
   const author=profile?.username?"@"+profile.username:"Membre AFRICOM";
@@ -511,60 +611,373 @@ async function loadPosts(){
    </div>
   </article>`;
  }).join("");
+
  const empty='<div class="empty">Aucune création publiée pour le moment. Sois parmi les premiers à partager ton talent !</div>';
- $("allPosts").innerHTML=html||empty;$("homePosts").innerHTML=html||empty;
+ $("allPosts").innerHTML=html||empty;
+ $("homePosts").innerHTML=html||empty;
 }
 
-/* PRODUITS : STOCKAGE LOCAL SUR CET APPAREIL */
-function drawProducts(){
- const html=products.map(p=>`<article class="card"><div class="card-body">
-  <h3>${escapeHTML(p.name)}</h3>
-  <p class="eyebrow">${Number(p.price).toLocaleString("fr-FR")} FCFA</p>
-  <p class="muted">${escapeHTML(p.description)}</p>
-  <button class="small" onclick="deleteProduct('${escapeHTML(p.id)}')">Supprimer</button>
- </div></article>`).join("");
- $("myProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
- $("marketProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
-}
-$("productForm").onsubmit=e=>{
- e.preventDefault();
- products.unshift({id:String(Date.now()),name:$("productName").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim()});
- localStorage.setItem("africom_products",JSON.stringify(products));
- $("productForm").reset();setNotice("productNotice","Produit enregistré sur cet appareil.");drawProducts();
-};
-function deleteProduct(id){
- products=products.filter(p=>p.id!==id);
- localStorage.setItem("africom_products",JSON.stringify(products));drawProducts();
+/* PRODUITS : SUPABASE */
+function productCard(p,owner=false){
+ return `<article class="card">
+  <div class="card-body">
+   <span class="eyebrow">PRODUIT AFRICOM</span>
+   <h3>${escapeHTML(p.name)}</h3>
+   <div class="product-price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div>
+   <p class="muted">${escapeHTML(p.description||"")}</p>
+   ${owner?`<button class="small" onclick="deleteProduct('${escapeHTML(p.id)}')">Supprimer mon produit</button>`:""}
+  </div>
+ </article>`;
 }
 
-/* PAGES DE VENTE */
-$("salesForm").onsubmit=e=>{
- e.preventDefault();
- const name=$("salesName").value.trim(),price=$("salesPrice").value.trim();
- const description=$("salesDescription").value.trim(),contact=$("salesContact").value.trim();
- $("salesPreview").textContent=name+"\n\n"+description+"\n\n"+(price?"Prix : "+price+"\n\n":"")+(contact?"Contact : "+contact+"\n\n":"")+"Présenté avec AFRICOM.";
-};
-function copySales(){
- const text=$("salesPreview").textContent;
- if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Texte copié !")).catch(()=>alert("Impossible de copier le texte."));
+async function loadProducts(){
+ if(!db)return;
+ $("myProducts").innerHTML='<div class="empty">Chargement...</div>';
+ $("marketProducts").innerHTML='<div class="empty">Chargement...</div>';
+
+ const {data:{user}}=await db.auth.getUser();
+ currentUser=user||null;
+
+ if(user){
+  const {data:mine,error:mineError}=await db.from("products")
+   .select("id,user_id,name,price,description,created_at")
+   .eq("user_id",user.id).order("created_at",{ascending:false});
+  if(mineError){
+   console.error(mineError);
+   $("myProducts").innerHTML='<div class="empty">Impossible de charger tes produits.</div>';
+  }else{
+   $("myProducts").innerHTML=(mine||[]).map(p=>productCard(p,true)).join("")||
+    '<div class="empty">Tu n’as pas encore ajouté de produit.</div>';
+  }
+ }else{
+  $("myProducts").innerHTML='<div class="empty">Connecte-toi pour gérer tes produits.</div>';
+ }
+
+ const {data:all,error:allError}=await db.from("products")
+  .select("id,user_id,name,price,description,created_at")
+  .order("created_at",{ascending:false}).limit(100);
+
+ if(allError){
+  console.error(allError);
+  $("marketProducts").innerHTML='<div class="empty">Impossible de charger la Marketplace.</div>';
+ }else{
+  $("marketProducts").innerHTML=(all||[]).map(p=>productCard(p,false)).join("")||
+   '<div class="empty">Aucun produit publié pour le moment.</div>';
+ }
 }
+
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db)return setNotice("productNotice","Service indisponible.",true);
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){
+  showPage("account");
+  return setNotice("authMessage","Connecte-toi pour ajouter un produit.",true);
+ }
+ const name=$("productName").value.trim();
+ const price=Number($("productPrice").value);
+ const description=$("productDescription").value.trim();
+ if(!name||!Number.isFinite(price)||price<0){
+  return setNotice("productNotice","Vérifie le nom et le prix du produit.",true);
+ }
+
+ $("productSubmit").disabled=true;
+ try{
+  const {error}=await db.from("products").insert({
+   user_id:user.id,name,price,description
+  });
+  if(error)throw error;
+  $("productForm").reset();
+  setNotice("productNotice","Produit enregistré dans AFRICOM !");
+  await loadProducts();
+ }catch(error){
+  console.error(error);
+  setNotice("productNotice",error.message||"Impossible d'enregistrer le produit.",true);
+ }finally{
+  $("productSubmit").disabled=false;
+ }
+};
+
+async function deleteProduct(id){
+ if(!db||!currentUser)return;
+ if(!confirm("Supprimer ce produit ?"))return;
+ const {error}=await db.from("products").delete()
+  .eq("id",id).eq("user_id",currentUser.id);
+ if(error){
+  setNotice("productNotice",error.message,true);
+ }else{
+  setNotice("productNotice","Produit supprimé.");
+  await loadProducts();
+ }
+}
+
+/* PAGES DE VENTE : SUPABASE */
+$("salesForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db)return setNotice("salesNotice","Service indisponible.",true);
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){
+  showPage("account");
+  return setNotice("authMessage","Connecte-toi pour créer une page de vente.",true);
+ }
+
+ const title=$("salesName").value.trim();
+ const price=$("salesPrice").value.trim();
+ const description=$("salesDescription").value.trim();
+ const contact=$("salesContact").value.trim();
+
+ $("salesSubmit").disabled=true;
+ try{
+  const {error}=await db.from("sales_pages").insert({
+   user_id:user.id,title,price,description,contact
+  });
+  if(error)throw error;
+  $("salesForm").reset();
+  setNotice("salesNotice","Ta page de vente a été enregistrée !");
+  await loadSalesPages();
+ }catch(error){
+  console.error(error);
+  setNotice("salesNotice",error.message||"Impossible d'enregistrer la page.",true);
+ }finally{
+  $("salesSubmit").disabled=false;
+ }
+};
+
+async function loadSalesPages(){
+ if(!db)return;
+ $("mySalesPages").innerHTML='<div class="empty">Chargement...</div>';
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  $("mySalesPages").innerHTML='<div class="empty">Connecte-toi pour voir tes pages de vente.</div>';
+  return;
+ }
+ const {data,error}=await db.from("sales_pages")
+  .select("id,user_id,title,price,description,contact,created_at")
+  .eq("user_id",user.id).order("created_at",{ascending:false});
+
+ if(error){
+  console.error(error);
+  $("mySalesPages").innerHTML='<div class="empty">Impossible de charger tes pages de vente.</div>';
+  return;
+ }
+
+ $("mySalesPages").innerHTML=(data||[]).map(p=>`
+  <article class="card"><div class="card-body">
+   <span class="eyebrow">MA PAGE DE VENTE</span>
+   <h3>${escapeHTML(p.title)}</h3>
+   ${p.price?`<div class="product-price">${escapeHTML(p.price)}</div>`:""}
+   <p class="muted">${escapeHTML(p.description)}</p>
+   ${p.contact?`<p class="muted">Contact : ${escapeHTML(p.contact)}</p>`:""}
+   <button class="small" onclick="deleteSalesPage('${escapeHTML(p.id)}')">Supprimer</button>
+  </div></article>
+ `).join("")||'<div class="empty">Tu n’as pas encore créé de page de vente.</div>';
+}
+
+async function deleteSalesPage(id){
+ if(!db||!currentUser)return;
+ if(!confirm("Supprimer cette page de vente ?"))return;
+ const {error}=await db.from("sales_pages").delete()
+  .eq("id",id).eq("user_id",currentUser.id);
+ if(error)setNotice("salesNotice",error.message,true);
+ else{
+  setNotice("salesNotice","Page de vente supprimée.");
+  await loadSalesPages();
+ }
+}
+
+/* MESSAGERIE */
+async function loadMembers(){
+ if(!db)return;
+ const select=$("messageRecipient");
+ select.innerHTML='<option value="">Chargement des membres...</option>';
+
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  select.innerHTML='<option value="">Connecte-toi d’abord</option>';
+  return;
+ }
+
+ const {data,error}=await db.from("profiles")
+  .select("id,username,avatar_url").order("username");
+
+ if(error){
+  console.error(error);
+  select.innerHTML='<option value="">Impossible de charger les membres</option>';
+  setNotice("messageNotice",error.message,true);
+  return;
+ }
+
+ memberMap={};
+ const members=(data||[]).filter(m=>m.id!==user.id);
+ members.forEach(m=>memberMap[m.id]=m);
+
+ select.innerHTML='<option value="">Choisir un membre...</option>'+
+  members.map(m=>`<option value="${escapeHTML(m.id)}">${escapeHTML(m.username?"@"+m.username:"Membre AFRICOM")}</option>`).join("");
+
+ if(!members.length)select.innerHTML='<option value="">Aucun autre membre disponible</option>';
+}
+
+async function loadConversations(){
+ if(!db)return;
+ const list=$("conversationList");
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  list.innerHTML='<div class="empty">Connecte-toi pour utiliser la messagerie.</div>';
+  return;
+ }
+
+ const {data,error}=await db.from("messages")
+  .select("id,sender_id,receiver_id,content,created_at")
+  .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+  .order("created_at",{ascending:false}).limit(200);
+
+ if(error){
+  console.error(error);
+  list.innerHTML='<div class="empty">Impossible de charger les conversations.</div>';
+  setNotice("messageNotice",error.message,true);
+  return;
+ }
+
+ const conversations={};
+ (data||[]).forEach(msg=>{
+  const other=msg.sender_id===user.id?msg.receiver_id:msg.sender_id;
+  if(!conversations[other])conversations[other]=msg;
+ });
+
+ const ids=Object.keys(conversations);
+ if(!ids.length){
+  list.innerHTML='<div class="empty">Aucune conversation pour le moment. Choisis un membre pour commencer.</div>';
+  return;
+ }
+
+ const {data:profiles}=await db.from("profiles")
+  .select("id,username,avatar_url").in("id",ids);
+ (profiles||[]).forEach(p=>memberMap[p.id]=p);
+
+ list.innerHTML=ids.map(id=>{
+  const p=memberMap[id];
+  const msg=conversations[id];
+  const name=p?.username?"@"+p.username:"Membre AFRICOM";
+  return `<button class="message-item ${currentConversation===id?"active":""}" onclick="selectConversation('${escapeHTML(id)}')">
+   <strong>${escapeHTML(name)}</strong>
+   <div class="muted">${escapeHTML(String(msg.content||"").slice(0,90))}</div>
+   <div class="post-date">${msg.created_at?new Date(msg.created_at).toLocaleString("fr-FR"):""}</div>
+  </button>`;
+ }).join("");
+}
+
+function openConversation(){
+ const id=$("messageRecipient").value;
+ if(!id)return setNotice("messageNotice","Choisis un membre dans la liste.",true);
+ selectConversation(id);
+}
+
+async function selectConversation(id){
+ if(!db)return;
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ if(id===user.id)return;
+ currentConversation=id;
+ const p=memberMap[id];
+ $("chatTitle").textContent="Conversation avec "+(p?.username?"@"+p.username:"un membre AFRICOM");
+ $("chatPanel").hidden=false;
+ await loadConversationMessages();
+ await loadConversations();
+}
+
+async function loadConversationMessages(){
+ if(!db||!currentConversation)return;
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+
+ $("chatMessages").innerHTML='<div class="empty">Chargement des messages...</div>';
+
+ const {data,error}=await db.from("messages")
+  .select("id,sender_id,receiver_id,content,created_at")
+  .or(
+   `and(sender_id.eq.${user.id},receiver_id.eq.${currentConversation}),and(sender_id.eq.${currentConversation},receiver_id.eq.${user.id})`
+  )
+  .order("created_at",{ascending:true}).limit(200);
+
+ if(error){
+  console.error(error);
+  $("chatMessages").innerHTML='<div class="empty">Impossible de charger les messages.</div>';
+  setNotice("messageNotice",error.message,true);
+  return;
+ }
+
+ $("chatMessages").innerHTML=(data||[]).map(msg=>{
+  const mine=msg.sender_id===user.id;
+  const date=msg.created_at?new Date(msg.created_at).toLocaleString("fr-FR"):"";
+  return `<div class="message-bubble ${mine?"mine":""}">
+   ${escapeHTML(msg.content)}
+   <div class="message-meta">${mine?"Moi":"Membre"} · ${escapeHTML(date)}</div>
+  </div>`;
+ }).join("")||'<div class="empty">Aucun message. Écris le premier !</div>';
+
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+
+$("messageForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db||!currentConversation)return;
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user)return setNotice("messageNotice","Connecte-toi pour envoyer un message.",true);
+
+ const content=$("messageText").value.trim();
+ if(!content)return;
+
+ $("sendMessage").disabled=true;
+ try{
+  const {error}=await db.from("messages").insert({
+   sender_id:user.id,
+   receiver_id:currentConversation,
+   content
+  });
+  if(error)throw error;
+  $("messageText").value="";
+  setNotice("messageNotice","Message envoyé !");
+  await loadConversationMessages();
+  await loadConversations();
+ }catch(error){
+  console.error(error);
+  setNotice("messageNotice",error.message||"Envoi impossible.",true);
+ }finally{
+  $("sendMessage").disabled=false;
+ }
+};
 
 /* DÉMARRAGE */
-try{products=JSON.parse(localStorage.getItem("africom_products")||"[]");if(!Array.isArray(products))products=[];}catch{products=[];}
-drawProducts();
 if(db){
  db.auth.onAuthStateChange((event,session)=>{
   updateHeader(session?.user||null);
-  if(event==="SIGNED_IN")setTimeout(async()=>{await refreshAccount();await loadPosts();},0);
-  if(event==="SIGNED_OUT"){currentUser=null;updateHeader(null);}
+  if(event==="SIGNED_IN"){
+   setTimeout(async()=>{
+    await refreshAccount();
+    await loadPosts();
+    await loadProducts();
+   },0);
+  }
+  if(event==="SIGNED_OUT"){
+   currentUser=null;
+   currentConversation=null;
+   updateHeader(null);
+  }
  });
+
  (async()=>{
-  try{await refreshAccount();await loadPosts();}
-  catch(error){console.error("Initialisation AFRICOM:",error);}
+  try{
+   await refreshAccount();
+   await loadPosts();
+   await loadProducts();
+  }catch(error){
+   console.error("Initialisation AFRICOM:",error);
+  }
   showPage("welcome");
  })();
 }else{
- updateHeader(null);showPage("welcome");
+ updateHeader(null);
+ showPage("welcome");
  console.error("Supabase n'a pas pu être initialisé.");
 }
 </script>
