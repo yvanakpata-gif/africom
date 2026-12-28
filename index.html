@@ -1,301 +1,836 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0712">
-<title>AFRICOM — Create. Connect. Grow.</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>AFRICOM — La créativité africaine</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
---bg:#0b0712;--surface:#151020;--surface2:#20152e;
---purple:#963cff;--violet:#bc77ff;--orange:#ff985c;
---white:#fff;--muted:#a99db7;--line:#30243d;
-}
+:root{--bg:#090711;--panel:#151120;--panel2:#1d172b;--line:#30263f;--purple:#933cff;--pink:#c45cff;--orange:#ff9c52;--text:#f7f3ff;--muted:#aaa0b9;--radius:18px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at 65% -15%,#281344 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none!important}
-#intro{min-height:100vh;padding:25px 7%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 80% 10%,#48206c 0,transparent 35%),radial-gradient(ellipse at 5% 90%,#301449 0,transparent 35%),#0b0712}
-.intro-nav{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:950;letter-spacing:2px}
-.logo span{color:var(--violet)}
-.intro-main{max-width:1100px;width:100%;margin:auto;padding:55px 0}
-.intro-main h1{font-size:clamp(40px,7vw,78px);line-height:1.03;letter-spacing:-3px;margin:15px 0}
-.gradient{background:linear-gradient(90deg,#bd7bff,#ff9d65);background-clip:text;color:transparent}
-.intro-main>p{max-width:620px;color:var(--muted);font-size:17px;line-height:1.8}
-.eyebrow{color:#c28aff;font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
-.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:38px}
-.choice{position:relative;min-height:250px;padding:28px;border:1px solid #49345d;border-radius:23px;text-align:left;color:white;background:linear-gradient(135deg,#21142f,#120d1b);overflow:hidden;transition:.25s}
-.choice:hover{transform:translateY(-5px);border-color:var(--violet);box-shadow:0 15px 50px #0005}
-.choice .number{color:var(--orange);font-size:12px;font-weight:900;letter-spacing:2px}
-.choice h2{font-size:28px;margin:17px 0 8px}
-.choice p{color:#b8a9c7;line-height:1.7;max-width:340px}
-.choice .symbol{position:absolute;right:24px;bottom:8px;font-size:95px;opacity:.13}
-.choice .go{display:inline-block;margin-top:15px;color:#d7b4ff;font-weight:800}
-.choice.full{grid-column:1/-1;min-height:130px;background:linear-gradient(100deg,#48216b,#251535)}
-.choice.full h2{margin:5px 0}
-.intro-footer{color:#756a82;font-size:12px;text-align:center;padding:20px}
-#app{display:none;min-height:100vh}
-.topbar{height:72px;position:sticky;top:0;z-index:20;background:#0d0915ed;backdrop-filter:blur(15px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:25px;padding:0 4%}
-.topbar .logo{font-size:22px}
-.search{flex:1;max-width:520px}
-.search input{width:100%;padding:12px 17px;border:1px solid var(--line);border-radius:30px;background:#171020;color:white;outline:none}
-.top-actions{display:flex;gap:10px;align-items:center}
-.btn{border:0;border-radius:11px;padding:11px 17px;background:linear-gradient(110deg,var(--purple),#b45cff);color:white;font-weight:800}
-.btn.orange{background:linear-gradient(110deg,#f17b45,#ffac66);color:#1b0e09}
-.btn.ghost{background:#21172d;border:1px solid var(--line);color:white}
-.layout{display:grid;grid-template-columns:225px minmax(0,1fr) 260px;gap:24px;max-width:1500px;margin:auto;padding:24px}
-.sidebar,.rightbar{position:sticky;top:95px;height:calc(100vh - 115px);overflow:auto}
-.side-label{font-size:10px;color:#81748e;font-weight:900;letter-spacing:2px;padding:15px 10px 7px}
-.navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:3px 0;border:0;border-radius:11px;background:transparent;color:#c9bfd3;text-align:left}
-.navbtn:hover,.navbtn.active{background:#291a3a;color:white}
-.navbtn.active{box-shadow:inset 3px 0 var(--purple)}
-.navbtn .symbol{width:23px;font-size:18px;text-align:center}
+.top{height:68px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:0 22px;background:#0b0812ed;border-bottom:1px solid var(--line);backdrop-filter:blur(15px)}
+.logo{font-size:21px;font-weight:950;letter-spacing:1.2px;color:#fff;text-decoration:none;white-space:nowrap}
+.logo span{color:#bd72ff}
+.search{flex:1;max-width:560px;margin:auto;display:flex}
+.search input{width:100%;background:#100c18;border:1px solid #40334e;color:white;border-radius:25px 0 0 25px;padding:11px 16px;outline:none}
+.search button{border:1px solid #40334e;border-left:0;background:#21192d;color:white;padding:0 18px;border-radius:0 25px 25px 0}
+.top-actions{display:flex;gap:8px;align-items:center}
+.primary{border:0;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:750;padding:11px 17px;border-radius:12px;box-shadow:0 8px 25px #8b35ff30}
+.primary:hover{filter:brightness(1.1)}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#39244d;border:1px solid #72518b}
+.layout{display:grid;grid-template-columns:220px minmax(300px,1fr) 265px;gap:22px;max-width:1500px;margin:auto;padding:22px}
+.sidebar,.rightbar{position:sticky;top:88px;height:calc(100vh - 108px);overflow:auto}
+.sidegroup{padding:8px 0 17px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.side-title{font-size:11px;letter-spacing:1.5px;color:#897e99;font-weight:800;padding:8px 12px}
+.sidebtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#c6bdd2;padding:12px;border-radius:12px;margin:2px 0}
+.sidebtn:hover,.sidebtn.active{background:#261a36;color:#fff}
+.sidebtn.active{box-shadow:inset 3px 0 var(--purple)}
+.ico{width:22px;text-align:center;font-size:18px}
 .main{min-width:0}
 .page{display:none;min-height:75vh}
 .page.active{display:block}
-.page-title{font-size:35px;letter-spacing:-1px;margin:8px 0}
-.muted{color:var(--muted);line-height:1.7}
-.hero{padding:32px;border:1px solid #4a315e;border-radius:24px;background:radial-gradient(circle at 85% 25%,#66338c,transparent 35%),linear-gradient(120deg,#241334,#100c18);min-height:290px;display:flex;align-items:center}
-.hero-content{max-width:620px}
-.hero h1{font-size:clamp(34px,5vw,55px);line-height:1.08;margin:13px 0}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 16px}
-.section-head h2{margin:0;font-size:22px}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c28aff;font-weight:850}
+.hero{padding:30px 30px 34px;display:grid;grid-template-columns:1.25fr .75fr;gap:25px;align-items:center;background:linear-gradient(135deg,#1b1128,#100d18);border:1px solid var(--line);border-radius:24px}
+.hero h1{font-size:clamp(34px,4vw,56px);line-height:1.02;margin:12px 0;letter-spacing:-1.5px}
+.gradient{background:linear-gradient(90deg,#c18aff,#ff9a68);color:transparent;background-clip:text}
+.lead{font-size:15px;line-height:1.7;color:var(--muted)}
+.hero-art{min-height:220px;border:1px solid #563878;border-radius:20px;background:radial-gradient(circle at 50% 40%,#7632b8 0,#30154e 38%,#171022 75%);display:grid;place-items:center;overflow:hidden}
+.hero-art b{font-size:78px;color:#fff;text-shadow:0 12px 35px #0008}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:26px 0 15px}
+.section-head h2{font-size:23px;margin:5px 0}
+.muted{color:var(--muted);line-height:1.55}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.card,.panel{background:linear-gradient(145deg,#1c1428,#120e19);border:1px solid var(--line);border-radius:17px;overflow:hidden}
-.card-image{height:210px;width:100%;object-fit:cover;background:#241630;display:block}
+.card,.panel,.creator{background:linear-gradient(145deg,#191324,#110e19);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-img{width:100%;height:230px;object-fit:cover;display:block;background:#21172e}
 .card-body{padding:15px}
-.card-body h3{margin:8px 0}
-.tag{display:inline-block;border-radius:30px;background:#38224c;color:#d6b4ff;padding:5px 10px;font-size:11px}
-.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.smallbtn{background:#251b31;border:1px solid #493958;border-radius:9px;color:white;padding:8px 11px}
-.panel{padding:22px;margin:15px 0}
-.field{display:block;color:#d8cde2;font-size:13px;margin:15px 0}
-.field input,.field textarea,.field select{display:block;width:100%;margin-top:8px;padding:12px;background:#0c0912;border:1px solid #493958;border-radius:10px;color:white;outline:none}
-.field textarea{min-height:100px;resize:vertical}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--violet)}
-.notice{padding:12px;border-radius:10px;background:#251a32;color:#e4d3f5;margin-top:12px;font-size:13px}
-.notice.error{background:#351923;color:#ffc1ca}
+.card h3{margin:0 0 8px;font-size:17px}
+.tag{display:inline-block;background:#342044;color:#d7b5ff;padding:5px 9px;border-radius:99px;font-size:11px}
+.actions{display:flex;align-items:center;gap:8px;margin-top:13px;flex-wrap:wrap}
+.small,.ghost{padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#21192d;color:#eee}
+.small:hover,.ghost:hover{border-color:#9e58dc}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.filter-row button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:8px 13px}
+.filter-row button.active{background:var(--purple);color:white;border-color:var(--purple)}
+.panel{padding:22px;max-width:760px;margin:16px 0}
+.field{display:block;margin:14px 0;color:#d6cce2;font-size:13px}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:7px;background:#0e0b15;border:1px solid #493c58;border-radius:11px;padding:12px;color:white;outline:none}
+.field input:focus,.field textarea:focus{border-color:#a65bff}
+.field textarea{min-height:95px;resize:vertical}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{padding:9px 14px;border:1px solid var(--line);background:transparent;color:white;border-radius:10px}
+.tabs button.active{background:var(--purple);border-color:var(--purple)}
+.notice{margin-top:12px;padding:11px 13px;background:#21192d;border:1px solid var(--line);border-radius:11px;color:#e5d6f5;line-height:1.5}
+.notice.error{border-color:#8b3e54;color:#ffbdc9}
 .notice:empty{display:none}
-.empty{padding:30px;text-align:center;border:1px dashed #493958;border-radius:14px;color:var(--muted);grid-column:1/-1}
-.creator{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:#171120}
-.avatar{width:39px;height:39px;object-fit:cover;border-radius:50%;background:#39234d}
-.creator-info{min-width:0;flex:1}
-.creator-info b{display:block;font-size:13px}
-.creator-info small{color:var(--muted)}
-.right-title{font-size:14px;font-weight:900;margin:10px 0}
+.empty{padding:28px;text-align:center;border:1px dashed #493b58;border-radius:14px;color:var(--muted);grid-column:1/-1}
+.creator{padding:13px;margin:9px 0;display:flex;gap:11px;align-items:center}
+.creator img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#352044}
+.creator strong{display:block;font-size:13px}
+.creator small{color:var(--muted)}
+.creator button{margin-left:auto}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{padding:17px;border-radius:14px;border:1px solid var(--line);background:#1b1425}
-.stat b{display:block;font-size:27px;margin-top:8px}
-.tabs{display:flex;gap:8px;margin:15px 0}
-.tabs button{padding:9px 15px;border:1px solid var(--line);border-radius:9px;background:transparent;color:white}
-.tabs button.active{background:var(--purple)}
-.chatbox{display:grid;grid-template-columns:210px 1fr;min-height:490px;border:1px solid var(--line);border-radius:15px;overflow:hidden}
-.chatlist{padding:10px;border-right:1px solid var(--line)}
-.chatlist button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;background:transparent;border:0;color:white;text-align:left;border-radius:9px}
-.chatlist button.active,.chatlist button:hover{background:#291a3a}
+.stat{padding:17px;background:linear-gradient(140deg,#20152e,#13101b);border:1px solid var(--line);border-radius:15px}
+.stat b{font-size:25px;display:block;margin-top:8px}
+.chatbox{display:grid;grid-template-columns:220px 1fr;min-height:500px;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#120e19}
+.chatlist{border-right:1px solid var(--line);padding:12px}
+.chatlist button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:11px;border:0;border-radius:10px;background:transparent;color:white}
+.chatlist button.active,.chatlist button:hover{background:#2a1b39}
 .chatwindow{display:flex;flex-direction:column;min-width:0}
 .chathead{padding:15px;border-bottom:1px solid var(--line);font-weight:800}
-.chatmessages{padding:15px;display:flex;flex-direction:column;gap:10px;min-height:350px;max-height:450px;overflow:auto;flex:1}
-.bubble{padding:10px 13px;border-radius:13px;background:#2a2035;max-width:78%;align-self:flex-start;overflow-wrap:anywhere}
-.bubble.mine{align-self:flex-end;background:#63349a}
+.chatmessages{flex:1;min-height:350px;max-height:500px;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:9px}
+.bubble{max-width:78%;padding:10px 13px;border-radius:14px;background:#292035;align-self:flex-start;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:#6330a0}
 .chatform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.chatform input{flex:1;min-width:0;padding:11px;border-radius:10px;background:#0d0914;border:1px solid var(--line);color:white}
+.chatform input{flex:1;min-width:0;background:#0e0b15;border:1px solid #493c58;border-radius:12px;padding:12px;color:white}
+.right-title{font-size:13px;font-weight:850;margin:9px 0 12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.footer{padding:22px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:35px}
 .mobile-nav{display:none}
-.footer{text-align:center;color:#746981;font-size:12px;padding:25px}
-@media(max-width:1100px){.layout{grid-template-columns:190px 1fr}.rightbar{display:none}}
-@media(max-width:700px){.intro-main{padding:45px 0}.choices{grid-template-columns:1fr}.choice.full{grid-column:auto}.topbar{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px;gap:10px}.topbar .search{order:3;flex-basis:100%;max-width:none}.layout{display:block;padding:12px}.sidebar{display:none}.main{padding-bottom:65px}.grid{grid-template-columns:1fr}.hero{padding:23px}.chatbox{grid-template-columns:1fr}.chatlist{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.chatlist button{min-width:130px}.statgrid{grid-template-columns:1fr 1fr}.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#100b18;border-top:1px solid var(--line);z-index:30;padding:8px 2px}.mobile-nav button{border:0;background:none;color:#c9bfd3;font-size:10px;display:grid;gap:3px;justify-items:center}.mobile-nav span{font-size:19px}}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(280px,1fr)}.rightbar{display:none}}
+@media(max-width:700px){.top{height:auto;min-height:60px;flex-wrap:wrap;padding:11px 13px}.search{order:3;max-width:none;flex-basis:100%}.layout{display:block;padding:12px}.sidebar{display:none}.hero{grid-template-columns:1fr;padding:22px}.hero-art{min-height:140px}.grid{grid-template-columns:1fr 1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#100c18;border-top:1px solid var(--line);justify-content:space-around;padding:7px 2px}.mobile-nav button{border:0;background:none;color:#c6bdd2;font-size:10px;display:grid;gap:3px;justify-items:center}.mobile-nav button span{font-size:18px}.main{padding-bottom:55px}.chatbox{grid-template-columns:1fr}.chatlist{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.chatlist button{min-width:145px}.statgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.hero h1{font-size:38px}.statgrid{grid-template-columns:1fr 1fr}}
+.space-title{font-size:10px;letter-spacing:1.7px;color:#c8a4f4;font-weight:900;margin:22px 10px 9px;text-transform:uppercase}
+.marketing-hero{padding:30px;border:1px solid #46305d;border-radius:22px;background:radial-gradient(circle at 90% 5%,#6930a855,transparent 35%),linear-gradient(125deg,#21132f,#120e1b);margin:18px 0 25px}
+.marketing-hero h2{font-size:clamp(25px,4vw,38px);margin:8px 0}
+.marketing-hero p{max-width:680px;color:var(--muted);line-height:1.7}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:18px 0}
+.feature-card{background:linear-gradient(145deg,#1b1427,#100d18);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:165px}
+.feature-card .feature-icon{font-size:28px}
+.feature-card h3{margin:12px 0 7px}
+.feature-card p{font-size:13px;color:var(--muted);line-height:1.55}
+.feature-card button{margin-top:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.product-card img{width:100%;height:170px;object-fit:cover;background:#21172e}
+.product-card .card-body{padding:14px}
+.price{font-size:19px;font-weight:900;color:#ffb06e}
+.product-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.preview-box{padding:17px;background:#100c18;border:1px dashed #65458a;border-radius:15px;white-space:pre-wrap;line-height:1.6;color:#eee}
+.subtle{font-size:12px;color:var(--muted)}
+@media(max-width:800px){.feature-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.feature-grid,.form-grid{grid-template-columns:1fr}.marketing-hero{padding:20px}}
 </style>
 </head>
 <body>
 
-<section id="intro">
- <div class="intro-nav">
-  <div class="logo">AFRI<span>COM</span></div>
-  <button class="btn ghost" onclick="enterApp('home')">Se connecter</button>
- </div>
- <main class="intro-main">
-  <div class="eyebrow">LA PLATEFORME CRÉATIVE AFRICAINE</div>
-  <h1>Ton talent.<br><span class="gradient">Ton business.</span><br>Ton Afrique.</h1>
-  <p>Une seule plateforme pour rencontrer des créateurs, partager tes idées, développer ta communauté et lancer ton activité en ligne.</p>
-  <div class="choices">
-   <button class="choice" onclick="enterApp('social')">
-    <span class="number">01 / COMMUNAUTÉ</span>
-    <h2>Réseaux sociaux</h2>
-    <p>Publie tes créations, découvre des talents, échange avec les membres et développe ton réseau.</p>
-    <span class="go">Entrer dans l'univers →</span>
-    <span class="symbol">✦</span>
-   </button>
-   <button class="choice" onclick="enterApp('marketing')">
-    <span class="number">02 / ENTREPRENDRE</span>
-    <h2>Marketing digital</h2>
-    <p>Crée ta boutique, présente tes produits et prépare tes pages de vente et tes campagnes.</p>
-    <span class="go">Découvrir le marketing →</span>
-    <span class="symbol">↗</span>
-   </button>
-   <button class="choice full" onclick="enterApp('home')">
-    <span class="number">03 / EXPÉRIENCE COMPLÈTE</span>
-    <h2>Explorer les deux univers ↗</h2>
-    <p>Un seul compte, deux espaces, toutes tes possibilités.</p>
-   </button>
-  </div>
- </main>
- <div class="intro-footer">AFRICOM © 2026 · Crée. Connecte. Entreprends.</div>
-</section>
-
-<div id="app">
-<header class="topbar">
- <div class="logo" onclick="backIntro()" style="cursor:pointer">AFRI<span>COM</span></div>
- <div class="search"><input id="searchInput" placeholder="Rechercher une création, un créateur..."></div>
- <div class="top-actions"><button class="btn" onclick="showPage('publish')">＋ Publier</button><button class="btn ghost" onclick="showPage('account')">Mon compte</button></div>
+<header class="top">
+<a class="logo" href="#" onclick="showPage('home');return false">AFRI<span>COM</span></a>
+<div class="search">
+<input id="searchInput" placeholder="Rechercher une création ou un créateur…">
+<button id="searchButton">⌕</button>
+</div>
+<div class="top-actions">
+<button class="primary" onclick="showPage('publish')">＋ Publier</button>
+<button class="ghost" onclick="showPage('account')"><img id="topAvatar" class="avatar" alt="Mon profil" src=""></button>
+</div>
 </header>
+
 <div class="layout">
 <aside class="sidebar">
- <div class="side-label">NAVIGATION</div>
- <button class="navbtn active" data-page="home"><span class="symbol">⌂</span>Accueil</button>
- <button class="navbtn" data-page="social"><span class="symbol">◉</span>Réseaux sociaux</button>
- <button class="navbtn" data-page="discover"><span class="symbol">⌕</span>Découvrir</button>
- <button class="navbtn" data-page="messages"><span class="symbol">✉</span>Messages</button>
- <button class="navbtn" data-page="saved"><span class="symbol">♡</span>Favoris</button>
- <div class="side-label">MARKETING DIGITAL</div>
- <button class="navbtn" data-page="marketing"><span class="symbol">↗</span>Mon espace marketing</button>
- <button class="navbtn" data-page="store"><span class="symbol">▣</span>Ma boutique</button>
- <button class="navbtn" data-page="products"><span class="symbol">◇</span>Mes produits</button>
- <button class="navbtn" data-page="sales"><span class="symbol">▤</span>Pages de vente</button>
- <div class="side-label">MON ESPACE</div>
- <button class="navbtn" data-page="dashboard"><span class="symbol">▦</span>Tableau de bord</button>
- <button class="navbtn" data-page="account"><span class="symbol">◎</span>Profil et compte</button>
- <button class="navbtn" onclick="backIntro()"><span class="symbol">↩</span>Changer d'univers</button>
+<div class="sidegroup">
+<div class="side-title">RÉSEAUX SOCIAUX</div>
+<button class="sidebtn active" data-page="home"><span class="ico">⌂</span>Accueil</button>
+<button class="sidebtn" data-page="discover"><span class="ico">⌕</span>Découvrir</button>
+<button class="sidebtn" data-page="dashboard"><span class="ico">▦</span>Tableau de bord</button>
+<button class="sidebtn" data-page="messages"><span class="ico">✉</span>Messages</button>
+<button class="sidebtn" data-page="saved"><span class="ico">♡</span>Favoris</button>
+<button class="sidebtn" data-page="publish"><span class="ico">＋</span>Publier</button>
+</div>
+<div class="sidegroup">
+<div class="side-title">MARKETING DIGITAL</div>
+<button class="sidebtn" data-page="marketing"><span class="ico">✦</span>Mon espace business</button>
+<button class="sidebtn" data-page="shop"><span class="ico">▣</span>Marketplace</button>
+<button class="sidebtn" data-page="products"><span class="ico">▤</span>Mes produits</button>
+<button class="sidebtn" data-page="sales"><span class="ico">↗</span>Pages de vente</button>
+</div>
+<div class="sidegroup">
+<div class="side-title">MON ESPACE</div>
+<button class="sidebtn" data-page="account"><span class="ico">◉</span>Mon compte</button>
+</div>
+<p class="hint">AFRICOM · Crée, partage et développe tes activités.</p>
 </aside>
 
 <main class="main">
-<section class="page active" id="home">
- <div class="hero"><div class="hero-content"><div class="eyebrow">BIENVENUE SUR AFRICOM</div><h1>Crée ton univers.<br><span class="gradient">Fais-le grandir.</span></h1><p class="muted">Le point de rencontre entre la créativité africaine, les communautés et les entrepreneurs.</p><button class="btn" onclick="showPage('social')">Découvrir la communauté</button> <button class="btn orange" onclick="showPage('marketing')">Développer mon activité</button></div></div>
- <div class="section-head"><h2>Choisis ton univers</h2></div>
- <div class="grid">
-  <article class="card"><div class="card-body"><span class="tag">COMMUNAUTÉ</span><h2>Réseaux sociaux</h2><p class="muted">Publie, échange, suis des créateurs et découvre de nouvelles idées.</p><button class="btn" onclick="showPage('social')">Ouvrir l'espace →</button></div></article>
-  <article class="card"><div class="card-body"><span class="tag">ENTREPRENDRE</span><h2>Marketing digital</h2><p class="muted">Organise ta boutique, tes produits et tes pages de vente.</p><button class="btn orange" onclick="showPage('marketing')">Ouvrir l'espace →</button></div></article>
- </div>
- <div class="section-head"><h2>Les dernières créations</h2><button class="smallbtn" onclick="showPage('discover')">Tout voir →</button></div>
- <div id="homePosts" class="grid"><div class="empty">Chargement des publications...</div></div>
+
+<section id="home" class="page active">
+<div class="hero">
+<div>
+<div class="eyebrow">La scène créative africaine</div>
+<h1>Ton talent mérite <span class="gradient">d’être vu.</span></h1>
+<p class="lead">Découvre les talents du continent, partage tes créations et construis ton univers avec une communauté créative.</p>
+<button class="primary" onclick="showPage('discover')">Explorer les créations</button>
+<button class="ghost" onclick="showPage('publish')">Présenter mon travail →</button>
+</div>
+<div class="hero-art"><b>✦</b></div>
+</div>
+<div class="section-head">
+<div><div class="eyebrow">À LA UNE</div><h2>Créations récentes</h2></div>
+<button class="ghost" onclick="showPage('discover')">Tout découvrir →</button>
+</div>
+<div id="homePosts" class="grid"><div class="empty">Chargement des créations…</div></div>
 </section>
 
-<section class="page" id="social">
- <div class="eyebrow">UNIVERS 01 · COMMUNAUTÉ</div><h1 class="page-title">Réseaux sociaux</h1><p class="muted">Partage tes créations et connecte-toi à la communauté africaine.</p>
- <div class="hero"><div class="hero-content"><div class="eyebrow">FAIS CONNAÎTRE TON TALENT</div><h1>Ta créativité mérite une scène.</h1><p class="muted">Montre ton travail au monde et découvre les talents qui t'inspirent.</p><button class="btn" onclick="showPage('publish')">＋ Partager une création</button></div></div>
- <div class="section-head"><h2>Le fil de la communauté</h2><button class="smallbtn" onclick="showPage('discover')">Explorer</button></div>
- <div id="socialPosts" class="grid"><div class="empty">Chargement...</div></div>
+<section id="discover" class="page">
+<div class="eyebrow">Galerie communautaire</div>
+<h1>Découvrir</h1>
+<p class="muted">Explore les créations et les univers des membres d’AFRICOM.</p>
+<div class="filter-row">
+<button class="active" data-filter="Tout">Tout</button>
+<button data-filter="Art">Art</button>
+<button data-filter="Mode">Mode</button>
+<button data-filter="Design">Design</button>
+<button data-filter="Artisanat">Artisanat</button>
+<button data-filter="Autre">Autre</button>
+</div>
+<div id="allPosts" class="grid"><div class="empty">Chargement…</div></div>
 </section>
 
-<section class="page" id="discover">
- <div class="eyebrow">COMMUNAUTÉ AFRICOM</div><h1 class="page-title">Découvrir</h1><p class="muted">Explore les idées et les créations des membres.</p>
- <div class="grid" id="allPosts"><div class="empty">Chargement...</div></div>
+<section id="dashboard" class="page">
+<div class="eyebrow">Espace créateur</div>
+<h1>Tableau de bord</h1>
+<p class="muted">Un aperçu de l’activité de ton compte.</p>
+<div class="statgrid">
+<div class="stat"><span class="muted">Publications</span><b id="statPosts">—</b></div>
+<div class="stat"><span class="muted">J’aime reçus</span><b id="statLikes">—</b></div>
+<div class="stat"><span class="muted">Abonnés</span><b id="statFollowers">—</b></div>
+</div>
+<div class="section-head"><h2>Mes créations</h2><button class="primary" onclick="showPage('publish')">＋ Publier</button></div>
+<div id="myPosts" class="grid"><div class="empty">Connecte-toi pour consulter tes statistiques.</div></div>
+<div id="dashMessage" class="notice"></div>
 </section>
 
-<section class="page" id="publish">
- <div class="eyebrow">PARTAGE TON TALENT</div><h1 class="page-title">Nouvelle publication</h1>
- <div class="panel"><form id="postForm">
-  <label class="field">Titre<input id="postTitle" required maxlength="100"></label>
-  <label class="field">Description<textarea id="postDescription" maxlength="1500"></textarea></label>
-  <label class="field">Catégorie<select id="postCategory"><option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option><option>Photographie</option><option>Autre</option></select></label>
-  <label class="field">Image<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-  <button class="btn" id="publishButton">Publier ma création</button>
- </form><div id="postNotice" class="notice"></div></div>
+<section id="messages" class="page">
+<div class="eyebrow">Espace de discussion</div>
+<h1>Messages</h1>
+<p class="muted">Échange directement avec les créateurs et les clients.</p>
+<div class="chatbox">
+<div class="chatlist" id="chatList"><p class="hint">Connecte-toi pour voir tes discussions.</p></div>
+<div class="chatwindow">
+<div class="chathead" id="chatHead">Sélectionne une discussion</div>
+<div class="chatmessages" id="chatMessages"><div class="empty">Tes conversations apparaîtront ici.</div></div>
+<form class="chatform" id="chatForm">
+<input id="chatInput" placeholder="Écris ton message…" autocomplete="off">
+<button class="primary" type="submit">Envoyer</button>
+</form>
+</div>
+</div>
+<div id="chatNotice" class="notice">La messagerie nécessite la table messages et les règles SQL indiquées après le code.</div>
 </section>
 
-<section class="page" id="marketing">
- <div class="eyebrow">UNIVERS 02 · ENTREPRENDRE</div><h1 class="page-title">Marketing digital</h1>
- <div class="hero"><div class="hero-content"><div class="eyebrow">TON ACTIVITÉ COMMENCE ICI</div><h1>Transforme tes idées en activité.</h1><p class="muted">Crée ta vitrine, organise tes produits et prépare tes supports commerciaux dans un espace conçu pour les entrepreneurs africains.</p><button class="btn orange" onclick="showPage('store')">Créer ma boutique</button></div></div>
- <div class="section-head"><h2>Ton espace professionnel</h2></div>
- <div class="grid">
-  <article class="card"><div class="card-body"><span class="tag">01 · VITRINE</span><h2>Ma boutique</h2><p class="muted">Présente ton activité et partage l'adresse de ta boutique.</p><button class="btn orange" onclick="showPage('store')">Configurer →</button></div></article>
-  <article class="card"><div class="card-body"><span class="tag">02 · CATALOGUE</span><h2>Mes produits</h2><p class="muted">Ajoute et organise les produits que tu proposes.</p><button class="btn orange" onclick="showPage('products')">Gérer →</button></div></article>
-  <article class="card"><div class="card-body"><span class="tag">03 · COMMERCIAL</span><h2>Pages de vente</h2><p class="muted">Prépare une présentation claire pour tes offres.</p><button class="btn orange" onclick="showPage('sales')">Créer →</button></div></article>
-  <article class="card"><div class="card-body"><span class="tag">04 · PILOTAGE</span><h2>Mon activité</h2><p class="muted">Retrouve tes informations et organise ton travail.</p><button class="btn orange" onclick="showPage('dashboard')">Voir →</button></div></article>
- </div>
+<section id="saved" class="page">
+<div class="eyebrow">Collection personnelle</div>
+<h1>Favoris</h1>
+<p class="muted">Les créations que tu souhaites retrouver.</p>
+<div id="savedPosts" class="grid"><div class="empty">Connecte-toi pour consulter tes favoris.</div></div>
 </section>
 
-<section class="page" id="store">
- <div class="eyebrow">ESPACE VENDEUR</div><h1 class="page-title">Ma boutique</h1>
- <div class="panel"><h2>Construis ta vitrine</h2><p class="muted">Présente ton activité et donne un nom à ta boutique.</p>
- <form id="storeForm"><label class="field">Nom de la boutique<input id="storeName" required maxlength="80"></label><label class="field">Description de l'activité<textarea id="storeDescription"></textarea></label><label class="field">Ville<input id="storeCity"></label><label class="field">Pays<input id="storeCountry" value="Bénin"></label><button class="btn orange">Enregistrer ma boutique</button></form><div id="storeNotice" class="notice"></div></div>
+<section id="marketing" class="page">
+<div class="eyebrow">TON ESPACE ENTREPRENEUR</div>
+<h1>Marketing digital</h1>
+<div class="marketing-hero">
+<div class="eyebrow">AFRICOM BUSINESS</div>
+<h2>Transforme tes idées en activité.</h2>
+<p>Présente tes produits, prépare tes pages de vente et fais connaître ton activité. Le même compte te donne accès à tes créations sociales et à ton espace business.</p>
+<button class="primary" onclick="showPage('products')">＋ Ajouter un produit</button>
+<button class="ghost" onclick="showPage('sales')">Créer une page de vente →</button>
+</div>
+<div class="feature-grid">
+<article class="feature-card">
+<div class="feature-icon">🛍️</div><h3>Mes produits</h3>
+<p>Ajoute une photo, un nom, un prix et une description à tes produits.</p>
+<button class="small" onclick="showPage('products')">Gérer mes produits →</button>
+</article>
+<article class="feature-card">
+<div class="feature-icon">📣</div><h3>Pages de vente</h3>
+<p>Prépare une présentation claire de ton offre à partager avec tes clients.</p>
+<button class="small" onclick="showPage('sales')">Créer une page →</button>
+</article>
+<article class="feature-card">
+<div class="feature-icon">🌍</div><h3>Marketplace</h3>
+<p>Découvre les produits ajoutés par les membres sur cet appareil.</p>
+<button class="small" onclick="showPage('shop')">Voir la marketplace →</button>
+</article>
+</div>
+<div class="panel">
+<h3>Un seul compte, deux espaces</h3>
+<p class="muted">Tes publications et ton profil restent dans ton espace social. Tes produits et tes supports de vente sont dans ton espace marketing.</p>
+<button class="ghost" onclick="showPage('home')">← Retour aux réseaux sociaux</button>
+</div>
 </section>
 
-<section class="page" id="products">
- <div class="eyebrow">CATALOGUE COMMERCIAL</div><h1 class="page-title">Mes produits</h1>
- <div class="panel"><h2>Ajouter un produit</h2><p class="muted">Prépare ton catalogue de vente.</p><form id="productForm"><label class="field">Nom du produit<input id="productName" required></label><label class="field">Description<textarea id="productDescription"></textarea></label><label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label><button class="btn orange">Enregistrer le produit</button></form><div id="productNotice" class="notice"></div></div>
- <div id="productList" class="grid"><div class="empty">Les produits que tu ajouteras apparaîtront ici.</div></div>
+<section id="products" class="page">
+<div class="eyebrow">ESPACE BUSINESS</div>
+<h1>Mes produits</h1>
+<p class="muted">Ajoute les produits ou services que tu souhaites présenter.</p>
+<div class="panel">
+<form id="productForm">
+<div class="form-grid">
+<label class="field">Nom du produit<input id="productName" maxlength="90" required placeholder="Ex. Sac fait main"></label>
+<label class="field">Prix (FCFA)<input id="productPrice" type="number" min="0" step="1" required placeholder="Ex. 8500"></label>
+</div>
+<label class="field">Description<textarea id="productDescription" maxlength="1000" placeholder="Décris ton produit ou service…"></textarea></label>
+<label class="field">Photo du produit<input id="productImage" type="file" accept="image/png,image/jpeg,image/webp"><small class="subtle">Image JPG, PNG ou WEBP · 3 Mo maximum.</small></label>
+<button class="primary" id="productSubmit" type="submit">Enregistrer le produit</button>
+</form>
+<div id="productNotice" class="notice"></div>
+</div>
+<div class="section-head"><h2>Mes articles</h2><span class="subtle">Enregistrés sur cet appareil</span></div>
+<div id="myProducts" class="grid"><div class="empty">Aucun produit ajouté pour le moment.</div></div>
 </section>
 
-<section class="page" id="sales">
- <div class="eyebrow">OUTILS COMMERCIAUX</div><h1 class="page-title">Pages de vente</h1>
- <div class="panel"><h2>Créer une page de présentation</h2><p class="muted">Prépare un texte commercial pour présenter une offre.</p><form id="salesForm"><label class="field">Titre de l'offre<input id="salesTitle" required></label><label class="field">À qui s'adresse cette offre ?<input id="salesAudience"></label><label class="field">Description<textarea id="salesDescription" required></textarea></label><label class="field">Prix ou conditions<input id="salesPrice"></label><button class="btn orange">Prévisualiser ma page</button></form><div id="salesPreview" class="notice"></div></div>
+<section id="sales" class="page">
+<div class="eyebrow">OUTIL DE PROMOTION</div>
+<h1>Pages de vente</h1>
+<p class="muted">Prépare un texte de présentation de ton offre et copie-le pour le publier où tu le souhaites.</p>
+<div class="panel">
+<form id="salesForm">
+<label class="field">Nom de ton offre<input id="salesName" required maxlength="100" placeholder="Nom du produit ou service"></label>
+<label class="field">Prix affiché<input id="salesPrice" placeholder="Ex. 8 500 FCFA"></label>
+<label class="field">Ce que tu proposes<textarea id="salesDescription" required maxlength="1200" placeholder="Explique ce que le client reçoit et ce qui rend ton offre utile…"></textarea></label>
+<label class="field">Comment te contacter<input id="salesContact" maxlength="100" placeholder="Ton e-mail ou autre contact professionnel"></label>
+<button class="primary" type="submit">Générer ma présentation</button>
+</form>
+</div>
+<div class="section-head"><h2>Aperçu de ta page</h2><button class="small" id="copySales" type="button">Copier le texte</button></div>
+<div id="salesPreview" class="preview-box">Ton texte de vente apparaîtra ici après avoir rempli le formulaire.</div>
+<p class="subtle">Cette version prépare le contenu à copier. La publication d'une page web publique et les paiements en ligne seront ajoutés dans une prochaine étape.</p>
 </section>
 
-<section class="page" id="messages">
- <div class="eyebrow">COMMUNAUTÉ</div><h1 class="page-title">Messages</h1><div class="chatbox"><div id="chatList" class="chatlist">Connecte-toi pour afficher tes discussions.</div><div class="chatwindow"><div class="chathead" id="chatHead">Tes conversations</div><div class="chatmessages" id="chatMessages"><div class="empty">Sélectionne une conversation.</div></div><form id="chatForm" class="chatform"><input id="chatInput" placeholder="Écris ton message..."><button class="btn">Envoyer</button></form></div></div><div id="chatNotice" class="notice"></div>
+<section id="shop" class="page">
+<div class="eyebrow">VITRINE AFRICOM</div>
+<h1>Marketplace</h1>
+<p class="muted">Découvre les produits présentés sur cet appareil.</p>
+<div id="marketProducts" class="grid"><div class="empty">Les produits ajoutés apparaîtront ici.</div></div>
+<button class="ghost" onclick="showPage('marketing')">← Retour au marketing digital</button>
 </section>
 
-<section class="page" id="saved"><div class="eyebrow">COLLECTION PERSONNELLE</div><h1 class="page-title">Mes favoris</h1><div id="savedPosts" class="grid"><div class="empty">Connecte-toi pour voir tes favoris.</div></div></section>
+<section id="account" class="page">
+<div class="eyebrow">Espace personnel</div>
+<h1>Mon compte</h1>
+<div id="authPanel" class="panel">
+<h2>Bienvenue sur AFRICOM</h2>
+<p class="muted">Crée ton compte ou connecte-toi à ton espace créateur.</p>
+<div class="tabs">
+<button id="signupTab" class="active" type="button">Inscription</button>
+<button id="loginTab" type="button">Connexion</button>
+</div>
+<form id="authForm">
+<label id="nameField" class="field">Ton nom<input id="authName" autocomplete="name" required></label>
+<label class="field">Adresse e-mail<input id="authEmail" type="email" autocomplete="email" required></label>
+<label class="field">Mot de passe<input id="authPassword" type="password" minlength="6" autocomplete="current-password" required></label>
+<button id="authSubmit" class="primary" type="submit">Créer mon compte</button>
+</form>
+<div id="authMessage" class="notice"></div>
+</div>
 
-<section class="page" id="dashboard">
- <div class="eyebrow">ESPACE PERSONNEL</div><h1 class="page-title">Tableau de bord</h1>
- <div class="statgrid"><div class="stat">Publications<b id="statPosts">—</b></div><div class="stat">J'aime reçus<b id="statLikes">—</b></div><div class="stat">Abonnés<b id="statFollowers">—</b></div></div>
- <div class="section-head"><h2>Mes publications</h2><button class="btn" onclick="showPage('publish')">Publier</button></div><div id="myPosts" class="grid"></div><div id="dashNotice" class="notice"></div>
+<div id="profilePanel" class="panel" hidden>
+<h2>Mon profil créateur</h2>
+<p id="welcome" class="muted"></p>
+<form id="profileForm">
+<label class="field">Nom affiché<input id="profileName" placeholder="Ton nom"></label>
+<label class="field">Nom d’utilisateur<input id="profileUsername" placeholder="exemple_createur" required></label>
+<label class="field">Présentation<textarea id="profileBio" placeholder="Présente ton univers créatif…"></textarea></label>
+<div class="split">
+<label class="field">Ville<input id="profileCity" placeholder="Ta ville"></label>
+<label class="field">Pays<input id="profileCountry" placeholder="Ton pays"></label>
+</div>
+<label class="field">Photo de profil<input id="profileAvatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<img id="profilePreview" class="avatar" style="width:76px;height:76px" alt="Aperçu de la photo"><br>
+<button class="primary" type="submit">Enregistrer mon profil</button>
+</form>
+<div id="profileMessage" class="notice"></div>
+<div class="actions">
+<button class="small" onclick="showPage('dashboard')">Mon tableau de bord</button>
+<button id="logout" class="small">Déconnexion</button>
+</div>
+</div>
 </section>
 
-<section class="page" id="account">
- <div class="eyebrow">TON ESPACE PERSONNEL</div><h1 class="page-title">Mon compte</h1>
- <div id="authPanel" class="panel"><h2>Rejoins AFRICOM</h2><p class="muted">Un seul compte pour les réseaux sociaux et le marketing digital.</p><div class="tabs"><button id="signupTab" class="active" type="button">Inscription</button><button id="loginTab" type="button">Connexion</button></div>
- <form id="authForm"><label id="nameField" class="field">Nom<input id="authName" required></label><label class="field">E-mail<input id="authEmail" type="email" required></label><label class="field">Mot de passe<input id="authPassword" type="password" minlength="6" required></label><button class="btn" id="authSubmit">Créer mon compte</button></form><div id="authNotice" class="notice"></div></div>
- <div id="profilePanel" class="panel hidden"><h2>Mon profil</h2><p id="welcome" class="muted"></p><form id="profileForm"><label class="field">Nom d'utilisateur<input id="profileUsername" required></label><label class="field">Biographie<textarea id="profileBio"></textarea></label><label class="field">Ville<input id="profileCity"></label><label class="field">Pays<input id="profileCountry"></label><label class="field">Photo de profil<input id="profileAvatar" type="file" accept="image/*"></label><button class="btn">Enregistrer mon profil</button></form><div id="profileNotice" class="notice"></div><button id="logoutButton" class="btn ghost">Déconnexion</button></div>
+<section id="publish" class="page">
+<div class="eyebrow">Partage ton univers</div>
+<h1>Publier une création</h1>
+<div class="panel">
+<p class="muted">Présente ton travail à la communauté AFRICOM.</p>
+<form id="postForm">
+<label class="field">Titre de la création<input id="postTitle" maxlength="100" required></label>
+<label class="field">Description<textarea id="postDescription" maxlength="1500"></textarea></label>
+<label class="field">Catégorie<select id="postCategory"><option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option><option>Autre</option></select></label>
+<label class="field">Image de ta création<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" required><small class="muted">JPG, PNG ou WEBP · 5 Mo maximum.</small></label>
+<button id="publishButton" class="primary" type="submit">Publier ma création</button>
+</form>
+<div id="postMessage" class="notice"></div>
+</div>
 </section>
+
 </main>
 
-<aside class="rightbar"><div class="right-title">Créateurs à découvrir</div><p class="muted" style="font-size:12px">Rencontre les membres de la communauté.</p><div id="suggestedCreators"></div><div class="panel"><b>AFRICOM</b><p class="muted" style="font-size:12px">La créativité et l'entrepreneuriat africains réunis.</p></div></aside>
+<aside class="rightbar">
+<div class="right-title">Créateurs à découvrir</div>
+<p class="hint">Rencontre les talents de la communauté.</p>
+<div id="suggestedCreators"><div class="hint">Chargement des profils…</div></div>
+<div class="creator"><div><strong>AFRICOM</strong><small>La scène créative africaine</small></div></div>
+</aside>
 </div>
-<nav class="mobile-nav"><button onclick="showPage('home')"><span>⌂</span>Accueil</button><button onclick="showPage('social')"><span>◉</span>Social</button><button onclick="showPage('marketing')"><span>↗</span>Marketing</button><button onclick="showPage('messages')"><span>✉</span>Messages</button><button onclick="showPage('account')"><span>◎</span>Compte</button></nav>
-<div class="footer">AFRICOM © 2026 · Crée. Connecte. Entreprends.</div>
-</div>
+
+<nav class="mobile-nav">
+<button onclick="showPage('home')"><span>⌂</span>Social</button>
+<button onclick="showPage('discover')"><span>⌕</span>Découvrir</button>
+<button onclick="showPage('publish')"><span>＋</span>Publier</button>
+<button onclick="showPage('marketing')"><span>▣</span>Business</button>
+<button onclick="showPage('account')"><span>◉</span>Compte</button>
+</nav>
+
+<footer class="footer">AFRICOM · La créativité africaine mérite sa scène.</footer>
 
 <script>
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null,posts=[],activeChat=null;
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)||null;
+
+let currentUser=null,currentFilter="Tout",authMode="signup",postsCache=[],activeChatUser=null,profilesCache=[];
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function notice(id,msg,error=false){if($(id)){$(id).textContent=msg;$(id).classList.toggle("error",error)}}
-function enterApp(page){$("intro").style.display="none";$("app").style.display="block";showPage(page)}
-function backIntro(){$("app").style.display="none";$("intro").style.display="flex";window.scrollTo(0,0)}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo(0,0);if(id==="discover"||id==="social")loadPosts();if(id==="account")loadAccount();if(id==="dashboard")loadDashboard();if(id==="messages")loadChats();if(id==="saved")loadSaved()}
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-function postCard(p){return `<article class="card">${p.image_url?`<img class="card-image" src="${esc(p.image_url)}" alt="">`:`<div class="card-image" style="display:grid;place-items:center;font-size:60px">✦</div>`}<div class="card-body"><span class="tag">${esc(p.category||"Création")}</span><h3>${esc(p.title)}</h3><p class="muted">${esc(p.description||"")}</p><small class="muted">@${esc(p.username||"créateur")}</small><div class="card-actions"><button class="smallbtn" data-like="${esc(p.id)}">♡ J'aime</button><button class="smallbtn" data-save="${esc(p.id)}">☆ Favori</button>${p.user_id?`<button class="smallbtn" data-follow="${esc(p.user_id)}">＋ Suivre</button>`:""}</div></div></article>`}
-async function loadPosts(){const ids=["homePosts","socialPosts","allPosts"];ids.forEach(id=>$(id).innerHTML='<div class="empty">Chargement...</div>');const {data,error}=await db.from("posts").select("id,user_id,title,description,image_url,category,created_at").order("created_at",{ascending:false}).limit(60);if(error){ids.forEach(id=>$(id).innerHTML='<div class="empty">Impossible de charger les publications. Vérifie la table posts et ses accès.</div>');console.error(error);return}posts=data||[];const userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))];let map={};if(userIds.length){const {data:profiles}=await db.from("profiles").select("id,username").in("id",userIds);(profiles||[]).forEach(p=>map[p.id]=p.username)}posts=posts.map(p=>({...p,username:map[p.user_id]||"créateur"}));const html=posts.length?posts.map(postCard).join(""):'<div class="empty">Aucune création pour le moment. Publie la première !</div>';ids.forEach(id=>$(id).innerHTML=html);loadSuggestions()}
-async function loadSuggestions(){const {data,error}=await db.from("profiles").select("id,username,bio,avatar_url").limit(8);if(error){$("suggestedCreators").textContent="Profils indisponibles.";return}const people=(data||[]).filter(p=>p.id!==currentUser?.id);$("suggestedCreators").innerHTML=people.length?people.map(p=>`<div class="creator"><img class="avatar" src="${esc(p.avatar_url||"")}" alt=""><div class="creator-info"><b>@${esc(p.username||"membre")}</b><small>${esc((p.bio||"Créateur AFRICOM").slice(0,35))}</small></div><button class="smallbtn" data-follow="${esc(p.id)}">＋</button></div>`).join(""):'<p class="muted">Les créateurs apparaîtront ici.</p>'}
-$("postForm").onsubmit=async e=>{e.preventDefault();const {data:{user}}=await db.auth.getUser();if(!user){notice("postNotice","Connecte-toi avant de publier.",true);showPage("account");return}const file=$("postImage").files[0];if(!file||file.size>5*1024*1024){notice("postNotice","Choisis une image de 5 Mo maximum.",true);return}const btn=$("publishButton");btn.disabled=true;try{const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=`${user.id}/${Date.now()}.${ext}`;const {error:up}=await db.storage.from("creations").upload(path,file,{contentType:file.type});if(up)throw up;const image_url=db.storage.from("creations").getPublicUrl(path).data.publicUrl;const {error}=await db.from("posts").insert({user_id:user.id,title:$("postTitle").value.trim(),description:$("postDescription").value.trim(),category:$("postCategory").value,image_url});if(error)throw error;$("postForm").reset();notice("postNotice","Publication réussie !");await loadPosts();showPage("social")}catch(err){notice("postNotice",err.message,true)}finally{btn.disabled=false}};
-document.addEventListener("click",async e=>{const like=e.target.closest("[data-like]"),save=e.target.closest("[data-save]"),follow=e.target.closest("[data-follow]");if(!like&&!save&&!follow)return;const {data:{user}}=await db.auth.getUser();if(!user){showPage("account");notice("authNotice","Connecte-toi pour utiliser cette fonction.");return}let error;if(like){({error}=await db.from("post_likes").upsert({post_id:like.dataset.like,user_id:user.id},{onConflict:"post_id,user_id",ignoreDuplicates:true}));if(!error){like.textContent="♥ Aimé";like.disabled=true}}if(save){({error}=await db.from("saved_posts").upsert({post_id:save.dataset.save,user_id:user.id},{onConflict:"post_id,user_id",ignoreDuplicates:true}));if(!error)save.textContent="★ Enregistré"}if(follow){if(follow.dataset.follow===user.id)return;({error}=await db.from("follows").upsert({follower_id:user.id,followed_id:follow.dataset.follow},{onConflict:"follower_id,followed_id",ignoreDuplicates:true}));if(!error){follow.textContent="✓";follow.disabled=true}}if(error)alert(error.message)});
-let mode="signup";
-function setMode(m){mode=m;$("signupTab").classList.toggle("active",m==="signup");$("loginTab").classList.toggle("active",m==="login");$("nameField").classList.toggle("hidden",m==="login");$("authName").required=m==="signup";$("authSubmit").textContent=m==="signup"?"Créer mon compte":"Me connecter";notice("authNotice","")}
-$("signupTab").onclick=()=>setMode("signup");$("loginTab").onclick=()=>setMode("login");
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;try{let result;if(mode==="signup"){result=await db.auth.signUp({email:$("authEmail").value.trim(),password:$("authPassword").value,options:{data:{full_name:$("authName").value.trim()}}});if(!result.error){if(result.data.session){currentUser=result.data.user;await loadAccount()}notice("authNotice",result.data.session?"Compte créé !":"Inscription enregistrée. Vérifie tes e-mails si la confirmation est activée.")}}else{result=await db.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPassword").value});if(!result.error){currentUser=result.data.user;await loadAccount();showPage("home")}}if(result.error)throw result.error}catch(err){notice("authNotice",err.message,true)}finally{$("authSubmit").disabled=false}};
-async function loadAccount(){const {data:{user}}=await db.auth.getUser();currentUser=user;$("authPanel").classList.toggle("hidden",!!user);$("profilePanel").classList.toggle("hidden",!user);if(!user)return;$("welcome").textContent="Bienvenue "+(user.user_metadata?.full_name||user.email);const {data,error}=await db.from("profiles").select("username,bio,city,country").eq("id",user.id).maybeSingle();if(error)console.warn(error);$("profileUsername").value=data?.username||"";$("profileBio").value=data?.bio||"";$("profileCity").value=data?.city||"";$("profileCountry").value=data?.country||"";loadSuggestions()}
-$("profileForm").onsubmit=async e=>{e.preventDefault();if(!currentUser)return;try{const payload={id:currentUser.id,username:$("profileUsername").value.trim().toLowerCase(),bio:$("profileBio").value.trim(),city:$("profileCity").value.trim(),country:$("profileCountry").value.trim(),updated_at:new Date().toISOString()};const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});if(error)throw error;notice("profileNotice","Profil enregistré.")}catch(err){notice("profileNotice",err.message,true)}};
-$("logoutButton").onclick=async()=>{await db.auth.signOut();currentUser=null;await loadAccount();showPage("account")};
-async function loadDashboard(){const {data:{user}}=await db.auth.getUser();if(!user){notice("dashNotice","Connecte-toi pour voir ton tableau de bord.");return}const {data,error}=await db.from("posts").select("id,user_id,title,description,image_url,category,created_at").eq("user_id",user.id).order("created_at",{ascending:false});if(error){notice("dashNotice",error.message,true);return}const mine=data||[];let likes=0;if(mine.length){const {count}=await db.from("post_likes").select("post_id",{count:"exact",head:true}).in("post_id",mine.map(p=>p.id));likes=count||0}const {count:followers}=await db.from("follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",user.id);$("statPosts").textContent=mine.length;$("statLikes").textContent=likes;$("statFollowers").textContent=followers??"—";$("myPosts").innerHTML=mine.length?mine.map(postCard).join(""):'<div class="empty">Tu n’as pas encore publié.</div>'}
-async function loadSaved(){const {data:{user}}=await db.auth.getUser();if(!user){$("savedPosts").innerHTML='<div class="empty">Connecte-toi pour voir tes favoris.</div>';return}const {data,error}=await db.from("saved_posts").select("post_id").eq("user_id",user.id);if(error){$("savedPosts").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return}const ids=(data||[]).map(x=>x.post_id),found=posts.filter(p=>ids.includes(p.id));$("savedPosts").innerHTML=found.length?found.map(postCard).join(""):'<div class="empty">Aucun favori pour le moment.</div>'}
-$("storeForm").onsubmit=e=>{e.preventDefault();notice("storeNotice","Le formulaire de boutique est prêt visuellement. La sauvegarde nécessitera une table stores dans Supabase.")}
-$("productForm").onsubmit=e=>{e.preventDefault();notice("productNotice","Le formulaire est prêt. La sauvegarde des produits sera reliée à la base de données lors de la prochaine étape.")}
-$("salesForm").onsubmit=e=>{e.preventDefault();$("salesPreview").innerHTML="<b>"+esc($("salesTitle").value)+"</b><p>"+esc($("salesDescription").value)+"</p><p>"+esc($("salesPrice").value)+"</p><small>Prévisualisation de ta page de vente.</small>"}
-async function loadChats(){const {data:{user}}=await db.auth.getUser();if(!user){$("chatList").textContent="Connecte-toi pour voir tes discussions.";return}const {data,error}=await db.from("messages").select("sender_id,receiver_id,content,created_at").or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(100);if(error){notice("chatNotice","Vérifie la table messages et ses règles SQL.",true);return}const ids=[...new Set((data||[]).map(m=>m.sender_id===user.id?m.receiver_id:m.sender_id))];if(!ids.length){$("chatList").textContent="Aucune discussion pour le moment.";return}const {data:people}=await db.from("profiles").select("id,username").in("id",ids);const map={};(people||[]).forEach(p=>map[p.id]=p.username);$("chatList").innerHTML=ids.map(id=>`<button data-chat="${esc(id)}">@${esc(map[id]||"membre")}</button>`).join("");$("chatList").querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>openChat(b.dataset.chat,b.textContent))}
-async function openChat(id,name){activeChat=id;$("chatHead").textContent=name;const {data:{user}}=await db.auth.getUser();const {data,error}=await db.from("messages").select("id,sender_id,receiver_id,content,created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${user.id})`).order("created_at");if(error){notice("chatNotice",error.message,true);return}$("chatMessages").innerHTML=data?.length?data.map(m=>`<div class="bubble ${m.sender_id===user.id?"mine":""}">${esc(m.content)}</div>`).join(""):'<div class="empty">Commence la conversation.</div>';$("chatMessages").scrollTop=$("chatMessages").scrollHeight}
-$("chatForm").onsubmit=async e=>{e.preventDefault();const content=$("chatInput").value.trim();if(!content||!activeChat)return;const {data:{user}}=await db.auth.getUser();const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id:activeChat,content});if(error){notice("chatNotice",error.message,true);return}$("chatInput").value="";await openChat(activeChat,$("chatHead").textContent)};
-$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){const q=e.target.value.toLowerCase().trim();showPage("discover");const found=posts.filter(p=>(p.title+" "+p.description+" "+p.username).toLowerCase().includes(q));$("allPosts").innerHTML=found.length?found.map(postCard).join(""):'<div class="empty">Aucun résultat.</div>'}});
-db.auth.onAuthStateChange(()=>{if($("account").classList.contains("active"))loadAccount()});
-(async()=>{await loadAccount();await loadPosts()})();
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function note(id,t,err=false){
+ const el=$(id);
+ if(el){el.textContent=t;el.classList.toggle("error",!!err)}
+}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(!db)return;
+ if(name==="account")refreshAccount();
+ if(name==="dashboard")loadDashboard();
+ if(name==="messages")loadChats();
+ if(name==="saved")loadSaved();
+ if(name==="discover")loadPosts();
+ if(name==="products"||name==="shop")drawProducts();
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function renderPost(p){
+ const img=p.image_url?`<img class="card-img" src="${safe(p.image_url)}" alt="${safe(p.title)}" loading="lazy">`:`<div class="card-img" style="display:grid;place-items:center;font-size:55px">✦</div>`;
+ const author=p.profiles?.username||"Créateur";
+ return `<article class="card">${img}<div class="card-body"><span class="tag">${safe(p.category||"Autre")}</span><h3 style="margin-top:11px">${safe(p.title)}</h3><p class="muted">${safe(p.description||"")}</p><small class="muted">Par @${safe(author)}</small><div class="actions"><button class="small" data-like="${safe(p.id)}">♡ J’aime</button><button class="small" data-save="${safe(p.id)}">☆ Favori</button>${p.user_id?`<button class="small" data-follow="${safe(p.user_id)}">＋ Suivre</button>`:""}</div></div></article>`;
+}
+
+async function loadPosts(){
+ const {data,error}=await db.from("posts").select("id,user_id,title,description,image_url,category,created_at").order("created_at",{ascending:false}).limit(60);
+ if(error){
+  $("allPosts").innerHTML=`<div class="empty">Impossible de charger les publications. Vérifie les droits SELECT de posts.</div>`;
+  console.error(error);return;
+ }
+ postsCache=data||[];
+ const ids=[...new Set(postsCache.map(p=>p.user_id).filter(Boolean))];
+ if(ids.length){
+  const {data:people}=await db.from("profiles").select("id,username,avatar_url").in("id",ids);
+  const map=new Map((people||[]).map(p=>[p.id,p]));
+  postsCache=postsCache.map(p=>({...p,profiles:map.get(p.user_id)}));
+ }
+ drawPosts();
+ loadSuggestions();
+}
+
+function drawPosts(){
+ const visible=currentFilter==="Tout"?postsCache:postsCache.filter(p=>(p.category||"Autre")===currentFilter);
+ $("allPosts").innerHTML=visible.length?visible.map(renderPost).join(""):`<div class="empty">Aucune création publiée dans cette catégorie.</div>`;
+ $("homePosts").innerHTML=postsCache.length?postsCache.slice(0,4).map(renderPost).join(""):`<div class="empty">Aucune création publiée pour le moment. Sois parmi les premiers à partager ton travail.</div>`;
+}
+
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{
+ currentFilter=b.dataset.filter;
+ document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));
+ drawPosts();
+});
+
+async function loadSuggestions(){
+ const {data,error}=await db.from("profiles").select("id,username,bio,avatar_url").limit(8);
+ if(error){
+  $("suggestedCreators").innerHTML=`<p class="hint">Les profils ne sont pas accessibles pour le moment.</p>`;
+  return;
+ }
+ profilesCache=(data||[]).filter(p=>p.id!==currentUser?.id);
+ $("suggestedCreators").innerHTML=profilesCache.length?profilesCache.slice(0,6).map(p=>`<div class="creator"><img src="${safe(p.avatar_url||"")}" alt=""><div><strong>@${safe(p.username||"créateur")}</strong><small>${safe((p.bio||"Créateur AFRICOM").slice(0,45))}</small></div><button class="small" data-follow="${safe(p.id)}">Suivre</button></div>`).join(""):`<p class="hint">Les nouveaux créateurs apparaîtront ici.</p>`;
+}
+
+function setAuthMode(mode){
+ authMode=mode;
+ $("signupTab").classList.toggle("active",mode==="signup");
+ $("loginTab").classList.toggle("active",mode==="login");
+ $("nameField").hidden=mode==="login";
+ $("authName").required=mode==="signup";
+ $("authSubmit").textContent=mode==="signup"?"Créer mon compte":"Me connecter";
+ note("authMessage","");
+}
+
+$("signupTab").onclick=()=>setAuthMode("signup");
+$("loginTab").onclick=()=>setAuthMode("login");
+
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db)return note("authMessage","Connexion au service indisponible. Vérifie la configuration Supabase.",true);
+ $("authSubmit").disabled=true;
+ try{
+  const email=$("authEmail").value.trim(),password=$("authPassword").value;
+  if(authMode==="signup"){
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});
+   if(error)throw error;
+   if(data.session){
+    currentUser=data.user;
+    await refreshAccount();
+    note("authMessage","Compte créé avec succès.");
+   }else note("authMessage","Inscription envoyée. Vérifie tes e-mails si la confirmation est activée, puis connecte-toi.");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   currentUser=data.user;
+   await refreshAccount();
+   showPage("home");
+  }
+ }catch(err){
+  note("authMessage",err.message||"Erreur de connexion.",true);
+ }finally{
+  $("authSubmit").disabled=false;
+ }
+};
+
+async function refreshAccount(){
+ if(!db)return;
+ const {data:{user}}=await db.auth.getUser();
+ currentUser=user;
+ $("authPanel").hidden=!!user;
+ $("profilePanel").hidden=!user;
+ if(!user){$("topAvatar").src="";return;}
+ $("welcome").textContent="Bienvenue dans ton espace, "+user.email;
+ const {data,error}=await db.from("profiles").select("username,bio,city,country,avatar_url").eq("id",user.id).maybeSingle();
+ if(error)console.warn(error);
+ $("profileName").value=user.user_metadata?.full_name||"";
+ $("profileUsername").value=data?.username||"";
+ $("profileBio").value=data?.bio||"";
+ $("profileCity").value=data?.city||"";
+ $("profileCountry").value=data?.country||"";
+ $("profilePreview").src=data?.avatar_url||"";
+ $("topAvatar").src=data?.avatar_url||"";
+ loadSuggestions();
+}
+
+$("profileAvatar").onchange=()=>{
+ const f=$("profileAvatar").files[0];
+ if(f){
+  if(f.size>5*1024*1024){
+   note("profileMessage","Photo trop volumineuse : 5 Mo maximum.",true);
+   $("profileAvatar").value="";
+   return;
+  }
+  $("profilePreview").src=URL.createObjectURL(f);
+ }
+};
+
+$("profileForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentUser)return note("profileMessage","Connecte-toi d’abord.",true);
+ const username=$("profileUsername").value.trim().replace(/^@/,"").toLowerCase();
+ if(!/^[a-z0-9_.-]{3,30}$/.test(username))return note("profileMessage","Nom d’utilisateur : 3 à 30 caractères, lettres, chiffres, point, tiret ou tiret bas.",true);
+ let avatar_url=$("profilePreview").src||null;
+ const file=$("profileAvatar").files[0];
+ try{
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=`avatars/${currentUser.id}/${Date.now()}.${ext}`;
+   const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:true});
+   if(upErr)throw upErr;
+   avatar_url=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  }
+  const payload={id:currentUser.id,username,bio:$("profileBio").value.trim(),city:$("profileCity").value.trim(),country:$("profileCountry").value.trim(),avatar_url,updated_at:new Date().toISOString()};
+  const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
+  if(error)throw error;
+  note("profileMessage","Profil enregistré avec succès !");
+  $("topAvatar").src=avatar_url||"";
+  loadSuggestions();
+ }catch(err){
+  note("profileMessage",err.message||"Enregistrement impossible.",true);
+ }
+};
+
+$("logout").onclick=async()=>{
+ if(!db)return;
+ const {error}=await db.auth.signOut();
+ if(error)note("profileMessage",error.message,true);
+ else{
+  currentUser=null;
+  await refreshAccount();
+  showPage("account");
+ }
+};
+
+$("postForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db)return note("postMessage","Connexion au service indisponible. Vérifie Supabase.",true);
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  note("postMessage","Connecte-toi avant de publier.",true);
+  showPage("account");return;
+ }
+ const file=$("postImage").files[0];
+ if(!file)return note("postMessage","Choisis une image.",true);
+ if(file.size>5*1024*1024)return note("postMessage","Image limitée à 5 Mo.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))return note("postMessage","Utilise JPG, PNG ou WEBP.",true);
+ $("publishButton").disabled=true;
+ try{
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=`${user.id}/${Date.now()}.${ext}`;
+  const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type});
+  if(upErr)throw upErr;
+  const image_url=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  const {error}=await db.from("posts").insert({user_id:user.id,title:$("postTitle").value.trim(),description:$("postDescription").value.trim(),category:$("postCategory").value,image_url});
+  if(error)throw error;
+  $("postForm").reset();
+  note("postMessage","Ta création a été publiée !");
+  await loadPosts();
+  showPage("discover");
+ }catch(err){
+  note("postMessage","Publication impossible : "+err.message,true);
+ }finally{
+  $("publishButton").disabled=false;
+ }
+};
+
+async function loadDashboard(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  note("dashMessage","Connecte-toi pour consulter ton tableau de bord.");
+  $("myPosts").innerHTML="";
+  return;
+ }
+ const {data:mine,error}=await db.from("posts").select("id,user_id,title,description,image_url,category,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){
+  note("dashMessage","Impossible de charger tes statistiques : "+error.message,true);
+  return;
+ }
+ const ids=(mine||[]).map(p=>p.id);
+ let likes=0;
+ if(ids.length){
+  const {count,error:likeErr}=await db.from("post_likes").select("post_id",{count:"exact",head:true}).in("post_id",ids);
+  if(!likeErr)likes=count||0;
+ }
+ const {count:followers}=await db.from("follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",user.id);
+ $("statPosts").textContent=(mine||[]).length;
+ $("statLikes").textContent=likes;
+ $("statFollowers").textContent=followers??"—";
+ $("myPosts").innerHTML=mine?.length?mine.map(renderPost).join(""):`<div class="empty">Tu n’as pas encore publié de création.</div>`;
+ note("dashMessage","");
+}
+
+async function loadSaved(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  $("savedPosts").innerHTML=`<div class="empty">Connecte-toi pour consulter tes favoris.</div>`;
+  return;
+ }
+ const {data,error}=await db.from("saved_posts").select("post_id").eq("user_id",user.id);
+ if(error){
+  $("savedPosts").innerHTML=`<div class="empty">Les favoris ne sont pas disponibles : ${safe(error.message)}</div>`;
+  return;
+ }
+ const ids=(data||[]).map(x=>x.post_id);
+ const found=postsCache.filter(p=>ids.includes(p.id));
+ $("savedPosts").innerHTML=found.length?found.map(renderPost).join(""):`<div class="empty">Aucun favori pour le moment.</div>`;
+}
+
+document.addEventListener("click",async e=>{
+ const like=e.target.closest("[data-like]");
+ const follow=e.target.closest("[data-follow]");
+ const save=e.target.closest("[data-save]");
+ if(!like&&!follow&&!save)return;
+ if(!db)return alert("Service momentanément indisponible.");
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  note("authMessage","Connecte-toi pour utiliser cette fonction.");
+  showPage("account");return;
+ }
+ if(like){
+  const {error}=await db.from("post_likes").upsert({post_id:like.dataset.like,user_id:user.id},{onConflict:"post_id,user_id",ignoreDuplicates:true});
+  if(error)alert("J’aime impossible : "+error.message);
+  else{like.textContent="♥ Aimé";like.disabled=true;}
+ }
+ if(follow){
+  const target=follow.dataset.follow;
+  if(target===user.id)return alert("Tu ne peux pas te suivre toi-même.");
+  const {error}=await db.from("follows").upsert({follower_id:user.id,followed_id:target},{onConflict:"follower_id,followed_id",ignoreDuplicates:true});
+  if(error)alert("Abonnement impossible : "+error.message);
+  else{follow.textContent="✓ Suivi";follow.disabled=true;}
+ }
+ if(save){
+  const {error}=await db.from("saved_posts").upsert({post_id:save.dataset.save,user_id:user.id},{onConflict:"post_id,user_id",ignoreDuplicates:true});
+  if(error)alert("Favori impossible : "+error.message);
+  else save.textContent="★ Enregistré";
+ }
+});
+
+async function loadChats(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  $("chatList").innerHTML=`<p class="hint">Connecte-toi pour discuter.</p>`;
+  note("chatNotice","Connecte-toi pour accéder à tes messages.");
+  return;
+ }
+ const {data:rows,error}=await db.from("messages").select("sender_id,receiver_id,content,created_at").or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(100);
+ if(error){
+  note("chatNotice","La table messages ou ses règles SQL ne sont pas encore configurées. Exécute le SQL fourni après le code.",true);
+  console.warn(error);return;
+ }
+ const ids=[...new Set((rows||[]).map(m=>m.sender_id===user.id?m.receiver_id:m.sender_id))];
+ if(!ids.length){
+  $("chatList").innerHTML=`<p class="hint">Aucune conversation. Découvre un créateur pour commencer.</p>`;
+  return;
+ }
+ const {data:people}=await db.from("profiles").select("id,username,avatar_url").in("id",ids);
+ const map=new Map((people||[]).map(p=>[p.id,p]));
+ $("chatList").innerHTML=ids.map(id=>{
+  const p=map.get(id);
+  return `<button data-chat-user="${safe(id)}"><img class="avatar" src="${safe(p?.avatar_url||"")}" alt=""><span>@${safe(p?.username||"membre")}</span></button>`;
+ }).join("");
+ $("chatList").querySelectorAll("[data-chat-user]").forEach(b=>b.onclick=()=>openChat(b.dataset.chatUser,map.get(b.dataset.chatUser)?.username||"membre"));
+ if(!activeChatUser)openChat(ids[0],map.get(ids[0])?.username||"membre");
+}
+
+async function openChat(id,name){
+ activeChatUser=id;
+ $("chatHead").textContent="Discussion avec @"+name;
+ const {data:{user}}=await db.auth.getUser();
+ const {data,error}=await db.from("messages").select("id,sender_id,receiver_id,content,created_at").or(`and(sender_id.eq.${user.id},receiver_id.eq.${id}),and(sender_id.eq.${id},receiver_id.eq.${user.id})`).order("created_at",{ascending:true}).limit(150);
+ if(error){note("chatNotice",error.message,true);return;}
+ $("chatMessages").innerHTML=data?.length?data.map(m=>`<div class="bubble ${m.sender_id===user.id?"mine":""}">${safe(m.content)}</div>`).join(""):`<div class="empty">Commence la conversation.</div>`;
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ $("chatList").querySelectorAll("[data-chat-user]").forEach(b=>b.classList.toggle("active",b.dataset.chatUser===id));
+}
+
+$("chatForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!db)return;
+ const content=$("chatInput").value.trim();
+ if(!content||!activeChatUser)return;
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ const {error}=await db.from("messages").insert({sender_id:user.id,receiver_id:activeChatUser,content});
+ if(error){note("chatNotice","Envoi impossible : "+error.message,true);return;}
+ $("chatInput").value="";
+ const p=profilesCache.find(x=>x.id===activeChatUser);
+ await openChat(activeChatUser,p?.username||"membre");
+};
+
+$("searchButton").onclick=()=>{
+ const q=$("searchInput").value.trim().toLowerCase();
+ showPage("discover");
+ const filtered=postsCache.filter(p=>(p.title+" "+(p.description||"")+" "+(p.profiles?.username||"")).toLowerCase().includes(q));
+ $("allPosts").innerHTML=filtered.length?filtered.map(renderPost).join(""):`<div class="empty">Aucun résultat.</div>`;
+};
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchButton").click()});
+
+// Produits locaux : ils restent sur le navigateur tant que la base de données commerce n'est pas configurée.
+const PRODUCT_STORAGE_KEY="africom_products_v1";
+function getLocalProducts(){
+ try{return JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY)||"[]");}
+ catch{return [];}
+}
+function saveLocalProducts(items){localStorage.setItem(PRODUCT_STORAGE_KEY,JSON.stringify(items));}
+
+function renderProductCard(p,owner=false){
+ return `<article class="product-card">${p.image?`<img src="${safe(p.image)}" alt="${safe(p.name)}" loading="lazy">`:`<div class="card-img" style="display:grid;place-items:center;font-size:48px">🛍️</div>`}<div class="card-body"><h3>${safe(p.name)}</h3><div class="price">${safe(Number(p.price||0).toLocaleString("fr-FR"))} FCFA</div><p class="muted">${safe(p.description||"")}</p>${owner?`<div class="product-actions"><button class="small" data-delete-product="${safe(p.id)}">Supprimer</button><button class="small" data-use-product="${safe(p.id)}">Créer une vente</button></div>`:""}</div></article>`;
+}
+
+function drawProducts(){
+ const items=getLocalProducts();
+ const mine=$("myProducts"),market=$("marketProducts");
+ if(mine)mine.innerHTML=items.length?items.map(p=>renderProductCard(p,true)).join(""):`<div class="empty">Aucun produit ajouté pour le moment.</div>`;
+ if(market)market.innerHTML=items.length?items.map(p=>renderProductCard(p,false)).join(""):`<div class="empty">Aucun produit n'a encore été ajouté.</div>`;
+}
+
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();
+ const name=$("productName").value.trim();
+ const price=Number($("productPrice").value);
+ const description=$("productDescription").value.trim();
+ const file=$("productImage").files[0];
+ if(!name||!Number.isFinite(price)||price<0)return note("productNotice","Vérifie le nom et le prix.",true);
+ if(file&&file.size>3*1024*1024)return note("productNotice","La photo doit faire moins de 3 Mo.",true);
+ let image="";
+ if(file){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))return note("productNotice","Format accepté : JPG, PNG ou WEBP.",true);
+  image=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reject;
+   reader.readAsDataURL(file);
+  });
+ }
+ const items=getLocalProducts();
+ items.unshift({id:String(Date.now()),name,price,description,image});
+ saveLocalProducts(items);
+ $("productForm").reset();
+ note("productNotice","Produit enregistré sur cet appareil.");
+ drawProducts();
+};
+
+document.addEventListener("click",e=>{
+ const del=e.target.closest("[data-delete-product]");
+ const use=e.target.closest("[data-use-product]");
+ if(del){
+  saveLocalProducts(getLocalProducts().filter(p=>p.id!==del.dataset.deleteProduct));
+  drawProducts();
+ }
+ if(use){
+  const p=getLocalProducts().find(x=>x.id===use.dataset.useProduct);
+  if(p){
+   $("salesName").value=p.name;
+   $("salesPrice").value=Number(p.price).toLocaleString("fr-FR")+" FCFA";
+   $("salesDescription").value=p.description||"";
+   showPage("sales");
+  }
+ }
+});
+
+$("salesForm").onsubmit=e=>{
+ e.preventDefault();
+ const name=$("salesName").value.trim();
+ const price=$("salesPrice").value.trim();
+ const description=$("salesDescription").value.trim();
+ const contact=$("salesContact").value.trim();
+ $("salesPreview").textContent=`${name.toUpperCase()}\n\n${description}\n\n${price?"Prix : "+price+"\n\n":""}${contact?"Contact : "+contact+"\n\n":""}Présenté avec AFRICOM.`;
+};
+
+$("copySales").onclick=()=>{
+ const text=$("salesPreview").textContent;
+ if(!text||text.startsWith("Ton texte"))return;
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert("Texte copié !")).catch(()=>alert("Copie non disponible dans ce navigateur."));
+ else alert("Sélectionne le texte de l’aperçu puis copie-le.");
+};
+
+// Initialisation protégée : l'interface reste visible si Supabase ne charge pas.
+if(db){
+ db.auth.onAuthStateChange(()=>{
+  if($("account").classList.contains("active"))refreshAccount();
+ });
+ (async()=>{
+  try{
+   await refreshAccount();
+   await loadPosts();
+  }catch(err){
+   console.error("Initialisation AFRICOM",err);
+  }
+ })();
+}else{
+ console.error("Supabase JS indisponible.");
+ note("authMessage","Connexion au service indisponible. Recharge la page dans quelques instants.",true);
+}
+drawProducts();
 </script>
 </body>
 </html>
