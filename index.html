@@ -676,6 +676,133 @@ document.querySelectorAll(".logo").forEach(logo => {
     showPage("welcome");
   });
 });
+</script><style>
+#topAccount {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 25px;
+}
+#topAccount[hidden],
+#topLogin[hidden],
+#topPublish[hidden] {
+  display: none !important;
+}
+#topAccount img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+#topAccountName {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+}
+@media(max-width:520px) {
+  #topAccountName { display: none; }
+}
+</style>
+
+<script>
+(function () {
+  const login = document.getElementById("topLogin");
+  const account = document.getElementById("topAccount");
+  const avatar = document.getElementById("topAvatar");
+  const publish = document.getElementById("topPublish");
+
+  if (!login || !account || !avatar || !publish) return;
+
+  let name = document.getElementById("topAccountName");
+
+  if (!name) {
+    name = document.createElement("span");
+    name.id = "topAccountName";
+    name.textContent = "Mon profil";
+    account.appendChild(name);
+  }
+
+  publish.textContent = "＋ Lancer mon histoire";
+
+  const oldUpdate = window.updateTopAuth;
+
+  window.updateTopAuth = function (user) {
+    if (oldUpdate) oldUpdate(user);
+
+    login.hidden = !!user;
+    account.hidden = !user;
+    publish.hidden = !user;
+
+    if (user) {
+      name.textContent =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.email?.split("@")[0] ||
+        "Mon profil";
+
+      const picture =
+        user.user_metadata?.avatar_url ||
+        user.user_metadata?.picture;
+
+      if (picture) avatar.src = picture;
+    }
+  };
+
+  const oldRefresh = window.refreshAccount;
+
+  window.refreshAccount = async function () {
+    if (oldRefresh) await oldRefresh();
+
+    if (typeof db === "undefined") return;
+
+    const { data: { user } } = await db.auth.getUser();
+
+    if (!user) {
+      login.hidden = false;
+      account.hidden = true;
+      publish.hidden = true;
+      return;
+    }
+
+    const { data } = await db
+      .from("profiles")
+      .select("username, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const displayName =
+      data?.username
+        ? "@" + data.username
+        : user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          user.email?.split("@")[0] ||
+          "Mon profil";
+
+    name.textContent = displayName;
+
+    avatar.src =
+      data?.avatar_url ||
+      user.user_metadata?.avatar_url ||
+      user.user_metadata?.picture ||
+      "https://ui-avatars.com/api/?name=" +
+      encodeURIComponent(displayName) +
+      "&background=39244d&color=ffffff";
+
+    login.hidden = true;
+    account.hidden = false;
+    publish.hidden = false;
+  };
+
+  if (typeof db !== "undefined") {
+    db.auth.getUser().then(({ data }) => {
+      window.updateTopAuth(data.user || null);
+      if (data.user) window.refreshAccount();
+    });
+  }
+})();
 </script>
 </body>
 </html>
