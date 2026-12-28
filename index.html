@@ -510,6 +510,172 @@ try{
  products=JSON.parse(localStorage.getItem("africom_products")||"[]");
 }catch{products=[];}
 drawProducts();
+</script><style>
+/* Séparation des espaces AFRICOM */
+body.landing-mode .layout,
+body.landing-mode .mobile-nav,
+body.landing-mode .footer {
+  display: none !important;
+}
+
+body.landing-mode .search,
+body.landing-mode #topPublish,
+body.landing-mode #topAvatar {
+  display: none !important;
+}
+
+/* Espace réseaux sociaux */
+body.social-mode #businessNav,
+body.social-mode #mobileBusinessNav {
+  display: none !important;
+}
+
+/* Espace marketing digital */
+body.business-mode #socialNav,
+body.business-mode #mobileSocialNav {
+  display: none !important;
+}
+
+/* Explorer les deux espaces */
+body.both-mode #socialNav,
+body.both-mode #businessNav,
+body.both-mode #mobileSocialNav,
+body.both-mode #mobileBusinessNav {
+  display: flex;
+}
+
+body.social-mode .rightbar,
+body.business-mode .rightbar {
+  display: none !important;
+}
+
+body.social-mode .layout,
+body.business-mode .layout {
+  grid-template-columns: 220px minmax(300px, 1fr);
+}
+
+@media(max-width:700px) {
+  body.social-mode .layout,
+  body.business-mode .layout {
+    display: block;
+  }
+}
+</style>
+
+<script>
+/* Gestion des espaces */
+const AFRICOM_SOCIAL_PAGES = [
+  "home",
+  "discover",
+  "dashboard",
+  "messages",
+  "saved",
+  "publish"
+];
+
+const AFRICOM_BUSINESS_PAGES = [
+  "marketing",
+  "shop",
+  "products",
+  "sales"
+];
+
+let activeSpace = null;
+
+function applySpace(space) {
+  activeSpace = space;
+
+  document.body.classList.remove(
+    "landing-mode",
+    "social-mode",
+    "business-mode",
+    "both-mode"
+  );
+
+  document.body.classList.add(space + "-mode");
+}
+
+function enterSpace(space) {
+  applySpace(space);
+
+  if (space === "social") {
+    showPage("home");
+  } else if (space === "business") {
+    showPage("marketing");
+  } else {
+    showPage("home");
+  }
+}
+
+function showPage(name) {
+  if (name === "welcome") {
+    activeSpace = null;
+
+    document.body.classList.remove(
+      "social-mode",
+      "business-mode",
+      "both-mode"
+    );
+
+    document.body.classList.add("landing-mode");
+
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  if (
+    AFRICOM_SOCIAL_PAGES.includes(name) &&
+    activeSpace === "business"
+  ) {
+    name = "marketing";
+  }
+
+  if (
+    AFRICOM_BUSINESS_PAGES.includes(name) &&
+    activeSpace === "social"
+  ) {
+    name = "home";
+  }
+
+  document.body.classList.remove("landing-mode");
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === name);
+  });
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (typeof db === "undefined" || !db) return;
+
+  if (name === "account") refreshAccount();
+  if (name === "dashboard") loadDashboard();
+  if (name === "messages") loadChats();
+  if (name === "saved") loadSaved();
+  if (name === "discover") loadPosts();
+
+  if (name === "products" || name === "shop") {
+    drawProducts();
+  }
+}
+
+/* Retour au choix des espaces */
+document.querySelectorAll(".logo").forEach(logo => {
+  logo.addEventListener("click", event => {
+    event.preventDefault();
+    showPage("welcome");
+  });
+});
 </script>
 </body>
 </html>
