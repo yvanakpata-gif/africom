@@ -18,6 +18,10 @@ button{cursor:pointer}
 .top-actions{display:flex;gap:9px;align-items:center}
 .primary{border:0;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:bold;padding:12px 17px;border-radius:12px}
 .ghost{padding:11px 15px;border-radius:12px;border:1px solid var(--line);background:#21192d;color:white}
+#topAccount{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:25px}
+#topAccount[hidden],#topLogin[hidden],#topPublish[hidden]{display:none!important}
+#topAvatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#342640}
+#topAccountName{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .welcome-screen{max-width:1150px;margin:55px auto;padding:25px}
 .welcome-head{text-align:center;max-width:760px;margin:0 auto 38px}
 .kicker{font-size:12px;letter-spacing:2px;color:#c28aff;font-weight:bold}
@@ -84,6 +88,7 @@ body:not(.landing-mode) .welcome-screen{display:none}
  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#100c18;border-top:1px solid var(--line);justify-content:space-around;padding:8px 2px}
  .mobile-nav button{border:0;background:none;color:#d3c9df;font-size:11px}
  .main{padding-bottom:60px}
+ #topAccountName{display:none}
 }
 </style>
 </head>
@@ -92,8 +97,12 @@ body:not(.landing-mode) .welcome-screen{display:none}
 <header class="top">
  <a class="logo" href="#" onclick="showPage('welcome');return false">AFRI<span>COM</span></a>
  <div class="top-actions">
+  <button class="primary" id="topPublish" onclick="showPage('publish')" hidden>＋ Lancer mon histoire</button>
   <button class="ghost" id="topLogin" onclick="showPage('account')">Se connecter</button>
-  <button class="ghost" id="topAccount" onclick="showPage('account')" hidden>Mon compte</button>
+  <button class="ghost" id="topAccount" onclick="showPage('account')" hidden>
+   <img id="topAvatar" alt="Photo de profil" src="">
+   <span id="topAccountName">Mon profil</span>
+  </button>
  </div>
 </header>
 
@@ -250,7 +259,11 @@ body:not(.landing-mode) .welcome-screen{display:none}
     <p class="muted">Pour activer Google, configure le fournisseur Google dans Supabase → Authentication → Sign In / Providers.</p>
    </div>
    <div id="profilePanel" class="panel" hidden>
-    <h2>Mon profil</h2><p id="welcome" class="muted"></p>
+    <h2>Mon profil</h2>
+    <div style="display:flex;align-items:center;gap:15px;margin:15px 0">
+     <img id="profileAvatarPreview" src="" alt="Photo de profil" style="width:75px;height:75px;border-radius:50%;object-fit:cover;background:#342640">
+     <div><strong id="profileDisplayName">Mon profil</strong><p class="muted">Ton espace personnel AFRICOM</p></div>
+    </div>
     <form id="profileForm">
      <label class="field">Nom d’utilisateur<input id="profileUsername" required></label>
      <label class="field">Présentation<textarea id="profileBio"></textarea></label>
@@ -297,10 +310,48 @@ function setNotice(id,message,error=false){
  const el=$(id);if(!el)return;
  el.textContent=message;el.classList.toggle("error",error);
 }
+
+/* Mise à jour de l'en-tête selon la connexion */
 function updateHeader(user){
- $("topLogin").hidden=!!user;
- $("topAccount").hidden=!user;
+ const login=$("topLogin");
+ const account=$("topAccount");
+ const publish=$("topPublish");
+ const avatar=$("topAvatar");
+ const name=$("topAccountName");
+
+ if(!user){
+  login.hidden=false;
+  account.hidden=true;
+  publish.hidden=true;
+  if(avatar)avatar.removeAttribute("src");
+  if(name)name.textContent="Mon profil";
+  return;
+ }
+
+ login.hidden=true;
+ account.hidden=false;
+ publish.hidden=false;
+
+ const displayName=
+  user.user_metadata?.full_name ||
+  user.user_metadata?.name ||
+  user.email?.split("@")[0] ||
+  "Mon profil";
+
+ if(name)name.textContent=displayName;
+
+ const picture=
+  user.user_metadata?.avatar_url ||
+  user.user_metadata?.picture;
+
+ if(avatar){
+  avatar.src=picture ||
+   "https://ui-avatars.com/api/?name="+
+   encodeURIComponent(displayName)+
+   "&background=39244d&color=ffffff";
+ }
 }
+
 function setAuthMode(mode){
  authMode=mode;
  $("signupTab").classList.toggle("active",mode==="signup");
@@ -336,14 +387,18 @@ $("authForm").onsubmit=async e=>{
    });
    if(error)throw error;
    if(data.session){
-    currentUser=data.user;await refreshAccount();showPage("home");
+    currentUser=data.user;
+    await refreshAccount();
+    showPage("home");
    }else{
     setNotice("authMessage","Inscription envoyée. Vérifie tes e-mails pour confirmer ton compte.");
    }
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
-   currentUser=data.user;await refreshAccount();showPage("home");
+   currentUser=data.user;
+   await refreshAccount();
+   showPage("home");
   }
  }catch(error){
   setNotice("authMessage",error.message||"Connexion impossible.",true);
@@ -352,55 +407,112 @@ $("authForm").onsubmit=async e=>{
  }
 };
 
+/* Chargement du profil et de la photo */
 async function refreshAccount(){
  if(!db)return;
- const {data:{user}}=await db.auth.getUser();
- currentUser=user;updateHeader(user);
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError){
+  console.warn(userError);
+  return;
+ }
+
+ currentUser=user;
+ updateHeader(user);
+
  $("authPanel").hidden=!!user;
  $("profilePanel").hidden=!user;
+
  if(!user)return;
- $("welcome").textContent="Bienvenue dans ton espace, "+user.email;
+
+ const displayName=
+  user.user_metadata?.full_name ||
+  user.user_metadata?.name ||
+  user.email?.split("@")[0] ||
+  "Mon profil";
+
+ $("welcome").textContent="Bienvenue dans ton espace, "+displayName;
+
  const {data,error}=await db.from("profiles")
-  .select("username,bio").eq("id",user.id).maybeSingle();
+  .select("username,bio,avatar_url")
+  .eq("id",user.id)
+  .maybeSingle();
+
  if(error)console.warn(error);
- $("profileUsername").value=data?.username||"";
+
+ const username=data?.username||"";
+ const shownName=username?"@"+username:displayName;
+
+ $("profileUsername").value=username;
  $("profileBio").value=data?.bio||"";
+ $("topAccountName").textContent=shownName;
+ $("profileDisplayName").textContent=shownName;
+
+ const picture=
+  data?.avatar_url ||
+  user.user_metadata?.avatar_url ||
+  user.user_metadata?.picture ||
+  "https://ui-avatars.com/api/?name="+
+  encodeURIComponent(shownName)+
+  "&background=39244d&color=ffffff";
+
+ $("topAvatar").src=picture;
+ $("profileAvatarPreview").src=picture;
 }
 
 $("profileForm").onsubmit=async e=>{
  e.preventDefault();
  if(!currentUser)return;
+
  const username=$("profileUsername").value.trim().replace(/^@/,"").toLowerCase();
  const bio=$("profileBio").value.trim();
+
  const {error}=await db.from("profiles").upsert(
   {id:currentUser.id,username,bio},
   {onConflict:"id"}
  );
+
  if(error)setNotice("profileMessage",error.message,true);
- else setNotice("profileMessage","Profil enregistré !");
+ else{
+  setNotice("profileMessage","Profil enregistré !");
+  await refreshAccount();
+ }
 };
 
 $("logout").onclick=async()=>{
  if(!db)return;
  const {error}=await db.auth.signOut();
  if(error)setNotice("profileMessage",error.message,true);
- else{currentUser=null;updateHeader(null);showPage("welcome");}
+ else{
+  currentUser=null;
+  updateHeader(null);
+  showPage("welcome");
+ }
 };
 
 $("postForm").onsubmit=async e=>{
  e.preventDefault();
  if(!db)return setNotice("postMessage","Service indisponible.",true);
+
  const {data:{user}}=await db.auth.getUser();
- if(!user){showPage("account");return setNotice("authMessage","Connecte-toi avant de publier.",true);}
+ if(!user){
+  showPage("account");
+  return setNotice("authMessage","Connecte-toi avant de publier.",true);
+ }
+
  const file=$("postImage").files[0];
  if(!file)return setNotice("postMessage","Choisis une image.",true);
  if(file.size>5*1024*1024)return setNotice("postMessage","Image limitée à 5 Mo.",true);
+
  try{
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
   const path=`${user.id}/${Date.now()}.${ext}`;
+
   const {error:uploadError}=await db.storage.from("creations").upload(path,file,{contentType:file.type});
   if(uploadError)throw uploadError;
+
   const image_url=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+
   const {error}=await db.from("posts").insert({
    user_id:user.id,
    title:$("postTitle").value.trim(),
@@ -408,23 +520,30 @@ $("postForm").onsubmit=async e=>{
    category:$("postCategory").value,
    image_url
   });
+
   if(error)throw error;
+
   $("postForm").reset();
   setNotice("postMessage","Ta création a été publiée !");
-  loadPosts();
+  await loadPosts();
   showPage("discover");
- }catch(error){setNotice("postMessage",error.message,true);}
+ }catch(error){
+  setNotice("postMessage",error.message,true);
+ }
 };
 
 async function loadPosts(){
  if(!db)return;
+
  const {data,error}=await db.from("posts")
   .select("id,user_id,title,description,image_url,category,created_at")
   .order("created_at",{ascending:false}).limit(40);
+
  if(error){
   $("allPosts").innerHTML='<div class="empty">Impossible de charger les publications.</div>';
   return;
  }
+
  const html=(data||[]).map(post=>`
   <article class="card">
    <img src="${escapeHTML(post.image_url||"")}" alt="">
@@ -434,9 +553,11 @@ async function loadPosts(){
     <p class="muted">${escapeHTML(post.description||"")}</p>
    </div>
   </article>`).join("");
+
  $("allPosts").innerHTML=html||'<div class="empty">Aucune création publiée pour le moment.</div>';
  $("homePosts").innerHTML=html||'<div class="empty">Sois parmi les premiers à publier.</div>';
 }
+
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -451,22 +572,27 @@ function drawProducts(){
    <p class="muted">${escapeHTML(p.description)}</p>
    <button class="small" onclick="deleteProduct('${p.id}')">Supprimer</button>
   </div></article>`).join("");
+
  $("myProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
  $("marketProducts").innerHTML=html||'<div class="empty">Aucun produit ajouté.</div>';
 }
+
 $("productForm").onsubmit=e=>{
  e.preventDefault();
+
  products.unshift({
   id:String(Date.now()),
   name:$("productName").value.trim(),
   price:Number($("productPrice").value),
   description:$("productDescription").value.trim()
  });
+
  localStorage.setItem("africom_products",JSON.stringify(products));
  $("productForm").reset();
  setNotice("productNotice","Produit enregistré sur cet appareil.");
  drawProducts();
 };
+
 function deleteProduct(id){
  products=products.filter(p=>p.id!==id);
  localStorage.setItem("africom_products",JSON.stringify(products));
@@ -475,16 +601,19 @@ function deleteProduct(id){
 
 $("salesForm").onsubmit=e=>{
  e.preventDefault();
+
  const name=$("salesName").value.trim();
  const price=$("salesPrice").value.trim();
  const description=$("salesDescription").value.trim();
  const contact=$("salesContact").value.trim();
+
  $("salesPreview").textContent=
   name+"\n\n"+description+"\n\n"+
   (price?"Prix : "+price+"\n\n":"")+
   (contact?"Contact : "+contact+"\n\n":"")+
   "Présenté avec AFRICOM.";
 };
+
 function copySales(){
  const text=$("salesPreview").textContent;
  if(navigator.clipboard?.writeText){
@@ -495,8 +624,15 @@ function copySales(){
 if(db){
  db.auth.onAuthStateChange((event,session)=>{
   updateHeader(session?.user||null);
-  if(event==="SIGNED_IN")showPage("home");
+
+  if(event==="SIGNED_IN"){
+   setTimeout(async()=>{
+    await refreshAccount();
+    showPage("home");
+   },0);
+  }
  });
+
  (async()=>{
   await refreshAccount();
   await loadPosts();
@@ -506,303 +642,173 @@ if(db){
  updateHeader(null);
  showPage("welcome");
 }
+
 try{
  products=JSON.parse(localStorage.getItem("africom_products")||"[]");
-}catch{products=[];}
+}catch{
+ products=[];
+}
 drawProducts();
-</script><style>
+</script>
+
+<style>
 /* Séparation des espaces AFRICOM */
 body.landing-mode .layout,
 body.landing-mode .mobile-nav,
 body.landing-mode .footer {
-  display: none !important;
+ display:none!important;
 }
 
 body.landing-mode .search,
 body.landing-mode #topPublish,
 body.landing-mode #topAvatar {
-  display: none !important;
+ display:none!important;
 }
 
-/* Espace réseaux sociaux */
 body.social-mode #businessNav,
 body.social-mode #mobileBusinessNav {
-  display: none !important;
+ display:none!important;
 }
 
-/* Espace marketing digital */
 body.business-mode #socialNav,
 body.business-mode #mobileSocialNav {
-  display: none !important;
+ display:none!important;
 }
 
-/* Explorer les deux espaces */
 body.both-mode #socialNav,
 body.both-mode #businessNav,
 body.both-mode #mobileSocialNav,
 body.both-mode #mobileBusinessNav {
-  display: flex;
+ display:flex;
 }
 
 body.social-mode .rightbar,
 body.business-mode .rightbar {
-  display: none !important;
+ display:none!important;
 }
 
 body.social-mode .layout,
 body.business-mode .layout {
-  grid-template-columns: 220px minmax(300px, 1fr);
+ grid-template-columns:220px minmax(300px,1fr);
 }
 
 @media(max-width:700px) {
-  body.social-mode .layout,
-  body.business-mode .layout {
-    display: block;
-  }
+ body.social-mode .layout,
+ body.business-mode .layout {
+  display:block;
+ }
 }
 </style>
 
 <script>
 /* Gestion des espaces */
 const AFRICOM_SOCIAL_PAGES = [
-  "home",
-  "discover",
-  "dashboard",
-  "messages",
-  "saved",
-  "publish"
+ "home",
+ "discover",
+ "dashboard",
+ "messages",
+ "saved",
+ "publish"
 ];
 
 const AFRICOM_BUSINESS_PAGES = [
-  "marketing",
-  "shop",
-  "products",
-  "sales"
+ "marketing",
+ "shop",
+ "products",
+ "sales"
 ];
 
 let activeSpace = null;
 
 function applySpace(space) {
-  activeSpace = space;
+ activeSpace = space;
 
-  document.body.classList.remove(
-    "landing-mode",
-    "social-mode",
-    "business-mode",
-    "both-mode"
-  );
+ document.body.classList.remove(
+  "landing-mode",
+  "social-mode",
+  "business-mode",
+  "both-mode"
+ );
 
-  document.body.classList.add(space + "-mode");
+ document.body.classList.add(space + "-mode");
 }
 
 function enterSpace(space) {
-  applySpace(space);
+ applySpace(space);
 
-  if (space === "social") {
-    showPage("home");
-  } else if (space === "business") {
-    showPage("marketing");
-  } else {
-    showPage("home");
-  }
+ if (space === "social") {
+  showPage("home");
+ } else if (space === "business") {
+  showPage("marketing");
+ } else {
+  showPage("home");
+ }
 }
 
 function showPage(name) {
-  if (name === "welcome") {
-    activeSpace = null;
+ if (name === "welcome") {
+  activeSpace = null;
 
-    document.body.classList.remove(
-      "social-mode",
-      "business-mode",
-      "both-mode"
-    );
+  document.body.classList.remove(
+   "social-mode",
+   "business-mode",
+   "both-mode"
+  );
 
-    document.body.classList.add("landing-mode");
-
-    document.querySelectorAll(".page").forEach(page => {
-      page.classList.remove("active");
-    });
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-
-  if (
-    AFRICOM_SOCIAL_PAGES.includes(name) &&
-    activeSpace === "business"
-  ) {
-    name = "marketing";
-  }
-
-  if (
-    AFRICOM_BUSINESS_PAGES.includes(name) &&
-    activeSpace === "social"
-  ) {
-    name = "home";
-  }
-
-  document.body.classList.remove("landing-mode");
+  document.body.classList.add("landing-mode");
 
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === name);
+   page.classList.remove("active");
   });
 
-  document.querySelectorAll("[data-page]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === name
-    );
-  });
+  window.scrollTo({top:0,behavior:"smooth"});
+  return;
+ }
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+ if (
+  AFRICOM_SOCIAL_PAGES.includes(name) &&
+  activeSpace === "business"
+ ) {
+  name = "marketing";
+ }
 
-  if (typeof db === "undefined" || !db) return;
+ if (
+  AFRICOM_BUSINESS_PAGES.includes(name) &&
+  activeSpace === "social"
+ ) {
+  name = "home";
+ }
 
-  if (name === "account") refreshAccount();
-  if (name === "dashboard") loadDashboard();
-  if (name === "messages") loadChats();
-  if (name === "saved") loadSaved();
-  if (name === "discover") loadPosts();
+ document.body.classList.remove("landing-mode");
 
-  if (name === "products" || name === "shop") {
-    drawProducts();
-  }
+ document.querySelectorAll(".page").forEach(page => {
+  page.classList.toggle("active",page.id===name);
+ });
+
+ document.querySelectorAll("[data-page]").forEach(button => {
+  button.classList.toggle("active",button.dataset.page===name);
+ });
+
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ if (typeof db === "undefined" || !db) return;
+
+ if (name === "account") refreshAccount();
+ if (name === "discover") loadPosts();
+
+ if (name === "products" || name === "shop") {
+  drawProducts();
+ }
 }
 
-/* Retour au choix des espaces */
+/* Retour à l'accueil avec le logo */
 document.querySelectorAll(".logo").forEach(logo => {
-  logo.addEventListener("click", event => {
-    event.preventDefault();
-    showPage("welcome");
-  });
+ logo.addEventListener("click",event => {
+  event.preventDefault();
+  showPage("welcome");
+ });
 });
-</script><style>
-#topAccount {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 5px 12px 5px 6px;
-  border-radius: 25px;
-}
-#topAccount[hidden],
-#topLogin[hidden],
-#topPublish[hidden] {
-  display: none !important;
-}
-#topAccount img {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-#topAccountName {
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 800;
-}
-@media(max-width:520px) {
-  #topAccountName { display: none; }
-}
-</style>
-
-<script>
-(function () {
-  const login = document.getElementById("topLogin");
-  const account = document.getElementById("topAccount");
-  const avatar = document.getElementById("topAvatar");
-  const publish = document.getElementById("topPublish");
-
-  if (!login || !account || !avatar || !publish) return;
-
-  let name = document.getElementById("topAccountName");
-
-  if (!name) {
-    name = document.createElement("span");
-    name.id = "topAccountName";
-    name.textContent = "Mon profil";
-    account.appendChild(name);
-  }
-
-  publish.textContent = "＋ Lancer mon histoire";
-
-  const oldUpdate = window.updateTopAuth;
-
-  window.updateTopAuth = function (user) {
-    if (oldUpdate) oldUpdate(user);
-
-    login.hidden = !!user;
-    account.hidden = !user;
-    publish.hidden = !user;
-
-    if (user) {
-      name.textContent =
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
-        user.email?.split("@")[0] ||
-        "Mon profil";
-
-      const picture =
-        user.user_metadata?.avatar_url ||
-        user.user_metadata?.picture;
-
-      if (picture) avatar.src = picture;
-    }
-  };
-
-  const oldRefresh = window.refreshAccount;
-
-  window.refreshAccount = async function () {
-    if (oldRefresh) await oldRefresh();
-
-    if (typeof db === "undefined") return;
-
-    const { data: { user } } = await db.auth.getUser();
-
-    if (!user) {
-      login.hidden = false;
-      account.hidden = true;
-      publish.hidden = true;
-      return;
-    }
-
-    const { data } = await db
-      .from("profiles")
-      .select("username, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const displayName =
-      data?.username
-        ? "@" + data.username
-        : user.user_metadata?.full_name ||
-          user.user_metadata?.name ||
-          user.email?.split("@")[0] ||
-          "Mon profil";
-
-    name.textContent = displayName;
-
-    avatar.src =
-      data?.avatar_url ||
-      user.user_metadata?.avatar_url ||
-      user.user_metadata?.picture ||
-      "https://ui-avatars.com/api/?name=" +
-      encodeURIComponent(displayName) +
-      "&background=39244d&color=ffffff";
-
-    login.hidden = true;
-    account.hidden = false;
-    publish.hidden = false;
-  };
-
-  if (typeof db !== "undefined") {
-    db.auth.getUser().then(({ data }) => {
-      window.updateTopAuth(data.user || null);
-      if (data.user) window.refreshAccount();
-    });
-  }
-})();
 </script>
+
 </body>
 </html>
