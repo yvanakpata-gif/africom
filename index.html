@@ -7,159 +7,551 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --bg:#090711;
-  --panel:#151020;
-  --purple:#8b5cf6;
-  --orange:#ff8a35;
-  --white:#fff;
-  --muted:#aaa3b8;
+ --bg:#090711;--panel:#151020;--panel2:#20152e;
+ --purple:#995cff;--orange:#ff8b42;--white:#fff;
+ --muted:#aaa3b8;--border:#30213f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--white);
-  min-height:100vh;
-}
+body{background:var(--bg);color:var(--white);font-family:Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
 header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:18px 6%;background:#100b1b;
-  border-bottom:1px solid #30213f;
-  position:sticky;top:0;z-index:10;
+ position:sticky;top:0;z-index:20;background:#100b1bf5;
+ border-bottom:1px solid var(--border);padding:14px 5%;
+ display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap
 }
-.logo{font-size:23px;font-weight:900;color:#b18aff}
+.logo{font-size:22px;font-weight:900;color:#b78aff}
 .logo span{color:var(--orange)}
-nav{display:flex;gap:10px;flex-wrap:wrap}
-nav button,.btn{
-  background:#241735;color:white;border:0;
-  padding:11px 15px;border-radius:10px;cursor:pointer;
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button,.secondary{
+ border:0;background:#251936;color:white;padding:10px 13px;border-radius:10px
 }
-nav button:hover,.btn:hover{background:var(--purple)}
-main{max-width:1100px;margin:auto;padding:30px 18px}
-.page{display:none}
-.page.active{display:block}
+nav button:hover,.secondary:hover{background:var(--purple)}
+main{max-width:1150px;margin:auto;padding:25px 18px}
+.page{display:none}.page.active{display:block}
 .hero{
-  padding:55px 25px;border-radius:22px;
-  background:linear-gradient(130deg,#26133f,#10101e 65%,#3a1c26);
-  margin-bottom:25px;
+ padding:55px 25px;border-radius:22px;margin-bottom:25px;
+ background:linear-gradient(130deg,#32164c,#11101e 65%,#49222c)
 }
-.hero h1{font-size:clamp(30px,6vw,54px);margin-bottom:15px}
-.hero h1 span{color:#b18aff}
+.hero h1{font-size:clamp(30px,6vw,55px);margin-bottom:15px}
+.hero h1 span{color:#c49aff}
 .hero p{color:#ddd;line-height:1.7;max-width:650px}
-.hero .btn{margin-top:22px;background:var(--orange);color:#170d08;font-weight:bold}
-.section-title{font-size:25px;margin:25px 0 15px}
-.grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:18px;
+.primary{
+ border:0;background:var(--purple);color:white;padding:13px 18px;
+ border-radius:10px;margin-top:12px
 }
+.primary:hover{filter:brightness(1.15)}
+.orange{background:var(--orange);color:#170d08}
 .card{
-  background:var(--panel);padding:20px;border-radius:16px;
-  border:1px solid #30213f;
+ background:var(--panel);padding:20px;border:1px solid var(--border);
+ border-radius:17px;margin-bottom:17px
 }
-.card h3{margin-bottom:9px}
-.card p{color:var(--muted);line-height:1.5}
-input,textarea{
-  width:100%;padding:13px;margin:8px 0 15px;
-  border-radius:9px;border:1px solid #49345e;
-  background:#0e0a16;color:white;
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+h2.section{font-size:25px;margin:25px 0 15px}
+input,textarea,select{
+ width:100%;background:#0e0a16;color:white;border:1px solid #49345e;
+ padding:13px;border-radius:9px;margin:8px 0 15px
 }
 textarea{min-height:100px;resize:vertical}
-label{color:#ddd;font-size:14px}
-button{font:inherit}
-.primary{
-  background:var(--purple);color:white;border:0;
-  padding:13px 18px;border-radius:10px;cursor:pointer;
+label{font-size:14px;color:#ddd}
+.status{color:#ffb56e;margin-top:12px;line-height:1.5}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.avatar{
+ width:105px;height:105px;object-fit:cover;border-radius:50%;
+ border:3px solid var(--purple);background:#281b38
 }
-.orange{background:var(--orange);color:#160d08}
-.status{color:#ffb56e;margin:10px 0}
-.post-image{
-  width:100%;max-height:330px;object-fit:cover;
-  border-radius:12px;margin:12px 0;
-}
-.small{font-size:13px;color:var(--muted)}
+.profile-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.post{overflow:hidden}
+.post img.post-image{width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin:12px 0}
+.post video{width:100%;max-height:380px;border-radius:12px;margin:12px 0}
+.post-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.post-actions button{border:0;border-radius:9px;padding:9px 12px;background:#291b3a;color:white}
+.post-actions button:hover{background:var(--purple)}
+.post-title{font-size:19px;margin:8px 0}
+.comment-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.comment{padding:8px 0;color:#ddd;border-bottom:1px solid #30213f}
+.badge{display:inline-block;background:#302044;color:#d6baff;padding:5px 9px;border-radius:20px;font-size:12px;margin:4px}
+.empty{padding:25px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px}
 footer{text-align:center;padding:35px;color:var(--muted)}
-@media(max-width:600px){
-  header{align-items:flex-start;gap:15px;flex-direction:column}
-  nav{width:100%}
-  nav button{flex:1}
+.hidden{display:none!important}
+@media(max-width:650px){
+ header{align-items:flex-start;flex-direction:column}
+ nav{width:100%}nav button{flex:1}
+ .hero{padding:35px 20px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">KREATIV <span>AFRICA</span></div>
-  <nav>
-    <button onclick="showPage('home')">Accueil</button>
-    <button onclick="showPage('discover')">Découvrir</button>
-    <button onclick="showPage('creative')">Créative Africa</button>
-    <button onclick="showPage('account')">Mon compte</button>
-  </nav>
+ <div class="logo">KREATIV <span>AFRICA</span></div>
+ <nav>
+  <button onclick="showPage('home')">Accueil</button>
+  <button onclick="showPage('discover')">Découvrir</button>
+  <button onclick="showPage('creative')">Créer</button>
+  <button onclick="showPage('favorites')">Favoris</button>
+  <button onclick="showPage('shop')">Boutique</button>
+  <button onclick="showPage('notifications')">Notifications</button>
+  <button onclick="showPage('account')">Mon compte</button>
+ </nav>
 </header>
 
 <main>
+
 <section id="home" class="page active">
-  <div class="hero">
-    <h1>Le talent africain<br><span>mérite la lumière.</span></h1>
-    <p>Découvre, partage et valorise les créations africaines. Une communauté pour les artistes, designers, artisans, auteurs et créateurs.</p>
-    <button class="btn" onclick="showPage('creative')">Présenter mes créations</button>
-  </div>
-  <h2 class="section-title">Un espace pour créer et partager</h2>
-  <div class="grid">
-    <div class="card"><h3>🎨 Art & dessin</h3><p>Expose tes illustrations et tes œuvres.</p></div>
-    <div class="card"><h3>👗 Mode africaine</h3><p>Fais découvrir tes créations vestimentaires.</p></div>
-    <div class="card"><h3>📚 BD & écriture</h3><p>Présente tes histoires et tes bandes dessinées.</p></div>
-  </div>
+ <div class="hero">
+  <h1>Le talent africain<br><span>mérite la lumière.</span></h1>
+  <p>Découvre les artistes, les artisans, les designers, les auteurs et les créateurs africains. Présente tes œuvres et fais connaître ton univers.</p>
+  <button class="primary orange" onclick="showPage('creative')">Présenter mes créations</button>
+  <button class="primary" onclick="showPage('discover')">Explorer la communauté</button>
+ </div>
+ <h2 class="section">Bienvenue dans KREATIV AFRICA</h2>
+ <div class="grid">
+  <div class="card"><h3>🎨 Art et dessin</h3><p class="muted">Découvre les illustrations et les œuvres des artistes.</p></div>
+  <div class="card"><h3>👗 Mode africaine</h3><p class="muted">Valorise les stylistes et les créateurs de mode.</p></div>
+  <div class="card"><h3>📚 BD et écriture</h3><p class="muted">Découvre les histoires et les bandes dessinées.</p></div>
+  <div class="card"><h3>🧵 Artisanat</h3><p class="muted">Mets en avant les créations artisanales.</p></div>
+ </div>
+ <h2 class="section">Dernières créations</h2>
+ <div id="homeGallery" class="grid"></div>
 </section>
 
 <section id="discover" class="page">
-  <h1 class="section-title">Découvrir les créateurs</h1>
-  <p class="small">Explore les créations publiées par la communauté.</p>
-  <div id="gallery" class="grid" style="margin-top:20px"></div>
-  <p id="galleryStatus" class="status"></p>
+ <h1 class="section">Découvrir les créations</h1>
+ <input id="searchInput" placeholder="Rechercher une création ou un créateur..." oninput="filterPosts()">
+ <select id="categoryFilter" onchange="filterPosts()">
+  <option value="">Toutes les catégories</option>
+  <option>Art et dessin</option><option>Mode</option>
+  <option>BD et écriture</option><option>Artisanat</option>
+  <option>Photographie</option><option>Autre</option>
+ </select>
+ <div id="gallery" class="grid"></div>
+ <p id="galleryStatus" class="status"></p>
 </section>
 
 <section id="creative" class="page">
-  <div class="hero">
-    <h1>Créative <span>Africa</span></h1>
-    <p>Ton espace de publication. Partage une création et fais découvrir ton univers.</p>
-  </div>
-  <div class="card">
-    <h2>Publier une création</h2>
-    <label>Titre de la création</label>
-    <input id="postTitle" placeholder="Ex : Mon illustration">
-    <label>Description</label>
-    <textarea id="postDescription" placeholder="Présente ton œuvre..."></textarea>
-    <label>Image de ta création</label>
-    <input id="postImage" type="file" accept="image/*">
-    <button class="primary orange" onclick="publishPost()">Publier</button>
-    <p id="publishStatus" class="status"></p>
-  </div>
+ <div class="hero">
+  <h1>Créative <span>Africa</span></h1>
+  <p>Publie tes créations et partage ton talent avec la communauté.</p>
+ </div>
+ <div class="card">
+  <h2>Nouvelle publication</h2>
+  <label>Titre</label>
+  <input id="postTitle" placeholder="Titre de ta création">
+  <label>Description</label>
+  <textarea id="postDescription" placeholder="Présente ton œuvre..."></textarea>
+  <label>Catégorie</label>
+  <select id="postCategory">
+   <option>Art et dessin</option><option>Mode</option>
+   <option>BD et écriture</option><option>Artisanat</option>
+   <option>Photographie</option><option>Autre</option>
+  </select>
+  <label>Image ou vidéo</label>
+  <input id="postFile" type="file" accept="image/*,video/*">
+  <button class="primary orange" onclick="publishPost()">Publier ma création</button>
+  <p id="publishStatus" class="status"></p>
+ </div>
 </section>
 
 <section id="account" class="page">
-  <h1 class="section-title">Mon compte</h1>
-  <div class="card">
-    <h2>Connexion / Inscription</h2>
-    <label>Adresse e-mail</label>
-    <input id="email" type="email" placeholder="ton@email.com">
-    <label>Mot de passe</label>
-    <input id="password" type="password" placeholder="Mot de passe">
-    <button class="primary" onclick="signIn()">Se connecter</button>
-    <button class="primary orange" onclick="signUp()">Créer un compte</button>
-    <button class="btn" onclick="signOut()">Se déconnecter</button>
-    <p id="accountStatus" class="status"></p>
+ <h1 class="section">Mon compte</h1>
+ <div class="card">
+  <h2>Connexion</h2>
+  <label>Adresse e-mail</label>
+  <input id="email" type="email" placeholder="Ton adresse e-mail">
+  <label>Mot de passe</label>
+  <input id="password" type="password" placeholder="Mot de passe">
+  <button class="primary" onclick="signIn()">Se connecter</button>
+  <button class="primary orange" onclick="signUp()">Créer un compte</button>
+  <button class="secondary" onclick="signOut()">Se déconnecter</button>
+  <p id="accountStatus" class="status"></p>
+ </div>
+
+ <div class="card">
+  <h2>Mon profil</h2>
+  <div class="profile-head">
+   <img id="profilePreview" class="avatar" src="https://placehold.co/120x120/241735/ffffff?text=PHOTO" alt="Photo de profil">
+   <div><h3 id="profileDisplayName">Mon profil</h3><p class="muted">Ton espace créateur</p></div>
   </div>
-  <div class="card" style="margin-top:18px">
-    <h2>Mon profil</h2>
-    <label>Nom affiché</label>
-    <input id="profileName" placeholder="Ton nom de créateur">
-    <label>Présentation</label>
-    <textarea id="profileBio" placeholder="Parle de ton univers créatif..."></textarea>
-    <button class="primary" onclick="saveProfile()">Enregistrer mon profil</button>
-    <p id="profileStatus" class="status"></p>
-  </div>
+  <label>Changer ma photo de profil</label>
+  <input id="profilePhoto" type="file" accept="image/*" onchange="previewProfilePhoto()">
+  <label>Nom affiché</label>
+  <input id="profileName" placeholder="Ton nom">
+  <label>Biographie</label>
+  <textarea id="profileBio" placeholder="Présente ton univers créatif..."></textarea>
+  <label>Ville</label>
+  <input id="profileCity" placeholder="Ex : Cotonou">
+  <label>Pays</label>
+  <input id="profileCountry" placeholder="Ex : Bénin">
+  <button class="primary orange" onclick="saveProfile()">Enregistrer mon profil</button>
+  <p id="profileStatus" class="status"></p>
+ </div>
 </section>
+
+<section id="favorites" class="page">
+ <h1 class="section">Mes favoris</h1>
+ <div id="favoritesList" class="grid"></div>
+ <p class="muted">Les créations enregistrées seront affichées ici lorsque les favoris seront configurés dans Supabase.</p>
+</section>
+
+<section id="notifications" class="page">
+ <h1 class="section">Notifications</h1>
+ <div id="notificationsList" class="empty">Tes notifications apparaîtront ici.</div>
+</section>
+
+<section id="shop" class="page">
+ <div class="hero">
+  <h1>La boutique des <span>créateurs</span></h1>
+  <p>Présente tes créations et tes produits à la communauté.</p>
+ </div>
+ <div class="card">
+  <h2>Ajouter un produit</h2>
+  <label>Nom du produit</label>
+  <input id="productName" placeholder="Nom du produit">
+  <label>Description</label>
+  <textarea id="productDescription" placeholder="Description du produit"></textarea>
+  <label>Prix en FCFA</label>
+  <input id="productPrice" type="number" min="0" placeholder="Prix">
+  <label>Photo du produit</label>
+  <input id="productPhoto" type="file" accept="image/*">
+  <button class="primary orange" onclick="addProduct()">Ajouter à ma boutique</button>
+  <p id="productStatus" class="status"></p>
+ </div>
+ <h2 class="section">Produits proposés</h2>
+ <div id="productsList" class="grid"></div>
+</section>
+
+<section id="publicProfile" class="page">
+ <h1 class="section">Profil du créateur</h1>
+ <div id="publicProfileContent" class="card"></div>
+</section>
+
+<section id="settings" class="page">
+ <h1 class="section">Paramètres</h1>
+ <div class="card">
+  <h2>Gestion du compte</h2>
+  <p class="muted">Tu peux te déconnecter depuis la page Mon compte.</p>
+  <button class="primary" onclick="showPage('account')">Gérer mon compte</button>
+ </div>
+</section>
+
 </main>
 
 <footer>KREATIV AFRICA — Les talents africains en lumière.</footer>
+
+<script>
+/* CONFIGURATION SUPABASE */
+const SUPABASE_URL = "https://hjaxpjuxoqtgquumqybt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let allPosts = [];
+let selectedProfilePhoto = null;
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(page) page.classList.add("active");
+ if(id==="discover") loadPosts();
+ if(id==="home") loadHome();
+ if(id==="favorites") loadFavorites();
+ if(id==="shop") loadProducts();
+ if(id==="account") loadProfile();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function message(id,text){
+ const el=document.getElementById(id);
+ if(el) el.textContent=text;
+}
+
+async function checkSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error){console.error(error);return}
+ currentUser=data.session?.user||null;
+ if(currentUser) await loadProfile();
+}
+checkSession();
+
+async function signUp(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||password.length<6){
+  message("accountStatus","Entre un e-mail et un mot de passe d'au moins 6 caractères.");
+  return;
+ }
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){message("accountStatus",error.message);return}
+ currentUser=data.user;
+ message("accountStatus","Inscription envoyée. Vérifie ton e-mail si une confirmation est demandée.");
+}
+
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message("accountStatus",error.message);return}
+ currentUser=data.user;
+ message("accountStatus","Connexion réussie.");
+ await loadProfile();
+}
+
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error){message("accountStatus",error.message);return}
+ currentUser=null;
+ message("accountStatus","Tu es déconnecté.");
+}
+
+async function previewProfilePhoto(){
+ const file=document.getElementById("profilePhoto").files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){message("profileStatus","Choisis une image.");return}
+ selectedProfilePhoto=file;
+ document.getElementById("profilePreview").src=URL.createObjectURL(file);
+}
+
+async function loadProfile(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("profiles")
+  .select("*").eq("id",currentUser.id).maybeSingle();
+ if(error){message("profileStatus",error.message);return}
+ if(data){
+  document.getElementById("profileName").value=data.username||data.full_name||"";
+  document.getElementById("profileBio").value=data.bio||"";
+  document.getElementById("profileCity").value=data.city||"";
+  document.getElementById("profileCountry").value=data.country||"";
+  const photo=data.avatar_url||data.photo_url;
+  if(photo)document.getElementById("profilePreview").src=photo;
+  document.getElementById("profileDisplayName").textContent=data.username||data.full_name||"Mon profil";
+ }
+}
+
+async function saveProfile(){
+ if(!currentUser){message("profileStatus","Connecte-toi d'abord.");return}
+ const username=document.getElementById("profileName").value.trim();
+ const bio=document.getElementById("profileBio").value.trim();
+ const city=document.getElementById("profileCity").value.trim();
+ const country=document.getElementById("profileCountry").value.trim();
+ let avatar_url=null;
+
+ if(selectedProfilePhoto){
+  const ext=selectedProfilePhoto.name.split(".").pop().toLowerCase();
+  const path=`avatars/${currentUser.id}-${Date.now()}.${ext}`;
+  const {error:uploadError}=await db.storage.from("creations")
+   .upload(path,selectedProfilePhoto,{upsert:true});
+  if(uploadError){message("profileStatus","Erreur photo : "+uploadError.message);return}
+  const {data}=db.storage.from("creations").getPublicUrl(path);
+  avatar_url=data.publicUrl;
+ }
+ const profile={
+  id:currentUser.id,username,bio,city,country,
+  updated_at:new Date().toISOString()
+ };
+ if(avatar_url)profile.avatar_url=avatar_url;
+ const {error}=await db.from("profiles").upsert(profile,{onConflict:"id"});
+ if(error){message("profileStatus","Erreur : "+error.message);return}
+ selectedProfilePhoto=null;
+ document.getElementById("profileDisplayName").textContent=username||"Mon profil";
+ message("profileStatus","Profil enregistré.");
+}
+
+async function publishPost(){
+ if(!currentUser){message("publishStatus","Connecte-toi pour publier.");return}
+ const title=document.getElementById("postTitle").value.trim();
+ const description=document.getElementById("postDescription").value.trim();
+ const category=document.getElementById("postCategory").value;
+ const file=document.getElementById("postFile").files[0];
+ if(!title||!file){message("publishStatus","Ajoute un titre et un fichier.");return}
+ const isVideo=file.type.startsWith("video/");
+ if(!isVideo&&!file.type.startsWith("image/")){
+  message("publishStatus","Format de fichier non accepté.");return;
+ }
+ message("publishStatus","Envoi en cours...");
+ const path=`posts/${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+ const {error:uploadError}=await db.storage.from("creations").upload(path,file);
+ if(uploadError){message("publishStatus","Erreur d'envoi : "+uploadError.message);return}
+ const {data:urlData}=db.storage.from("creations").getPublicUrl(path);
+ const {error}=await db.from("posts").insert({
+  user_id:currentUser.id,title,description,category,
+  image_url:urlData.publicUrl
+ });
+ if(error){message("publishStatus","Fichier envoyé, mais publication impossible : "+error.message);return}
+ message("publishStatus","Publication ajoutée !");
+ document.getElementById("postTitle").value="";
+ document.getElementById("postDescription").value="";
+ document.getElementById("postFile").value="";
+}
+
+async function getPosts(){
+ const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false});
+ if(error){console.error(error);return []}
+ return data||[];
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function postCard(post){
+ const media=post.image_url
+ ? `<img class="post-image" src="${escapeHTML(post.image_url)}" alt="Création">`
+ : "";
+ return `<article class="card post">
+  <span class="badge">${escapeHTML(post.category||"Création")}</span>
+  <h3 class="post-title">${escapeHTML(post.title||"Sans titre")}</h3>
+  <p>${escapeHTML(post.description||"")}</p>
+  ${media}
+  <p class="muted">Publié le ${post.created_at?new Date(post.created_at).toLocaleDateString("fr-FR"):""}</p>
+  <div class="post-actions">
+   <button onclick="likePost('${escapeHTML(post.id)}')">❤️ J'aime</button>
+   <button onclick="saveFavorite('${escapeHTML(post.id)}')">☆ Favori</button>
+   <button onclick="sharePost('${escapeHTML(post.id)}')">Partager</button>
+  </div>
+  <div class="comment-box">
+   <input id="comment-${escapeHTML(post.id)}" placeholder="Écrire un commentaire...">
+   <button class="secondary" onclick="addComment('${escapeHTML(post.id)}')">Commenter</button>
+   <div id="comments-${escapeHTML(post.id)}"></div>
+  </div>
+ </article>`;
+}
+
+async function loadPosts(){
+ const gallery=document.getElementById("gallery");
+ gallery.innerHTML='<div class="empty">Chargement des créations...</div>';
+ allPosts=await getPosts();
+ renderPosts(allPosts,gallery);
+}
+
+async function loadHome(){
+ const gallery=document.getElementById("homeGallery");
+ const posts=await getPosts();
+ gallery.innerHTML=posts.slice(0,4).map(postCard).join("")||'<div class="empty">Aucune création publiée pour le moment.</div>';
+}
+
+function renderPosts(posts,target){
+ target.innerHTML=posts.map(postCard).join("")||'<div class="empty">Aucune création trouvée.</div>';
+}
+
+function filterPosts(){
+ const search=(document.getElementById("searchInput").value||"").toLowerCase();
+ const category=document.getElementById("categoryFilter").value;
+ const filtered=allPosts.filter(p=>
+  (!category||p.category===category)&&
+  ((p.title||"").toLowerCase().includes(search)||
+   (p.description||"").toLowerCase().includes(search))
+ );
+ renderPosts(filtered,document.getElementById("gallery"));
+}
+
+async function likePost(postId){
+ if(!currentUser){alert("Connecte-toi pour aimer une publication.");return}
+ const {error}=await db.from("post_likes").upsert(
+  {post_id:postId,user_id:currentUser.id},
+  {onConflict:"post_id,user_id"}
+ );
+ if(error)alert("Erreur J'aime : "+error.message);
+ else alert("J'aime enregistré !");
+}
+
+async function addComment(postId){
+ if(!currentUser){alert("Connecte-toi pour commenter.");return}
+ const input=document.getElementById("comment-"+postId);
+ const content=input.value.trim();
+ if(!content)return;
+ const {error}=await db.from("comments").insert({
+  post_id:postId,user_id:currentUser.id,content
+ });
+ if(error){alert("Commentaires à configurer dans Supabase : "+error.message);return}
+ input.value="";
+ alert("Commentaire publié.");
+}
+
+async function saveFavorite(postId){
+ if(!currentUser){alert("Connecte-toi pour enregistrer un favori.");return}
+ const {error}=await db.from("saved_posts").upsert(
+  {post_id:postId,user_id:currentUser.id},
+  {onConflict:"post_id,user_id"}
+ );
+ if(error){alert("Favoris à configurer dans Supabase : "+error.message);return}
+ alert("Ajouté aux favoris !");
+}
+
+async function loadFavorites(){
+ const target=document.getElementById("favoritesList");
+ if(!currentUser){target.innerHTML='<div class="empty">Connecte-toi pour voir tes favoris.</div>';return}
+ const {data,error}=await db.from("saved_posts").select("post_id").eq("user_id",currentUser.id);
+ if(error){target.innerHTML='<div class="empty">Les favoris doivent être configurés dans Supabase.</div>';return}
+ const ids=(data||[]).map(x=>x.post_id);
+ const posts=await getPosts();
+ target.innerHTML=posts.filter(p=>ids.includes(p.id)).map(postCard).join("")||'<div class="empty">Aucun favori pour le moment.</div>';
+}
+
+async function sharePost(postId){
+ const url=location.href.split("#")[0]+"#post-"+postId;
+ try{
+  if(navigator.share)await navigator.share({title:"KREATIV AFRICA",url});
+  else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Lien copié.");}
+  else alert(url);
+ }catch(e){}
+}
+
+async function addProduct(){
+ if(!currentUser){message("productStatus","Connecte-toi pour ajouter un produit.");return}
+ const name=document.getElementById("productName").value.trim();
+ const description=document.getElementById("productDescription").value.trim();
+ const price=Number(document.getElementById("productPrice").value);
+ const file=document.getElementById("productPhoto").files[0];
+ if(!name||!file||!Number.isFinite(price)||price<0){
+  message("productStatus","Remplis le nom, le prix et ajoute une photo.");return
+ }
+ const path=`products/${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+ const {error:uploadError}=await db.storage.from("creations").upload(path,file);
+ if(uploadError){message("productStatus",uploadError.message);return}
+ const {data:urlData}=db.storage.from("creations").getPublicUrl(path);
+ const {error}=await db.from("products").insert({
+  user_id:currentUser.id,name,description,price,image_url:urlData.publicUrl
+ });
+ if(error){message("productStatus","Table products à configurer : "+error.message);return}
+ message("productStatus","Produit ajouté.");
+ loadProducts();
+}
+
+async function loadProducts(){
+ const target=document.getElementById("productsList");
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){target.innerHTML='<div class="empty">La boutique doit être configurée dans Supabase.</div>';return}
+ target.innerHTML=(data||[]).map(p=>`
+ <div class="card">
+  ${p.image_url?`<img class="post-image" src="${escapeHTML(p.image_url)}" alt="Produit">`:""}
+  <h3>${escapeHTML(p.name)}</h3>
+  <p>${escapeHTML(p.description||"")}</p>
+  <p class="badge">${Number(p.price).toLocaleString("fr-FR")} FCFA</p>
+ </div>`).join("")||'<div class="empty">Aucun produit publié.</div>';
+}
+
+async function openPublicProfile(userId){
+ const {data,error}=await db.from("profiles").select("*").eq("id",userId).maybeSingle();
+ if(error||!data){alert("Profil introuvable.");return}
+ document.getElementById("publicProfileContent").innerHTML=`
+  <h2>${escapeHTML(data.username||data.full_name||"Créateur")}</h2>
+  <p>${escapeHTML(data.bio||"")}</p>
+  <p class="muted">${escapeHTML(data.city||"")} ${escapeHTML(data.country||"")}</p>`;
+ showPage("publicProfile");
+}
+
+async function followCreator(userId){
+ if(!currentUser){alert("Connecte-toi pour suivre un créateur.");return}
+ if(userId===currentUser.id){alert("Tu ne peux pas te suivre toi-même.");return}
+ const {error}=await db.from("follows").upsert(
+  {follower_id:currentUser.id,following_id:userId},
+  {onConflict:"follower_id,following_id"}
+ );
+ if(error)alert("Erreur abonnement : "+error.message);
+ else alert("Tu suis maintenant ce créateur.");
+}
+</script>
+</body>
+</html>
