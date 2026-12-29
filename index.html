@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11,7 +10,8 @@
 :root{--bg:#090711;--panel:#171020;--line:#382747;--purple:#963cff;--pink:#d18aff;--text:#faf6ff;--muted:#a99eb5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}button{cursor:pointer}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
 .primary,.ghost{padding:12px 18px;border-radius:11px;font-weight:bold}
 .primary{background:linear-gradient(110deg,#8130e9,#c45cff);border:0;color:white}
 .ghost{background:#21172d;border:1px solid #59436d;color:white}
@@ -20,7 +20,8 @@ header{height:70px;position:sticky;top:0;z-index:20;display:flex;align-items:cen
 .logo{font-size:23px;font-weight:950;color:white;text-decoration:none;letter-spacing:1px}
 .logo span{color:var(--pink)}
 nav{display:flex;gap:10px;align-items:center}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
 .container{max-width:1200px;margin:auto;padding:35px 22px}
 .hero{min-height:480px;padding:65px 7%;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:35px;background:radial-gradient(ellipse at 15% 10%,#542477,transparent 50%),linear-gradient(135deg,#21132e,#0c0913)}
 .eyebrow{font-size:11px;letter-spacing:3px;color:#d09aff;font-weight:bold}
@@ -75,20 +76,22 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 .post-content p,.product-description{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
 .post-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .post-actions button{background:#2a1c38;color:white;border:1px solid #59436d;padding:7px 10px;border-radius:8px}
-.product-image{height:190px}.product-image img{width:100%;height:100%;object-fit:cover}
+.product-image{height:190px}
+.product-image img{width:100%;height:100%;object-fit:cover}
 .product-no-image{height:190px;display:grid;place-items:center;font-size:40px;background:#30203e}
 .product-price{color:#d6a0ff;font-weight:900}
 .empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #59436d;border-radius:13px;grid-column:1/-1}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .stat{padding:16px;background:#21172d;border:1px solid var(--line);border-radius:13px}
-.stat strong{display:block;font-size:25px}.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px}
+.stat small{color:var(--muted)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sales-preview{white-space:pre-wrap;line-height:1.8;padding:15px;background:#100c18;border:1px solid var(--line);border-radius:12px}
 .hidden{display:none!important}
 .toast{display:none;position:fixed;z-index:100;bottom:20px;left:50%;transform:translateX(-50%);background:#281b35;border:1px solid #8050a3;padding:13px 18px;border-radius:12px;max-width:90%}
 .mobile-nav{display:none}
 .avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #b879ff;background:#30203e}
-.avatar-small{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #a65aff;background:#30203e;display:grid;place-items:center;color:white;font-weight:bold}
+.avatar-small{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #a65aff;background:#30203e;display:grid;place-items:center;color:white;font-weight:bold;flex-shrink:0}
 .profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;background:linear-gradient(120deg,#281538,#171020);border:1px solid var(--line);border-radius:17px}
 .profile-numbers{display:flex;gap:24px;flex-wrap:wrap;margin:18px 0}
 .profile-numbers strong{display:block;font-size:21px}
@@ -96,8 +99,37 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 .preview-media{width:100%;max-height:300px;object-fit:contain;background:#100c18;border:1px solid var(--line);border-radius:12px;margin:10px 0}
 .user-link{border:0;background:none;color:#e5c5ff;font-weight:bold;padding:0}
 .list-item{padding:12px;border-bottom:1px solid var(--line)}
+.top-profile{display:flex;align-items:center;gap:9px;border:1px solid #59436d;background:#21172d;color:white;padding:5px 12px 5px 5px;border-radius:30px}
+.top-profile .avatar-small{width:42px;height:42px;border:2px solid #b879ff}
+.top-profile-name{font-size:13px;font-weight:bold;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-card{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.friend-info{flex:1;min-width:100px}
+.friend-info p{margin:5px 0;color:var(--muted);font-size:12px}
+.friend-actions{display:flex;gap:7px;flex-wrap:wrap}
+.chat-box{background:#100c18;border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:15px;max-height:450px;overflow:auto}
+.chat-message{padding:10px 13px;margin:8px 0;border-radius:12px;max-width:85%;background:#2a1c38;overflow-wrap:anywhere}
+.chat-message.mine{margin-left:auto;background:#65319a}
 @media(max-width:900px){.app-layout{grid-template-columns:180px 1fr}.post-grid,.product-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){header{padding:0 12px;height:60px}.hero{grid-template-columns:1fr;padding:35px 22px}.orbit{width:170px;height:170px}.login-screen{grid-template-columns:1fr}.login-left{padding:30px;min-height:300px}.login-right{min-height:570px}.cards{grid-template-columns:1fr}.app-layout{display:block;padding:12px}.sidebar{display:none}.post-grid,.product-grid{grid-template-columns:repeat(2,1fr);gap:9px}.form-grid{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:80;justify-content:space-around;background:#110b19;border-top:1px solid #49345e;padding:9px 2px}.mobile-nav button{flex:1;border:0;background:none;color:#d6c7e3;font-size:10px}body{padding-bottom:65px}}
+@media(max-width:700px){
+ header{padding:0 12px;height:60px}
+ .logo{font-size:18px}
+ header nav{gap:5px}
+ header nav .primary,header nav .ghost{padding:9px;font-size:11px}
+ .top-profile-name{display:none}
+ .hero{grid-template-columns:1fr;padding:35px 22px}
+ .orbit{width:170px;height:170px}
+ .login-screen{grid-template-columns:1fr}
+ .login-left{padding:30px;min-height:300px}
+ .login-right{min-height:570px}
+ .cards{grid-template-columns:1fr}
+ .app-layout{display:block;padding:12px}
+ .sidebar{display:none}
+ .post-grid,.product-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .form-grid{grid-template-columns:1fr}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:80;justify-content:space-around;background:#110b19;border-top:1px solid #49345e;padding:9px 2px}
+ .mobile-nav button{flex:1;border:0;background:none;color:#d6c7e3;font-size:10px}
+ body{padding-bottom:65px}
+}
 </style>
 </head>
 <body>
@@ -120,16 +152,25 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 <button class="primary" onclick="showLogin('signup')">Commencer gratuitement →</button>
 <button class="ghost" onclick="showLogin()">J'ai déjà un compte</button>
 </div>
-</div><div class="orbit"><span>AFRICA ✦</span></div>
+</div>
+<div class="orbit"><span>AFRICA ✦</span></div>
 </div>
 <div class="container">
-<div class="section-title"><div class="eyebrow">UN ESPACE, PLUSIEURS POSSIBILITÉS</div><h2>Tout ton univers créatif au même endroit</h2><p class="muted">Crée. Partage. Entreprends. Fais-toi connaître.</p></div>
+<div class="section-title">
+<div class="eyebrow">UN ESPACE, PLUSIEURS POSSIBILITÉS</div>
+<h2>Tout ton univers créatif au même endroit</h2>
+<p class="muted">Crée. Partage. Entreprends. Fais-toi connaître.</p>
+</div>
 <div class="cards">
 <div class="card"><div class="card-icon">✦</div><h3>Réseau créatif</h3><p>Publie tes créations, découvre les talents et échange avec la communauté.</p></div>
 <div class="card"><div class="card-icon">▣</div><h3>Marketing digital</h3><p>Présente tes offres et prépare tes textes commerciaux.</p></div>
 <div class="card"><div class="card-icon">🛍️</div><h3>Marketplace</h3><p>Crée ta vitrine et présente tes produits.</p></div>
 </div>
-<div class="cta"><div class="eyebrow">TON TALENT A SA PLACE ICI</div><h2>Prêt à lancer ton aventure ?</h2><button class="primary" onclick="showLogin('signup')">Créer mon compte gratuitement →</button></div>
+<div class="cta">
+<div class="eyebrow">TON TALENT A SA PLACE ICI</div>
+<h2>Prêt à lancer ton aventure ?</h2>
+<button class="primary" onclick="showLogin('signup')">Créer mon compte gratuitement →</button>
+</div>
 </div>
 <footer>AFRICOM LIGHT · Ton talent mérite d’être reconnu, valorisé et apprécié.</footer>
 </section>
@@ -143,11 +184,15 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 <p>Connecte-toi pour publier tes créations, découvrir des talents et développer ton activité.</p>
 <div class="hero-actions"><span>✦ Créations</span><span>▣ Business</span><span>🌍 Communauté</span></div>
 </div>
-<div class="login-right"><div class="login-box">
+<div class="login-right">
+<div class="login-box">
 <div class="login-brand">✦ AFRICOM <span>LIGHT</span></div>
 <h2 id="loginTitle">Se connecter</h2>
 <p class="login-subtitle" id="loginSubtitle">Accède à ton espace créateur.</p>
-<div class="tabs"><button id="loginTab" class="active" onclick="setAuthMode('login')">Connexion</button><button id="signupTab" onclick="setAuthMode('signup')">Inscription</button></div>
+<div class="tabs">
+<button id="loginTab" class="active" onclick="setAuthMode('login')">Connexion</button>
+<button id="signupTab" onclick="setAuthMode('signup')">Inscription</button>
+</div>
 <form id="authForm">
 <label class="login-field hidden" id="nameField">Ton nom<input id="authName" autocomplete="name"></label>
 <label class="login-field">Adresse e-mail<input id="authEmail" type="email" required autocomplete="email" placeholder="exemple@email.com"></label>
@@ -157,7 +202,8 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 <button class="forgot" id="resetPassword" type="button">Mot de passe oublié ?</button>
 <p class="login-message" id="authMessage">Connexion par e-mail uniquement.</p>
 <button class="forgot" onclick="showPublicHome()">← Retour à l'accueil</button>
-</div></div>
+</div>
+</div>
 </div>
 </section>
 
@@ -184,25 +230,41 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 
 <main class="main">
 <section class="app-page active" id="home">
-<div class="hero"><div><div class="eyebrow">CRÉE, PARTAGE ET DÉCOUVRE</div><h1>La scène créative <span class="gradient">africaine</span></h1><p>Ton talent mérite d’être reconnu, valorisé et apprécié. Partage tes créations et découvre une communauté créative.</p><button class="primary" onclick="showAppPage('publish')">Présenter mon travail</button></div><div class="orbit"><span>AFRICA ✦</span></div></div>
-<h2>Créations récentes</h2><div class="post-grid" id="featuredPosts"></div>
+<div class="hero">
+<div>
+<div class="eyebrow">CRÉE, PARTAGE ET DÉCOUVRE</div>
+<h1>La scène créative <span class="gradient">africaine</span></h1>
+<p>Ton talent mérite d’être reconnu, valorisé et apprécié. Partage tes créations et découvre une communauté créative.</p>
+<button class="primary" onclick="showAppPage('publish')">Présenter mon travail</button>
+</div>
+<div class="orbit"><span>AFRICA ✦</span></div>
+</div>
+<h2>Créations récentes</h2>
+<div class="post-grid" id="featuredPosts"></div>
 </section>
 
 <section class="app-page" id="discover">
-<h2>Découvrir les créations</h2><p class="muted">Découvre les publications de la communauté.</p><div class="post-grid" id="discoverPosts"></div>
-<h2>Découvrir les créateurs</h2><div class="post-grid" id="discoverUsers"></div>
+<h2>Découvrir les créations</h2>
+<p class="muted">Découvre les publications de la communauté.</p>
+<div class="post-grid" id="discoverPosts"></div>
+<h2>Découvrir les créateurs</h2>
+<div class="post-grid" id="discoverUsers"></div>
 </section>
 
 <section class="app-page" id="profile">
-<h2>Profil du créateur</h2><div id="profileContent"></div>
+<h2>Profil du créateur</h2>
+<div id="profileContent"></div>
 </section>
 
 <section class="app-page" id="dashboard">
-<h2>Tableau de bord</h2><div class="stats">
+<h2>Tableau de bord</h2>
+<div class="stats">
 <div class="stat"><strong id="statPosts">0</strong><small>Publications</small></div>
 <div class="stat"><strong id="statFollowers">0</strong><small>Abonnés</small></div>
 <div class="stat"><strong id="statFollowing">0</strong><small>Abonnements</small></div>
-</div><h2>Mes créations</h2><div class="post-grid" id="myPosts"></div>
+</div>
+<h2>Mes créations</h2>
+<div class="post-grid" id="myPosts"></div>
 </section>
 
 <section class="app-page" id="publish">
@@ -218,48 +280,82 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 </section>
 
 <section class="app-page" id="business">
-<div class="panel"><h2>AFRICOM LIGHT BUSINESS</h2><p class="muted">Présente tes produits et prépare tes supports de vente.</p><button class="primary" onclick="showAppPage('products')">Ajouter un produit</button> <button class="ghost" onclick="showAppPage('sales')">Créer une page de vente</button></div>
+<div class="panel">
+<h2>AFRICOM LIGHT BUSINESS</h2>
+<p class="muted">Présente tes produits et prépare tes supports de vente.</p>
+<button class="primary" onclick="showAppPage('products')">Ajouter un produit</button>
+<button class="ghost" onclick="showAppPage('sales')">Créer une page de vente</button>
+</div>
 </section>
 
 <section class="app-page" id="products">
 <h2>Mes produits</h2>
 <form class="panel" id="productForm">
 <label class="field">Nom du produit<input id="productName" required maxlength="120"></label>
-<div class="form-grid"><label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label><label class="field">Photo<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+<div class="form-grid">
+<label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label>
+<label class="field">Photo<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+</div>
 <label class="field">Description<textarea id="productDescription" maxlength="2000"></textarea></label>
 <button class="primary">Enregistrer le produit</button>
-</form><div class="product-grid" id="myProducts"></div>
+</form>
+<div class="product-grid" id="myProducts"></div>
 </section>
 
 <section class="app-page" id="marketplace">
-<h2>Marketplace AFRICOM</h2><p class="muted">Les produits publiés par les créateurs.</p><div class="product-grid" id="marketProducts"></div>
+<h2>Marketplace AFRICOM</h2>
+<p class="muted">Les produits publiés par les créateurs.</p>
+<div class="product-grid" id="marketProducts"></div>
 </section>
 
 <section class="app-page" id="sales">
-<h2>Pages de vente</h2><div class="panel">
+<h2>Pages de vente</h2>
+<div class="panel">
 <label class="field">Nom de ton offre<input id="salesName"></label>
 <label class="field">Prix affiché<input id="salesPrice" placeholder="5 000 FCFA"></label>
 <label class="field">Description<textarea id="salesDescription"></textarea></label>
 <label class="field">Contact<input id="salesContact"></label>
 <button class="primary" id="generateSales">Générer ma présentation</button>
-</div><div class="panel"><h3>Aperçu</h3><div id="salesPreview" class="sales-preview">Ton texte apparaîtra ici.</div><button class="ghost" id="copySales">Copier</button>
+</div>
+<div class="panel">
+<h3>Aperçu</h3>
+<div id="salesPreview" class="sales-preview">Ton texte apparaîtra ici.</div>
+<button class="ghost" id="copySales">Copier</button>
 </div>
 </section>
 
 <section class="app-page" id="messages">
-<h2>Messagerie</h2><div class="panel">
-<label class="field">Identifiant du destinataire (UUID)<input id="messageReceiver" placeholder="Identifiant du compte"></label>
-<label class="field">Ton message<textarea id="messageText" maxlength="3000"></textarea></label>
-<button class="primary" id="sendMessage">Envoyer</button>
-</div><div class="panel"><h3>Conversations récentes</h3><div id="messageList"></div></div>
+<h2>Messagerie AFRICOM</h2>
+<div class="panel">
+<h3>Demandes d'amitié reçues</h3>
+<div id="receivedRequests">Chargement...</div>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>Demandes envoyées</h3>
+<div id="sentRequests">Chargement...</div>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>Mes amis</h3>
+<div id="friendsList">Chargement...</div>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3 id="chatTitle">Conversation</h3>
+<div id="chatMessages" class="chat-box">Sélectionne un ami pour commencer une conversation.</div>
+<form id="chatForm" class="hidden">
+<label class="field">Ton message<textarea id="chatText" maxlength="3000" required></textarea></label>
+<button class="primary" type="submit">Envoyer le message</button>
+</form>
+</div>
 </section>
 
 <section class="app-page" id="notifications">
-<h2>Notifications</h2><div class="panel" id="notificationList">Chargement…</div>
+<h2>Notifications</h2>
+<div class="panel" id="notificationList">Chargement…</div>
 </section>
 
 <section class="app-page" id="account">
-<h2>Paramètres du compte</h2><div class="panel">
+<h2>Paramètres du compte</h2>
+<div class="panel">
 <p id="accountEmail" class="muted"></p>
 <button class="primary" onclick="openMyProfile()">Modifier mon profil</button>
 <hr style="border-color:#382747;margin:20px 0">
@@ -283,25 +379,71 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 
 <script>
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhqYXhwanV4b3F0Z3F1dW1xeWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Njc5NzQsImV4cCI6MjExMTU0Mzk3NH0.ORsdxhd_Ss8dy0Urb7Hx9xqHfuL_58LfB4IPAqyP0TI";
+const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhbGciOiJIUzI1NiIsInJlZiI6ImhqYXhwanV4b3F0Z3F1dW1xeWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Njc5NzQsImV4cCI6MjExMTU0Mzk3NH0.ORsdxhd_Ss8dy0Urb7Hx9xqHfuL_58LfB4IPAqyP0TI";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null,allPosts=[],authMode="login",profileUser=null;
+
+let currentUser=null;
+let allPosts=[];
+let authMode="login";
+let profileUser=null;
+let selectedChatUserId=null;
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortId=id=>String(id||"").slice(0,8);
-function toast(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500)}
-function activatePage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0)}
+
+function toast(m){
+ $("toast").textContent=m;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",3500);
+}
+
+function activatePage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ window.scrollTo(0,0);
+}
+
 function showPublicHome(){activatePage("publicHome")}
 function showLogin(mode="login"){activatePage("loginPage");setAuthMode(mode)}
-function showApplication(){activatePage("appPage");showAppPage("home");updateTop()}
-function updateTop(){
- if(!currentUser)return;
- $("topActions").innerHTML=`<button class="ghost" onclick="openMyProfile()">Mon profil</button><button class="primary" onclick="showAppPage('publish')">＋ Publier</button>`;
+
+async function showApplication(){
+ activatePage("appPage");
+ showAppPage("home");
+ await updateTop();
 }
+
+async function updateTop(){
+ if(!currentUser)return;
+
+ const userId=currentUser.id;
+ const {data:p,error}=await db
+  .from("profiles")
+  .select("username,avatar_url")
+  .eq("id",userId)
+  .maybeSingle();
+
+ if(error)console.error(error);
+ if(!currentUser||currentUser.id!==userId)return;
+
+ const username=p?.username||currentUser.email?.split("@")[0]||"Mon profil";
+ const avatar=p?.avatar_url||null;
+
+ $("topActions").innerHTML=`
+  <button class="top-profile" onclick="openMyProfile()" title="Ouvrir mon profil">
+   ${avatarHTML(avatar,username)}
+   <span class="top-profile-name">${esc(username)}</span>
+  </button>
+  <button class="primary" onclick="showAppPage('publish')">＋ Publier</button>
+ `;
+}
+
 function showAppPage(id){
  document.querySelectorAll(".app-page").forEach(p=>p.classList.remove("active"));
  $(id)?.classList.add("active");
+
  document.querySelectorAll(".sidebtn").forEach(b=>b.classList.remove("active"));
+
  if(id==="home"||id==="discover")loadPosts();
  if(id==="discover")loadUsers();
  if(id==="dashboard")loadDashboard();
@@ -310,314 +452,1006 @@ function showAppPage(id){
  if(id==="account")$("accountEmail").textContent=currentUser?.email||"";
  if(id==="messages")loadMessages();
  if(id==="notifications")loadNotifications();
+
  window.scrollTo(0,0);
 }
+
 function setAuthMode(mode){
- authMode=mode;const signup=mode==="signup";
- $("loginTab").classList.toggle("active",!signup);$("signupTab").classList.toggle("active",signup);
+ authMode=mode;
+ const signup=mode==="signup";
+ $("loginTab").classList.toggle("active",!signup);
+ $("signupTab").classList.toggle("active",signup);
  $("nameField").classList.toggle("hidden",!signup);
  $("authSubmit").textContent=signup?"Créer mon compte":"Se connecter";
  $("loginTitle").textContent=signup?"Créer un compte":"Se connecter";
  $("loginSubtitle").textContent=signup?"Rejoins la communauté AFRICOM LIGHT.":"Accède à ton espace créateur.";
  $("resetPassword").classList.toggle("hidden",signup);
 }
-function authMessage(m,error=false){$("authMessage").textContent=m;$("authMessage").style.color=error?"#c43c50":"#776b82"}
+
+function authMessage(m,error=false){
+ $("authMessage").textContent=m;
+ $("authMessage").style.color=error?"#c43c50":"#776b82";
+}
 
 $("authForm").onsubmit=async e=>{
- e.preventDefault();const b=$("authSubmit");b.disabled=true;
+ e.preventDefault();
+ const b=$("authSubmit");
+ b.disabled=true;
  authMessage("Connexion au serveur…");
+
  try{
-  const email=$("authEmail").value.trim(),password=$("authPassword").value;
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+
   const result=authMode==="signup"
    ?await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}})
    :await db.auth.signInWithPassword({email,password});
+
   if(result.error)throw result.error;
+
   if(authMode==="signup"&&!result.data.session){
    authMessage("Compte créé. Vérifie ton e-mail pour confirmer ton inscription.");
   }else{
    currentUser=result.data.user||result.data.session?.user;
-   await ensureProfile();await refreshAccount();showApplication();
+   await ensureProfile();
+   await refreshAccount();
+   await showApplication();
   }
- }catch(err){console.error(err);authMessage(err.message||"Erreur de connexion.",true)}
- finally{b.disabled=false}
+ }catch(err){
+  console.error(err);
+  authMessage(err.message||"Erreur de connexion.",true);
+ }finally{
+  b.disabled=false;
+ }
 };
+
 $("resetPassword").onclick=async()=>{
  const email=$("authEmail").value.trim();
  if(!email)return authMessage("Entre ton adresse e-mail d'abord.",true);
+
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
  authMessage(error?error.message:"Vérifie ta boîte e-mail.");
 };
+
 async function ensureProfile(){
  if(!currentUser)return;
- const {data}=await db.from("profiles").select("id").eq("id",currentUser.id).maybeSingle();
+
+ const {data,error}=await db
+  .from("profiles")
+  .select("id")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Profil:",error);
+  return;
+ }
+
  if(!data){
-  const base=(currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"createur").toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20);
-  await db.from("profiles").upsert({id:currentUser.id,username:base,bio:"",avatar_url:null});
+  const base=(currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"createur")
+   .toLowerCase()
+   .replace(/[^a-z0-9_]/g,"")
+   .slice(0,20);
+
+  const {error:insertError}=await db.from("profiles").upsert({
+   id:currentUser.id,
+   username:base,
+   bio:"",
+   avatar_url:null
+  });
+
+  if(insertError)console.error(insertError);
  }
 }
+
 async function refreshAccount(){
  if(!currentUser)return;
  $("accountEmail").textContent=currentUser.email||"";
  await ensureProfile();
+ await updateTop();
 }
-$("logoutButton").onclick=async()=>{await db.auth.signOut();currentUser=null;showPublicHome()};
+
+$("logoutButton").onclick=async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ selectedChatUserId=null;
+ showPublicHome();
+ updateLoggedOutTop();
+};
+
+function updateLoggedOutTop(){
+ $("topActions").innerHTML=`
+ <button class="ghost" onclick="showLogin()">Se connecter</button>
+ <button class="primary" onclick="showLogin('signup')">Commencer gratuitement</button>`;
+}
 
 async function loadPosts(){
- const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false}).limit(60);
- if(error){console.error(error);toast(error.message);return}
- allPosts=data||[];await renderPosts();
+ const {data,error}=await db.from("stories")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(60);
+
+ if(error){
+  console.error(error);
+  toast(error.message);
+  return;
+ }
+
+ allPosts=data||[];
+ await renderPosts();
 }
+
 async function userInfo(id){
- const {data}=await db.from("profiles").select("username,avatar_url").eq("id",id).maybeSingle();
+ const {data}=await db.from("profiles")
+  .select("username,avatar_url")
+  .eq("id",id)
+  .maybeSingle();
+
  return data||{username:"Créateur",avatar_url:null};
 }
+
 function avatarHTML(url,name,cls="avatar-small"){
- return url?`<img class="${cls}" src="${esc(url)}" alt="Photo de profil">`:`<div class="${cls}">${esc((name||"A").charAt(0).toUpperCase())}</div>`;
+ return url
+  ?`<img class="${cls}" src="${esc(url)}" alt="Photo de profil">`
+  :`<div class="${cls}">${esc((name||"A").charAt(0).toUpperCase())}</div>`;
 }
+
 async function postCard(p){
  const u=await userInfo(p.user_id);
+
  const media=p.media_type==="video"
   ?`<video src="${esc(p.cover_url)}" controls playsinline preload="metadata"></video>`
   :`<img src="${esc(p.cover_url)}" alt="${esc(p.title)}" loading="lazy">`;
- const {count:likes}=await db.from("post_likes").select("*",{count:"exact",head:true}).eq("post_id",p.id);
- const {count:comments}=await db.from("comments").select("*",{count:"exact",head:true}).eq("post_id",p.id);
+
+ const {count:likes}=await db.from("post_likes")
+  .select("*",{count:"exact",head:true})
+  .eq("post_id",p.id);
+
+ const {count:comments}=await db.from("comments")
+  .select("*",{count:"exact",head:true})
+  .eq("post_id",p.id);
+
  let liked=false;
- if(currentUser){const {data}=await db.from("post_likes").select("id").eq("post_id",p.id).eq("user_id",currentUser.id).maybeSingle();liked=!!data}
- return `<article class="post-card">${media}<div class="post-content">
- <button class="user-link" onclick="openProfile('${p.user_id}')">${avatarHTML(u.avatar_url,u.username)} ${esc(u.username||"Créateur")}</button>
- <h3>${esc(p.title)}</h3><p>${esc(p.content)}</p><small>${esc(p.category||"Création")}</small>
- <div class="post-actions"><button onclick="toggleLike('${p.id}')">${liked?"♥":"♡"} ${likes||0}</button><button onclick="openComments('${p.id}')">Commentaires (${comments||0})</button>
+
+ if(currentUser){
+  const {data}=await db.from("post_likes")
+   .select("id")
+   .eq("post_id",p.id)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  liked=!!data;
+ }
+
+ return `<article class="post-card">
+ ${media}
+ <div class="post-content">
+ <button class="user-link" onclick="openProfile('${p.user_id}')">
+ ${avatarHTML(u.avatar_url,u.username)}
+ ${esc(u.username||"Créateur")}
+ </button>
+ <h3>${esc(p.title)}</h3>
+ <p>${esc(p.content)}</p>
+ <small>${esc(p.category||"Création")}</small>
+ <div class="post-actions">
+ <button onclick="toggleLike('${p.id}')">${liked?"♥":"♡"} ${likes||0}</button>
+ <button onclick="openComments('${p.id}')">Commentaires (${comments||0})</button>
  ${p.user_id===currentUser?.id?`<button onclick="deletePost('${p.id}')">Supprimer</button>`:""}
- </div></div></article>`;
+ </div>
+ </div>
+ </article>`;
 }
+
 async function renderPosts(){
  const cards=await Promise.all(allPosts.map(postCard));
  const html=cards.join("")||'<div class="empty">Aucune création pour le moment.</div>';
+
  $("discoverPosts").innerHTML=html;
  $("featuredPosts").innerHTML=cards.slice(0,6).join("")||'<div class="empty">Aucune création pour le moment.</div>';
- if($("myPosts"))$("myPosts").innerHTML=cards.filter((_,i)=>allPosts[i]?.user_id===currentUser?.id).join("")||'<div class="empty">Aucune publication.</div>';
+
+ if($("myPosts")){
+  $("myPosts").innerHTML=cards
+   .filter((_,i)=>allPosts[i]?.user_id===currentUser?.id)
+   .join("")||'<div class="empty">Aucune publication.</div>';
+ }
 }
+
 async function deletePost(id){
  if(!confirm("Supprimer cette publication ?"))return;
- const {error}=await db.from("stories").delete().eq("id",id).eq("user_id",currentUser.id);
+
+ const {error}=await db.from("stories")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
  if(error)return toast(error.message);
- toast("Publication supprimée.");await loadPosts();
+
+ toast("Publication supprimée.");
+ await loadPosts();
 }
+
 async function toggleLike(postId){
  if(!currentUser)return showLogin();
- const {data}=await db.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+
+ const {data}=await db.from("post_likes")
+  .select("id")
+  .eq("post_id",postId)
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
  let error;
- if(data)({error}=await db.from("post_likes").delete().eq("id",data.id));
- else{
-  ({error}=await db.from("post_likes").insert({post_id:postId,user_id:currentUser.id}));
+
+ if(data){
+  ({error}=await db.from("post_likes").delete().eq("id",data.id));
+ }else{
+  ({error}=await db.from("post_likes").insert({
+   post_id:postId,
+   user_id:currentUser.id
+  }));
+
   if(!error){
-   const {data:post}=await db.from("stories").select("user_id,title").eq("id",postId).single();
-   if(post&&post.user_id!==currentUser.id)await createNotification(post.user_id,"like","a aimé ta publication.",postId);
+   const {data:post}=await db.from("stories")
+    .select("user_id,title")
+    .eq("id",postId)
+    .single();
+
+   if(post&&post.user_id!==currentUser.id){
+    await createNotification(post.user_id,"like","a aimé ta publication.",postId);
+   }
   }
  }
- if(error)toast(error.message);else await loadPosts();
+
+ if(error)toast(error.message);
+ else await loadPosts();
 }
+
 async function openComments(postId){
  if(!currentUser)return showLogin();
- const {data,error}=await db.from("comments").select("*").eq("post_id",postId).order("created_at");
+
+ const {data,error}=await db.from("comments")
+  .select("*")
+  .eq("post_id",postId)
+  .order("created_at");
+
  if(error)return toast(error.message);
- const lines=await Promise.all((data||[]).map(async c=>{
-  const u=await userInfo(c.user_id);return `<div class="list-item"><b>${esc(u.username)}</b><p>${esc(c.content)}</p></div>`;
- }));
- const answer=prompt("Commentaires :\n\n"+(data||[]).map(c=>c.content).join("\n")+"\n\nÉcris ton commentaire :");
+
+ const answer=prompt(
+  "Commentaires :\n\n"+
+  (data||[]).map(c=>c.content).join("\n")+
+  "\n\nÉcris ton commentaire :"
+ );
+
  if(answer===null||!answer.trim())return;
- const {error:err}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content:answer.trim()});
+
+ const {error:err}=await db.from("comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:answer.trim()
+ });
+
  if(err)return toast(err.message);
- const {data:post}=await db.from("stories").select("user_id").eq("id",postId).single();
- if(post&&post.user_id!==currentUser.id)await createNotification(post.user_id,"comment","a commenté ta publication.",postId);
- toast("Commentaire publié.");await loadPosts();
+
+ const {data:post}=await db.from("stories")
+  .select("user_id")
+  .eq("id",postId)
+  .single();
+
+ if(post&&post.user_id!==currentUser.id){
+  await createNotification(post.user_id,"comment","a commenté ta publication.",postId);
+ }
+
+ toast("Commentaire publié.");
+ await loadPosts();
 }
+
 async function createNotification(userId,type,message,postId=null){
- await db.from("notifications").insert({user_id:userId,actor_id:currentUser.id,type,message,post_id:postId});
+ const {error}=await db.from("notifications").insert({
+  user_id:userId,
+  actor_id:currentUser.id,
+  type,
+  message,
+  post_id:postId
+ });
+
+ if(error)console.error("Notification:",error.message);
 }
+
 $("postMedia").onchange=()=>{
- const f=$("postMedia").files[0];if(!f){$("mediaPreview").innerHTML="";return}
+ const f=$("postMedia").files[0];
+
+ if(!f){
+  $("mediaPreview").innerHTML="";
+  return;
+ }
+
  const url=URL.createObjectURL(f);
- $("mediaPreview").innerHTML=f.type.startsWith("video")?`<video class="preview-media" controls src="${url}"></video>`:`<img class="preview-media" src="${url}" alt="Aperçu">`;
+
+ $("mediaPreview").innerHTML=f.type.startsWith("video")
+  ?`<video class="preview-media" controls src="${url}"></video>`
+  :`<img class="preview-media" src="${url}" alt="Aperçu">`;
 };
+
 $("postForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser)return showLogin();
- const file=$("postMedia").files[0];if(!file)return toast("Choisis une image ou une vidéo.");
+ e.preventDefault();
+ if(!currentUser)return showLogin();
+
+ const file=$("postMedia").files[0];
+ if(!file)return toast("Choisis une image ou une vidéo.");
  if(file.size>50*1024*1024)return toast("Fichier trop volumineux : 50 Mo maximum.");
+
  const type=file.type.startsWith("video")?"video":"image";
  const path=`${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
- $("publishButton").disabled=true;$("publishButton").textContent="Publication…";
+
+ $("publishButton").disabled=true;
+ $("publishButton").textContent="Publication…";
+
  try{
   const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type});
   if(upErr)throw upErr;
+
   const {data:{publicUrl}}=db.storage.from("creations").getPublicUrl(path);
-  const {error}=await db.from("stories").insert({user_id:currentUser.id,title:$("postTitle").value.trim(),content:$("postDescription").value.trim(),category:$("postCategory").value,cover_url:publicUrl,media_type:type});
+
+  const {error}=await db.from("stories").insert({
+   user_id:currentUser.id,
+   title:$("postTitle").value.trim(),
+   content:$("postDescription").value.trim(),
+   category:$("postCategory").value,
+   cover_url:publicUrl,
+   media_type:type
+  });
+
   if(error)throw error;
-  $("postForm").reset();$("mediaPreview").innerHTML="";toast("Création publiée.");await loadPosts();showAppPage("home");
- }catch(err){toast(err.message||"Erreur de publication.");}
- finally{$("publishButton").disabled=false;$("publishButton").textContent="Publier ma création"}
+
+  $("postForm").reset();
+  $("mediaPreview").innerHTML="";
+  toast("Création publiée.");
+  await loadPosts();
+  showAppPage("home");
+
+ }catch(err){
+  toast(err.message||"Erreur de publication.");
+ }finally{
+  $("publishButton").disabled=false;
+  $("publishButton").textContent="Publier ma création";
+ }
 };
 
-async function openMyProfile(){if(!currentUser)return showLogin();await openProfile(currentUser.id)}
+async function openMyProfile(){
+ if(!currentUser)return showLogin();
+ await openProfile(currentUser.id);
+}
+
 async function openProfile(userId){
- profileUser=userId;showAppPage("profile");
- const {data:p,error}=await db.from("profiles").select("*").eq("id",userId).maybeSingle();
+ profileUser=userId;
+ showAppPage("profile");
+
+ const {data:p,error}=await db.from("profiles")
+  .select("*")
+  .eq("id",userId)
+  .maybeSingle();
+
  if(error)return toast(error.message);
- if(!p){$("profileContent").innerHTML='<div class="empty">Profil introuvable.</div>';return}
- const [{count:followers},{count:following},{count:posts}] = await Promise.all([
+
+ if(!p){
+  $("profileContent").innerHTML='<div class="empty">Profil introuvable.</div>';
+  return;
+ }
+
+ const [{count:followers},{count:following},{count:posts}]=await Promise.all([
   db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",userId),
   db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",userId),
   db.from("stories").select("*",{count:"exact",head:true}).eq("user_id",userId)
  ]);
+
  let isFollowing=false;
+
  if(currentUser&&currentUser.id!==userId){
-  const {data}=await db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();isFollowing=!!data;
+  const {data}=await db.from("follows")
+   .select("id")
+   .eq("follower_id",currentUser.id)
+   .eq("following_id",userId)
+   .maybeSingle();
+
+  isFollowing=!!data;
  }
+
  const own=currentUser?.id===userId;
+
+ let friendButton="";
+
+ if(!own&&currentUser){
+  try{
+   const requests=await getFriendship(userId);
+   const accepted=requests.find(r=>r.status==="accepted");
+   const incoming=requests.find(r=>r.status==="pending"&&r.sender_id===userId);
+   const outgoing=requests.find(r=>r.status==="pending"&&r.sender_id===currentUser.id);
+
+   if(accepted){
+    friendButton='<button class="primary" onclick="openMessagesWith(\''+userId+'\')">✉ Envoyer un message</button>';
+   }else if(incoming){
+    friendButton=`
+     <button class="primary" onclick="acceptFriendRequest('${incoming.id}')">Accepter la demande</button>
+     <button class="ghost" onclick="rejectFriendRequest('${incoming.id}')">Refuser</button>`;
+   }else if(outgoing){
+    friendButton='<button class="ghost" disabled>Demande envoyée</button>';
+   }else{
+    friendButton=`<button class="primary" onclick="sendFriendRequest('${userId}')">＋ Ajouter en ami</button>`;
+   }
+  }catch(err){
+   console.error(err);
+   friendButton='<span class="muted">Demandes d’amitié indisponibles.</span>';
+  }
+ }
+
  $("profileContent").innerHTML=`
- <div class="profile-head">${avatarHTML(p.avatar_url,p.username,"avatar")}
- <div style="flex:1"><h2>${esc(p.username||"Créateur")}</h2><p class="muted">${esc(p.bio||"Créateur AFRICOM LIGHT")}</p>
- ${own?'<button class="primary" onclick="editProfile()">Modifier mon profil</button>':`<button class="primary" onclick="toggleFollow('${userId}')">${isFollowing?"Se désabonner":"S'abonner"}</button>`}
- </div></div>
- <div class="profile-numbers"><div><strong>${posts||0}</strong><small>Publications</small></div><div><strong>${followers||0}</strong><small>Abonnés</small></div><div><strong>${following||0}</strong><small>Abonnements</small></div></div>
- <h3>Ses créations</h3><div class="post-grid" id="profilePosts"></div>`;
- const {data:items}=await db.from("stories").select("*").eq("user_id",userId).order("created_at",{ascending:false});
- $("profilePosts").innerHTML=items?.length?(await Promise.all(items.map(postCard))).join(""):'<div class="empty">Aucune création publiée.</div>';
+ <div class="profile-head">
+ ${avatarHTML(p.avatar_url,p.username,"avatar")}
+ <div style="flex:1">
+ <h2>${esc(p.username||"Créateur")}</h2>
+ <p class="muted">${esc(p.bio||"Créateur AFRICOM LIGHT")}</p>
+ ${own
+  ?'<button class="primary" onclick="editProfile()">Modifier mon profil</button>'
+  :friendButton+` <button class="ghost" onclick="toggleFollow('${userId}')">${isFollowing?"Se désabonner":"S'abonner"}</button>`
+ }
+ </div>
+ </div>
+ <div class="profile-numbers">
+ <div><strong>${posts||0}</strong><small>Publications</small></div>
+ <div><strong>${followers||0}</strong><small>Abonnés</small></div>
+ <div><strong>${following||0}</strong><small>Abonnements</small></div>
+ </div>
+ <h3>Ses créations</h3>
+ <div class="post-grid" id="profilePosts"></div>`;
+
+ const {data:items}=await db.from("stories")
+  .select("*")
+  .eq("user_id",userId)
+  .order("created_at",{ascending:false});
+
+ $("profilePosts").innerHTML=items?.length
+  ?(await Promise.all(items.map(postCard))).join("")
+  :'<div class="empty">Aucune création publiée.</div>';
 }
+
 async function toggleFollow(userId){
  if(!currentUser)return showLogin();
  if(userId===currentUser.id)return;
- const {data}=await db.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();
+
+ const {data}=await db.from("follows")
+  .select("id")
+  .eq("follower_id",currentUser.id)
+  .eq("following_id",userId)
+  .maybeSingle();
+
  let error;
- if(data)({error}=await db.from("follows").delete().eq("id",data.id));
- else{
-  ({error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:userId}));
+
+ if(data){
+  ({error}=await db.from("follows").delete().eq("id",data.id));
+ }else{
+  ({error}=await db.from("follows").insert({
+   follower_id:currentUser.id,
+   following_id:userId
+  }));
+
   if(!error)await createNotification(userId,"follow","a commencé à te suivre.");
  }
- if(error)toast(error.message);else{toast(data?"Abonnement retiré.":"Tu suis maintenant ce créateur.");await openProfile(userId)}
+
+ if(error)toast(error.message);
+ else{
+  toast(data?"Abonnement retiré.":"Tu suis maintenant ce créateur.");
+  await openProfile(userId);
+ }
 }
+
 async function editProfile(){
- const {data:p}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
+ const {data:p,error}=await db.from("profiles")
+  .select("*")
+  .eq("id",currentUser.id)
+  .single();
+
+ if(error)return toast(error.message);
+
  $("profileContent").innerHTML=`
- <div class="panel"><h2>Modifier mon profil</h2>
+ <div class="panel">
+ <h2>Modifier mon profil</h2>
  <form id="editProfileForm">
- <label class="field">Nom d'utilisateur<input id="editUsername" required maxlength="30" value="${esc(p?.username||"")}"></label>
- <label class="field">Biographie<textarea id="editBio" maxlength="500">${esc(p?.bio||"")}</textarea></label>
- <label class="field">Photo de profil<input id="editAvatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <label class="field">Nom d'utilisateur
+ <input id="editUsername" required maxlength="30" value="${esc(p?.username||"")}">
+ </label>
+ <label class="field">Biographie
+ <textarea id="editBio" maxlength="500">${esc(p?.bio||"")}</textarea>
+ </label>
+ <label class="field">Photo de profil
+ <input id="editAvatar" type="file" accept="image/jpeg,image/png,image/webp">
+ </label>
  <div id="avatarPreview"></div>
  <button class="primary">Enregistrer mon profil</button>
- </form></div>`;
+ </form>
+ </div>`;
+
  $("editAvatar").onchange=()=>{
-  const f=$("editAvatar").files[0];if(f)$("avatarPreview").innerHTML=`<img class="avatar" src="${URL.createObjectURL(f)}">`;
+  const f=$("editAvatar").files[0];
+  if(f)$("avatarPreview").innerHTML=`<img class="avatar" src="${URL.createObjectURL(f)}">`;
  };
+
  $("editProfileForm").onsubmit=async e=>{
-  e.preventDefault();let avatar=p?.avatar_url||null;const f=$("editAvatar").files[0];
+  e.preventDefault();
+
+  let avatar=p?.avatar_url||null;
+  const f=$("editAvatar").files[0];
+
   try{
    if(f){
     if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
+
     const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
+
     const {error:up}=await db.storage.from("avatars").upload(path,f,{contentType:f.type});
     if(up)throw up;
+
     avatar=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
    }
-   const {error}=await db.from("profiles").upsert({id:currentUser.id,username:$("editUsername").value.trim(),bio:$("editBio").value.trim(),avatar_url:avatar});
+
+   const {error}=await db.from("profiles").upsert({
+    id:currentUser.id,
+    username:$("editUsername").value.trim(),
+    bio:$("editBio").value.trim(),
+    avatar_url:avatar
+   });
+
    if(error)throw error;
-   toast("Profil mis à jour.");await openProfile(currentUser.id);
-  }catch(err){toast(err.message)}
+
+   toast("Profil mis à jour.");
+   await updateTop();
+   await openProfile(currentUser.id);
+
+  }catch(err){
+   toast(err.message);
+  }
  };
 }
+
 async function loadUsers(){
- const {data,error}=await db.from("profiles").select("id,username,bio,avatar_url").neq("id",currentUser.id).limit(30);
+ const {data,error}=await db.from("profiles")
+  .select("id,username,bio,avatar_url")
+  .neq("id",currentUser.id)
+  .limit(30);
+
  if(error)return toast(error.message);
- $("discoverUsers").innerHTML=(data||[]).map(u=>`<article class="card"><div style="display:flex;align-items:center;gap:12px">${avatarHTML(u.avatar_url,u.username,"avatar")}<div><b>${esc(u.username||"Créateur")}</b><p class="muted">${esc(u.bio||"Créateur AFRICOM")}</p></div></div><button class="ghost" onclick="openProfile('${u.id}')">Voir le profil</button></article>`).join("")||'<div class="empty">Aucun autre créateur pour le moment.</div>';
+
+ $("discoverUsers").innerHTML=(data||[]).map(u=>`
+ <article class="card">
+ <div style="display:flex;align-items:center;gap:12px">
+ ${avatarHTML(u.avatar_url,u.username,"avatar")}
+ <div>
+ <b>${esc(u.username||"Créateur")}</b>
+ <p class="muted">${esc(u.bio||"Créateur AFRICOM")}</p>
+ </div>
+ </div>
+ <button class="ghost" onclick="openProfile('${u.id}')">Voir le profil</button>
+ </article>
+ `).join("")||'<div class="empty">Aucun autre créateur pour le moment.</div>';
 }
+
 async function loadDashboard(){
- const {count:posts}=await db.from("stories").select("*",{count:"exact",head:true}).eq("user_id",currentUser.id);
- const {count:followers}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
- const {count:following}=await db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);
- $("statPosts").textContent=posts||0;$("statFollowers").textContent=followers||0;$("statFollowing").textContent=following||0;
+ const {count:posts}=await db.from("stories")
+  .select("*",{count:"exact",head:true})
+  .eq("user_id",currentUser.id);
+
+ const {count:followers}=await db.from("follows")
+  .select("*",{count:"exact",head:true})
+  .eq("following_id",currentUser.id);
+
+ const {count:following}=await db.from("follows")
+  .select("*",{count:"exact",head:true})
+  .eq("follower_id",currentUser.id);
+
+ $("statPosts").textContent=posts||0;
+ $("statFollowers").textContent=followers||0;
+ $("statFollowing").textContent=following||0;
+
  await loadPosts();
 }
 
 async function loadMyProducts(){
- const {data,error}=await db.from("products").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("products")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
  if(error)return toast(error.message);
- $("myProducts").innerHTML=(data||[]).map(p=>productCard(p,true)).join("")||'<div class="empty">Aucun produit ajouté.</div>';
+
+ $("myProducts").innerHTML=(data||[])
+  .map(p=>productCard(p,true))
+  .join("")||'<div class="empty">Aucun produit ajouté.</div>';
 }
+
 async function loadMarketplace(){
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("products")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(100);
+
  if(error)return toast(error.message);
- $("marketProducts").innerHTML=(data||[]).map(p=>productCard(p,false)).join("")||'<div class="empty">Aucun produit disponible.</div>';
+
+ $("marketProducts").innerHTML=(data||[])
+  .map(p=>productCard(p,false))
+  .join("")||'<div class="empty">Aucun produit disponible.</div>';
 }
+
 function productCard(p,own){
- return `<article class="product-card">${p.image_url?`<div class="product-image"><img src="${esc(p.image_url)}" alt="${esc(p.name)}"></div>`:`<div class="product-no-image">✦</div>`}
- <div class="product-info"><h3>${esc(p.name)}</h3><p class="product-description">${esc(p.description)}</p><div class="product-price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div>
+ return `<article class="product-card">
+ ${p.image_url
+  ?`<div class="product-image"><img src="${esc(p.image_url)}" alt="${esc(p.name)}"></div>`
+  :`<div class="product-no-image">✦</div>`}
+ <div class="product-info">
+ <h3>${esc(p.name)}</h3>
+ <p class="product-description">${esc(p.description)}</p>
+ <div class="product-price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div>
  <button class="user-link" onclick="openProfile('${p.user_id}')">Voir le vendeur</button>
  ${own?`<button class="ghost" onclick="deleteProduct('${p.id}')">Supprimer</button>`:""}
- </div></article>`;
+ </div>
+ </article>`;
 }
+
 $("productForm").onsubmit=async e=>{
- e.preventDefault();const f=$("productImage").files[0];let imageUrl=null;
+ e.preventDefault();
+
+ const f=$("productImage").files[0];
+ let imageUrl=null;
+
  try{
   if(f){
    if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
+
    const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
-   const {error:up}=await db.storage.from("creations").upload(path,f,{contentType:f.type});if(up)throw up;
+
+   const {error:up}=await db.storage.from("creations").upload(path,f,{contentType:f.type});
+   if(up)throw up;
+
    imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
   }
-  const {error}=await db.from("products").insert({user_id:currentUser.id,name:$("productName").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim(),image_url:imageUrl});
+
+  const {error}=await db.from("products").insert({
+   user_id:currentUser.id,
+   name:$("productName").value.trim(),
+   price:Number($("productPrice").value),
+   description:$("productDescription").value.trim(),
+   image_url:imageUrl
+  });
+
   if(error)throw error;
-  $("productForm").reset();toast("Produit enregistré.");await loadMyProducts();await loadMarketplace();
- }catch(err){toast(err.message)}
+
+  $("productForm").reset();
+  toast("Produit enregistré.");
+  await loadMyProducts();
+  await loadMarketplace();
+
+ }catch(err){
+  toast(err.message);
+ }
 };
+
 async function deleteProduct(id){
  if(!confirm("Supprimer ce produit ?"))return;
- const {error}=await db.from("products").delete().eq("id",id).eq("user_id",currentUser.id);
- if(error)return toast(error.message);toast("Produit supprimé.");await loadMyProducts();await loadMarketplace();
+
+ const {error}=await db.from("products")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error)return toast(error.message);
+
+ toast("Produit supprimé.");
+ await loadMyProducts();
+ await loadMarketplace();
 }
 
 $("generateSales").onclick=()=>{
- const name=$("salesName").value.trim(),description=$("salesDescription").value.trim();
- if(!name||!description)return toast("Renseigne le nom et la description.");
- $("salesPreview").textContent=name.toUpperCase()+"\n\n"+description+"\n\n"+$("salesPrice").value+"\n\nContact : "+$("salesContact").value+"\n\nPrésenté avec AFRICOM LIGHT.";
-};
-$("copySales").onclick=()=>navigator.clipboard.writeText($("salesPreview").textContent).then(()=>toast("Texte copié.")).catch(()=>toast("Copie indisponible."));
+ const name=$("salesName").value.trim();
+ const description=$("salesDescription").value.trim();
 
-$("sendMessage").onclick=async()=>{
- const receiver=$("messageReceiver").value.trim(),content=$("messageText").value.trim();
- if(!receiver||!content)return toast("Renseigne le destinataire et le message.");
- if(receiver===currentUser.id)return toast("Tu ne peux pas t'envoyer un message.");
- const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id:receiver,content});
- if(error)return toast(error.message);
- $("messageText").value="";toast("Message envoyé.");await loadMessages();
+ if(!name||!description)return toast("Renseigne le nom et la description.");
+
+ $("salesPreview").textContent=
+  name.toUpperCase()+"\n\n"+
+  description+"\n\n"+
+  $("salesPrice").value+"\n\n"+
+  "Contact : "+$("salesContact").value+
+  "\n\nPrésenté avec AFRICOM LIGHT.";
 };
-async function loadMessages(){
- const {data,error}=await db.from("messages").select("*").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order("created_at",{ascending:false}).limit(50);
- if(error)return toast(error.message);
- $("messageList").innerHTML=(data||[]).map(m=>`<div class="list-item"><b>${m.sender_id===currentUser.id?"Moi":"Message reçu"}</b><p>${esc(m.content)}</p><small>${new Date(m.created_at).toLocaleString("fr-FR")}</small></div>`).join("")||"Aucun message.";
+
+$("copySales").onclick=()=>navigator.clipboard.writeText($("salesPreview").textContent)
+ .then(()=>toast("Texte copié."))
+ .catch(()=>toast("Copie indisponible."));
+
+/* AMITIÉS ET MESSAGERIE */
+
+async function getFriendship(userId){
+ const {data,error}=await db.from("friend_requests")
+  .select("*")
+  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`);
+
+ if(error)throw error;
+ return data||[];
 }
-async function loadNotifications(){
- const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+
+async function sendFriendRequest(userId){
+ if(!currentUser)return showLogin();
+ if(userId===currentUser.id)return;
+
+ try{
+  const requests=await getFriendship(userId);
+
+  if(requests.some(r=>r.status==="accepted")){
+   return toast("Vous êtes déjà amis.");
+  }
+
+  if(requests.some(r=>r.status==="pending")){
+   return toast("Une demande existe déjà.");
+  }
+
+  const {error}=await db.from("friend_requests").insert({
+   sender_id:currentUser.id,
+   receiver_id:userId,
+   status:"pending"
+  });
+
+  if(error)throw error;
+
+  toast("Demande d'amitié envoyée.");
+  await openProfile(userId);
+
+ }catch(error){
+  console.error(error);
+  toast(error.message);
+ }
+}
+
+async function acceptFriendRequest(id){
+ const {error}=await db.from("friend_requests")
+  .update({
+   status:"accepted",
+   updated_at:new Date().toISOString()
+  })
+  .eq("id",id)
+  .eq("receiver_id",currentUser.id);
+
  if(error)return toast(error.message);
- $("notificationList").innerHTML=(data||[]).map(n=>`<div class="list-item"><b>${esc(n.message)}</b><p class="muted">${new Date(n.created_at).toLocaleString("fr-FR")}</p>${n.post_id?`<button class="ghost" onclick="showAppPage('discover')">Voir les créations</button>`:""}</div>`).join("")||"Aucune notification pour le moment.";
+
+ toast("Demande acceptée !");
+ await loadMessages();
+}
+
+async function rejectFriendRequest(id){
+ const {error}=await db.from("friend_requests")
+  .update({
+   status:"rejected",
+   updated_at:new Date().toISOString()
+  })
+  .eq("id",id)
+  .eq("receiver_id",currentUser.id);
+
+ if(error)return toast(error.message);
+
+ toast("Demande refusée.");
+ await loadMessages();
+}
+
+async function loadMessages(){
+ if(!currentUser)return;
+
+ try{
+  const {data,error}=await db.from("friend_requests")
+   .select("*")
+   .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  const requests=data||[];
+
+  const received=requests.filter(r=>
+   r.receiver_id===currentUser.id&&r.status==="pending"
+  );
+
+  const sent=requests.filter(r=>
+   r.sender_id===currentUser.id&&r.status==="pending"
+  );
+
+  const accepted=requests.filter(r=>r.status==="accepted");
+
+  $("receivedRequests").innerHTML=received.length
+   ?(await Promise.all(received.map(async r=>{
+      const u=await userInfo(r.sender_id);
+      return `
+       <div class="friend-card">
+        ${avatarHTML(u.avatar_url,u.username)}
+        <div class="friend-info">
+         <b>${esc(u.username)}</b>
+         <p>Souhaite devenir ton ami.</p>
+        </div>
+        <div class="friend-actions">
+         <button class="primary" onclick="acceptFriendRequest('${r.id}')">Accepter</button>
+         <button class="ghost" onclick="rejectFriendRequest('${r.id}')">Refuser</button>
+        </div>
+       </div>`;
+     }))).join("")
+   :'<p class="muted">Aucune demande reçue.</p>';
+
+  $("sentRequests").innerHTML=sent.length
+   ?(await Promise.all(sent.map(async r=>{
+      const u=await userInfo(r.receiver_id);
+      return `
+       <div class="friend-card">
+        ${avatarHTML(u.avatar_url,u.username)}
+        <div class="friend-info">
+         <b>${esc(u.username)}</b>
+         <p>Demande en attente.</p>
+        </div>
+       </div>`;
+     }))).join("")
+   :'<p class="muted">Aucune demande envoyée.</p>';
+
+  $("friendsList").innerHTML=accepted.length
+   ?(await Promise.all(accepted.map(async r=>{
+      const id=r.sender_id===currentUser.id?r.receiver_id:r.sender_id;
+      const u=await userInfo(id);
+
+      return `
+       <div class="friend-card">
+        ${avatarHTML(u.avatar_url,u.username)}
+        <div class="friend-info">
+         <b>${esc(u.username)}</b>
+         <p>Ami AFRICOM LIGHT</p>
+        </div>
+        <button class="primary" onclick="openMessagesWith('${id}')">Message</button>
+       </div>`;
+     }))).join("")
+   :'<p class="muted">Tu n’as pas encore d’amis.</p>';
+
+ }catch(error){
+  console.error(error);
+  toast(error.message);
+ }
+}
+
+async function openMessagesWith(userId){
+ try{
+  const requests=await getFriendship(userId);
+
+  if(!requests.some(r=>r.status==="accepted")){
+   return toast("Vous devez être amis pour discuter.");
+  }
+
+  selectedChatUserId=userId;
+
+  const u=await userInfo(userId);
+  $("chatTitle").textContent="Conversation avec "+u.username;
+  $("chatForm").classList.remove("hidden");
+
+  await loadChatMessages();
+
+ }catch(error){
+  toast(error.message);
+ }
+}
+
+async function loadChatMessages(){
+ if(!selectedChatUserId)return;
+
+ const {data,error}=await db.from("messages")
+  .select("*")
+  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedChatUserId}),and(sender_id.eq.${selectedChatUserId},receiver_id.eq.${currentUser.id})`)
+  .order("created_at",{ascending:true});
+
+ if(error)return toast(error.message);
+
+ $("chatMessages").innerHTML=(data||[]).map(m=>`
+  <div class="chat-message ${m.sender_id===currentUser.id?"mine":""}">
+   <p>${esc(m.content)}</p>
+   <small>${new Date(m.created_at).toLocaleString("fr-FR")}</small>
+  </div>
+ `).join("")||"Aucun message. Commence la conversation !";
+
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+
+$("chatForm").onsubmit=async e=>{
+ e.preventDefault();
+
+ const content=$("chatText").value.trim();
+ if(!content||!selectedChatUserId)return;
+
+ try{
+  const requests=await getFriendship(selectedChatUserId);
+
+  if(!requests.some(r=>r.status==="accepted")){
+   return toast("Vous n'êtes plus amis.");
+  }
+
+  const {error}=await db.from("messages").insert({
+   sender_id:currentUser.id,
+   receiver_id:selectedChatUserId,
+   content
+  });
+
+  if(error)throw error;
+
+  $("chatText").value="";
+  await loadChatMessages();
+
+ }catch(error){
+  toast(error.message);
+ }
+};
+
+async function loadNotifications(){
+ const {data,error}=await db.from("notifications")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ if(error)return toast(error.message);
+
+ $("notificationList").innerHTML=(data||[]).map(n=>`
+  <div class="list-item">
+   <b>${esc(n.message)}</b>
+   <p class="muted">${new Date(n.created_at).toLocaleString("fr-FR")}</p>
+   ${n.post_id?`<button class="ghost" onclick="showAppPage('discover')">Voir les créations</button>`:""}
+  </div>
+ `).join("")||"Aucune notification pour le moment.";
+
  const unread=(data||[]).filter(n=>!n.read_at).map(n=>n.id);
- if(unread.length)await db.from("notifications").update({read_at:new Date().toISOString()}).in("id",unread);
+
+ if(unread.length){
+  await db.from("notifications")
+   .update({read_at:new Date().toISOString()})
+   .in("id",unread);
+ }
 }
 
 db.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
+
  if(event==="SIGNED_IN"&&currentUser){
-  setTimeout(async()=>{await ensureProfile();showApplication();await loadPosts()},0);
+  setTimeout(async()=>{
+   await ensureProfile();
+   await showApplication();
+   await loadPosts();
+  },0);
  }
- if(event==="SIGNED_OUT")showPublicHome();
+
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  selectedChatUserId=null;
+  updateLoggedOutTop();
+  showPublicHome();
+ }
 });
+
 (async()=>{
  try{
-  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+
   currentUser=data.session?.user||null;
-  if(currentUser){await ensureProfile();await refreshAccount();showApplication();await loadPosts()}
-  else showPublicHome();
- }catch(error){console.error("Supabase:",error);showPublicHome();authMessage("Erreur Supabase : "+error.message,true)}
+
+  if(currentUser){
+   await ensureProfile();
+   await refreshAccount();
+   await showApplication();
+   await loadPosts();
+  }else{
+   showPublicHome();
+  }
+
+ }catch(error){
+  console.error("Supabase:",error);
+  showPublicHome();
+  authMessage("Erreur Supabase : "+error.message,true);
+ }
 })();
 </script>
 </body>
