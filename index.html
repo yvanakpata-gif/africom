@@ -736,46 +736,116 @@ $("postMedia").onchange=()=>{
 };
 
 $("postForm").onsubmit=async e=>{
+
+$("postForm").onsubmit=async e=>{
  e.preventDefault();
+
  if(!currentUser)return showLogin();
 
  const file=$("postMedia").files[0];
- if(!file)return toast("Choisis une image ou une vidéo.");
- if(file.size>50*1024*1024)return toast("Fichier trop volumineux : 50 Mo maximum.");
 
- const type=file.type.startsWith("video")?"video":"image";
- const path=`${currentUser.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
+ if(!file){
+  toast("Choisis une image ou une vidéo.");
+  return;
+ }
 
- $("publishButton").disabled=true;
- $("publishButton").textContent="Publication…";
+ if(file.size>50*1024*1024){
+  toast("Fichier trop volumineux : 50 Mo maximum.");
+  return;
+ }
+
+ const allowedTypes=[
+  "image/jpeg","image/png","image/webp","image/gif",
+  "video/mp4","video/webm","video/quicktime"
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  toast("Format de fichier non accepté.");
+  return;
+ }
+
+ const button=$("publishButton");
+ button.disabled=true;
+ button.textContent="Envoi du fichier…";
+
+ let uploadedPath=null;
+ let stage="Vérification de la connexion";
 
  try{
-  const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type});
-  if(upErr)throw upErr;
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
 
-  const {data:{publicUrl}}=db.storage.from("creations").getPublicUrl(path);
+  if(sessionError)throw sessionError;
+  if(!sessionData.session)throw Error("Reconnecte-toi avant de publier.");
 
-  const {error}=await db.from("stories").insert({
-   user_id:currentUser.id,
+  const userId=sessionData.session.user.id;
+  currentUser=sessionData.session.user;
+
+  const extension=(file.name.split(".").pop()||"file")
+   .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+  const path=`${userId}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+  stage="Envoi du fichier vers Supabase";
+  button.textContent="Envoi du fichier…";
+
+  const {data:uploadData,error:uploadError}=await db.storage
+   .from("creations")
+   .upload(path,file,{
+    cacheControl:"3600",
+    contentType:file.type,
+    upsert:false
+   });
+
+  if(uploadError)throw uploadError;
+
+  uploadedPath=uploadData.path;
+
+  const {data:publicData}=db.storage
+   .from("creations")
+   .getPublicUrl(uploadedPath);
+
+  const publicUrl=publicData?.publicUrl;
+
+  if(!publicUrl)throw Error("Impossible de récupérer l'adresse du fichier.");
+
+  stage="Enregistrement de la publication";
+  button.textContent="Enregistrement…";
+
+  const {error:insertError}=await db.from("stories").insert({
+   user_id:userId,
    title:$("postTitle").value.trim(),
    content:$("postDescription").value.trim(),
    category:$("postCategory").value,
    cover_url:publicUrl,
-   media_type:type
+   media_type:file.type.startsWith("video")?"video":"image"
   });
-  if(error)throw error;
+
+  if(insertError)throw insertError;
 
   $("postForm").reset();
   $("mediaPreview").innerHTML="";
-  toast("Création publiée.");
+
+  toast("Création publiée avec succès !");
   await loadPosts();
   showAppPage("home");
+
  }catch(err){
-  console.error("Erreur publication:",err);
-  toast(err.message||"Erreur de publication.");
+  console.error("Publication AFRICOM LIGHT :",stage,err);
+
+  if(uploadedPath){
+   const {error:removeError}=await db.storage
+    .from("creations").remove([uploadedPath]);
+
+   if(removeError)console.error("Nettoyage du fichier :",removeError);
+  }
+
+  toast(stage+" : "+(err.message||"Erreur réseau. Vérifie ta connexion."));
  }finally{
-  $("publishButton").disabled=false;
-  $("publishButton").textContent="Publier ma création";
+  button.disabled=false;
+  button.textContent="Publier ma création";
+ }
+};
+ 
  }
 };
 
