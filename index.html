@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090711">
 <title>AFRICOM LIGHT</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090711;--panel:#171020;--line:#382747;--purple:#963cff;--pink:#d18aff;--text:#faf6ff;--muted:#a99eb5}
 *{box-sizing:border-box}
@@ -377,35 +377,42 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 
 <div class="toast" id="toast"></div>
 
-<script>
+<!-- LA PARTIE 2 COMMENCE ICI --><script>
 /* CONFIGURATION SUPABASE */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_PUBLISHABLE_KEY
-);
+if(!window.supabase||!window.supabase.createClient){
+ document.body.innerHTML='<div style="background:#090711;color:white;min-height:100vh;display:grid;place-items:center;padding:25px;font-family:Arial"><div style="max-width:500px;text-align:center"><h2 style="color:#d18aff">AFRICOM LIGHT</h2><h3>Connexion impossible</h3><p>La bibliothèque Supabase ne s’est pas chargée. Vérifie ta connexion Internet et actualise la page.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:10px;background:#963cff;color:white">Réessayer</button></div></div>';
+ throw new Error("Bibliothèque Supabase indisponible.");
+}
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 let currentUser=null;
 let allPosts=[];
 let authMode="login";
 let profileUser=null;
 let selectedChatUserId=null;
+let toastTimer=null;
+const likesInProgress=new Set();
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortId=id=>String(id||"").slice(0,8);
 
 function toast(m){
- $("toast").textContent=m;
- $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",3500);
+ const el=$("toast");
+ el.textContent=m;
+ el.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{el.style.display="none";},3500);
 }
 
 function activatePage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
+ const page=$(id);
+ if(page)page.classList.add("active");
  window.scrollTo(0,0);
 }
 
@@ -420,10 +427,9 @@ async function showApplication(){
 
 async function updateTop(){
  if(!currentUser)return;
-
  const userId=currentUser.id;
- const {data:p,error}=await db
-  .from("profiles")
+
+ const {data:p,error}=await db.from("profiles")
   .select("username,avatar_url")
   .eq("id",userId)
   .maybeSingle();
@@ -439,22 +445,26 @@ async function updateTop(){
    ${avatarHTML(avatar,username)}
    <span class="top-profile-name">${esc(username)}</span>
   </button>
-  <button class="primary" onclick="showAppPage('publish')">＋ Publier</button>
- `;
+  <button class="primary" onclick="showAppPage('publish')">＋ Publier</button>`;
 }
 
 function showAppPage(id){
- document.querySelectorAll(".app-page").forEach(p=>p.classList.remove("active"));
- $(id)?.classList.add("active");
+ const target=$(id);
+ if(!target)return;
 
- document.querySelectorAll(".sidebtn").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll(".app-page").forEach(p=>p.classList.remove("active"));
+ target.classList.add("active");
+
+ document.querySelectorAll(".sidebtn").forEach(b=>{
+  b.classList.toggle("active",b.getAttribute("onclick")===`showAppPage('${id}')`);
+ });
 
  if(id==="home"||id==="discover")loadPosts();
  if(id==="discover")loadUsers();
  if(id==="dashboard")loadDashboard();
  if(id==="products")loadMyProducts();
  if(id==="marketplace")loadMarketplace();
- if(id==="account")$("accountEmail").textContent=currentUser?.email||"";
+ if(id==="account")refreshAccount();
  if(id==="messages")loadMessages();
  if(id==="notifications")loadNotifications();
 
@@ -521,8 +531,7 @@ $("resetPassword").onclick=async()=>{
 async function ensureProfile(){
  if(!currentUser)return;
 
- const {data,error}=await db
-  .from("profiles")
+ const {data,error}=await db.from("profiles")
   .select("id")
   .eq("id",currentUser.id)
   .maybeSingle();
@@ -534,15 +543,10 @@ async function ensureProfile(){
 
  if(!data){
   const base=(currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"createur")
-   .toLowerCase()
-   .replace(/[^a-z0-9_]/g,"")
-   .slice(0,20);
+   .toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20);
 
   const {error:insertError}=await db.from("profiles").upsert({
-   id:currentUser.id,
-   username:base,
-   bio:"",
-   avatar_url:null
+   id:currentUser.id,username:base,bio:"",avatar_url:null
   });
 
   if(insertError)console.error(insertError);
@@ -552,7 +556,6 @@ async function ensureProfile(){
 async function refreshAccount(){
  if(!currentUser)return;
  $("accountEmail").textContent=currentUser.email||"";
- await ensureProfile();
  await updateTop();
 }
 
@@ -560,8 +563,8 @@ $("logoutButton").onclick=async()=>{
  await db.auth.signOut();
  currentUser=null;
  selectedChatUserId=null;
- showPublicHome();
  updateLoggedOutTop();
+ showPublicHome();
 };
 
 function updateLoggedOutTop(){
@@ -572,9 +575,7 @@ function updateLoggedOutTop(){
 
 async function loadPosts(){
  const {data,error}=await db.from("stories")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(60);
+  .select("*").order("created_at",{ascending:false}).limit(60);
 
  if(error){
   console.error(error);
@@ -588,9 +589,7 @@ async function loadPosts(){
 
 async function userInfo(id){
  const {data}=await db.from("profiles")
-  .select("username,avatar_url")
-  .eq("id",id)
-  .maybeSingle();
+  .select("username,avatar_url").eq("id",id).maybeSingle();
 
  return data||{username:"Créateur",avatar_url:null};
 }
@@ -609,22 +608,15 @@ async function postCard(p){
   :`<img src="${esc(p.cover_url)}" alt="${esc(p.title)}" loading="lazy">`;
 
  const {count:likes}=await db.from("post_likes")
-  .select("*",{count:"exact",head:true})
-  .eq("post_id",p.id);
+  .select("*",{count:"exact",head:true}).eq("post_id",p.id);
 
  const {count:comments}=await db.from("comments")
-  .select("*",{count:"exact",head:true})
-  .eq("post_id",p.id);
+  .select("*",{count:"exact",head:true}).eq("post_id",p.id);
 
  let liked=false;
-
  if(currentUser){
-  const {data}=await db.from("post_likes")
-   .select("id")
-   .eq("post_id",p.id)
-   .eq("user_id",currentUser.id)
-   .maybeSingle();
-
+  const {data}=await db.from("post_likes").select("id")
+   .eq("post_id",p.id).eq("user_id",currentUser.id).maybeSingle();
   liked=!!data;
  }
 
@@ -632,8 +624,7 @@ async function postCard(p){
  ${media}
  <div class="post-content">
  <button class="user-link" onclick="openProfile('${p.user_id}')">
- ${avatarHTML(u.avatar_url,u.username)}
- ${esc(u.username||"Créateur")}
+ ${avatarHTML(u.avatar_url,u.username)} ${esc(u.username||"Créateur")}
  </button>
  <h3>${esc(p.title)}</h3>
  <p>${esc(p.content)}</p>
@@ -642,9 +633,7 @@ async function postCard(p){
  <button onclick="toggleLike('${p.id}')">${liked?"♥":"♡"} ${likes||0}</button>
  <button onclick="openComments('${p.id}')">Commentaires (${comments||0})</button>
  ${p.user_id===currentUser?.id?`<button onclick="deletePost('${p.id}')">Supprimer</button>`:""}
- </div>
- </div>
- </article>`;
+ </div></div></article>`;
 }
 
 async function renderPosts(){
@@ -655,20 +644,14 @@ async function renderPosts(){
  $("featuredPosts").innerHTML=cards.slice(0,6).join("")||'<div class="empty">Aucune création pour le moment.</div>';
 
  if($("myPosts")){
-  $("myPosts").innerHTML=cards
-   .filter((_,i)=>allPosts[i]?.user_id===currentUser?.id)
-   .join("")||'<div class="empty">Aucune publication.</div>';
+  $("myPosts").innerHTML=cards.filter((_,i)=>allPosts[i]?.user_id===currentUser?.id).join("")||'<div class="empty">Aucune publication.</div>';
  }
 }
 
 async function deletePost(id){
  if(!confirm("Supprimer cette publication ?"))return;
 
- const {error}=await db.from("stories")
-  .delete()
-  .eq("id",id)
-  .eq("user_id",currentUser.id);
-
+ const {error}=await db.from("stories").delete().eq("id",id).eq("user_id",currentUser.id);
  if(error)return toast(error.message);
 
  toast("Publication supprimée.");
@@ -677,73 +660,59 @@ async function deletePost(id){
 
 async function toggleLike(postId){
  if(!currentUser)return showLogin();
+ if(likesInProgress.has(postId))return;
 
- const {data}=await db.from("post_likes")
-  .select("id")
-  .eq("post_id",postId)
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
+ likesInProgress.add(postId);
+ try{
+  const {data,error}=await db.from("post_likes")
+   .select("id").eq("post_id",postId)
+   .eq("user_id",currentUser.id).maybeSingle();
 
- let error;
+  if(error)throw error;
 
- if(data){
-  ({error}=await db.from("post_likes").delete().eq("id",data.id));
- }else{
-  ({error}=await db.from("post_likes").insert({
-   post_id:postId,
-   user_id:currentUser.id
-  }));
+  if(data){
+   const {error:delError}=await db.from("post_likes").delete().eq("id",data.id);
+   if(delError)throw delError;
+  }else{
+   const {error:insertError}=await db.from("post_likes").insert({
+    post_id:postId,user_id:currentUser.id
+   });
+   if(insertError)throw insertError;
 
-  if(!error){
-   const {data:post}=await db.from("stories")
-    .select("user_id,title")
-    .eq("id",postId)
-    .single();
+   const {data:post}=await db.from("stories").select("user_id")
+    .eq("id",postId).maybeSingle();
 
    if(post&&post.user_id!==currentUser.id){
     await createNotification(post.user_id,"like","a aimé ta publication.",postId);
    }
   }
+  await loadPosts();
+ }catch(error){
+  console.error(error);
+  toast(error.message||"Impossible de modifier le J'aime.");
+ }finally{
+  likesInProgress.delete(postId);
  }
-
- if(error)toast(error.message);
- else await loadPosts();
 }
 
 async function openComments(postId){
  if(!currentUser)return showLogin();
 
- const {data,error}=await db.from("comments")
-  .select("*")
-  .eq("post_id",postId)
-  .order("created_at");
+ const {data,error}=await db.from("comments").select("*")
+  .eq("post_id",postId).order("created_at");
 
  if(error)return toast(error.message);
 
- const answer=prompt(
-  "Commentaires :\n\n"+
-  (data||[]).map(c=>c.content).join("\n")+
-  "\n\nÉcris ton commentaire :"
- );
-
+ const answer=prompt("Commentaires :\n\n"+(data||[]).map(c=>c.content).join("\n")+"\n\nÉcris ton commentaire :");
  if(answer===null||!answer.trim())return;
 
  const {error:err}=await db.from("comments").insert({
-  post_id:postId,
-  user_id:currentUser.id,
-  content:answer.trim()
+  post_id:postId,user_id:currentUser.id,content:answer.trim()
  });
-
  if(err)return toast(err.message);
 
- const {data:post}=await db.from("stories")
-  .select("user_id")
-  .eq("id",postId)
-  .single();
-
- if(post&&post.user_id!==currentUser.id){
-  await createNotification(post.user_id,"comment","a commenté ta publication.",postId);
- }
+ const {data:post}=await db.from("stories").select("user_id").eq("id",postId).single();
+ if(post&&post.user_id!==currentUser.id)await createNotification(post.user_id,"comment","a commenté ta publication.",postId);
 
  toast("Commentaire publié.");
  await loadPosts();
@@ -751,26 +720,16 @@ async function openComments(postId){
 
 async function createNotification(userId,type,message,postId=null){
  const {error}=await db.from("notifications").insert({
-  user_id:userId,
-  actor_id:currentUser.id,
-  type,
-  message,
-  post_id:postId
+  user_id:userId,actor_id:currentUser.id,type,message,post_id:postId
  });
-
  if(error)console.error("Notification:",error.message);
 }
 
 $("postMedia").onchange=()=>{
  const f=$("postMedia").files[0];
-
- if(!f){
-  $("mediaPreview").innerHTML="";
-  return;
- }
+ if(!f){$("mediaPreview").innerHTML="";return;}
 
  const url=URL.createObjectURL(f);
-
  $("mediaPreview").innerHTML=f.type.startsWith("video")
   ?`<video class="preview-media" controls src="${url}"></video>`
   :`<img class="preview-media" src="${url}" alt="Aperçu">`;
@@ -804,7 +763,6 @@ $("postForm").onsubmit=async e=>{
    cover_url:publicUrl,
    media_type:type
   });
-
   if(error)throw error;
 
   $("postForm").reset();
@@ -812,7 +770,6 @@ $("postForm").onsubmit=async e=>{
   toast("Création publiée.");
   await loadPosts();
   showAppPage("home");
-
  }catch(err){
   console.error("Erreur publication:",err);
   toast(err.message||"Erreur de publication.");
@@ -831,17 +788,9 @@ async function openProfile(userId){
  profileUser=userId;
  showAppPage("profile");
 
- const {data:p,error}=await db.from("profiles")
-  .select("*")
-  .eq("id",userId)
-  .maybeSingle();
-
+ const {data:p,error}=await db.from("profiles").select("*").eq("id",userId).maybeSingle();
  if(error)return toast(error.message);
-
- if(!p){
-  $("profileContent").innerHTML='<div class="empty">Profil introuvable.</div>';
-  return;
- }
+ if(!p){$("profileContent").innerHTML='<div class="empty">Profil introuvable.</div>';return;}
 
  const [{count:followers},{count:following},{count:posts}]=await Promise.all([
   db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",userId),
@@ -850,19 +799,13 @@ async function openProfile(userId){
  ]);
 
  let isFollowing=false;
-
  if(currentUser&&currentUser.id!==userId){
-  const {data}=await db.from("follows")
-   .select("id")
-   .eq("follower_id",currentUser.id)
-   .eq("following_id",userId)
-   .maybeSingle();
-
+  const {data}=await db.from("follows").select("id")
+   .eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();
   isFollowing=!!data;
  }
 
  const own=currentUser?.id===userId;
-
  let friendButton="";
 
  if(!own&&currentUser){
@@ -872,17 +815,10 @@ async function openProfile(userId){
    const incoming=requests.find(r=>r.status==="pending"&&r.sender_id===userId);
    const outgoing=requests.find(r=>r.status==="pending"&&r.sender_id===currentUser.id);
 
-   if(accepted){
-    friendButton='<button class="primary" onclick="openMessagesWith(\''+userId+'\')">✉ Envoyer un message</button>';
-   }else if(incoming){
-    friendButton=`
-     <button class="primary" onclick="acceptFriendRequest('${incoming.id}')">Accepter la demande</button>
-     <button class="ghost" onclick="rejectFriendRequest('${incoming.id}')">Refuser</button>`;
-   }else if(outgoing){
-    friendButton='<button class="ghost" disabled>Demande envoyée</button>';
-   }else{
-    friendButton=`<button class="primary" onclick="sendFriendRequest('${userId}')">＋ Ajouter en ami</button>`;
-   }
+   if(accepted)friendButton=`<button class="primary" onclick="openMessagesWith('${userId}')">✉ Envoyer un message</button>`;
+   else if(incoming)friendButton=`<button class="primary" onclick="acceptFriendRequest('${incoming.id}')">Accepter la demande</button> <button class="ghost" onclick="rejectFriendRequest('${incoming.id}')">Refuser</button>`;
+   else if(outgoing)friendButton='<button class="ghost" disabled>Demande envoyée</button>';
+   else friendButton=`<button class="primary" onclick="sendFriendRequest('${userId}')">＋ Ajouter en ami</button>`;
   }catch(err){
    console.error(err);
    friendButton='<span class="muted">Demandes d’amitié indisponibles.</span>';
@@ -895,50 +831,31 @@ async function openProfile(userId){
  <div style="flex:1">
  <h2>${esc(p.username||"Créateur")}</h2>
  <p class="muted">${esc(p.bio||"Créateur AFRICOM LIGHT")}</p>
- ${own
-  ?'<button class="primary" onclick="editProfile()">Modifier mon profil</button>'
-  :friendButton+` <button class="ghost" onclick="toggleFollow('${userId}')">${isFollowing?"Se désabonner":"S'abonner"}</button>`
- }
- </div>
- </div>
+ ${own?'<button class="primary" onclick="editProfile()">Modifier mon profil</button>':friendButton+` <button class="ghost" onclick="toggleFollow('${userId}')">${isFollowing?"Se désabonner":"S'abonner"}</button>`}
+ </div></div>
  <div class="profile-numbers">
  <div><strong>${posts||0}</strong><small>Publications</small></div>
  <div><strong>${followers||0}</strong><small>Abonnés</small></div>
  <div><strong>${following||0}</strong><small>Abonnements</small></div>
  </div>
- <h3>Ses créations</h3>
- <div class="post-grid" id="profilePosts"></div>`;
+ <h3>Ses créations</h3><div class="post-grid" id="profilePosts"></div>`;
 
- const {data:items}=await db.from("stories")
-  .select("*")
-  .eq("user_id",userId)
-  .order("created_at",{ascending:false});
-
- $("profilePosts").innerHTML=items?.length
-  ?(await Promise.all(items.map(postCard))).join("")
-  :'<div class="empty">Aucune création publiée.</div>';
+ const {data:items}=await db.from("stories").select("*").eq("user_id",userId).order("created_at",{ascending:false});
+ $("profilePosts").innerHTML=items?.length?(await Promise.all(items.map(postCard))).join(""):'<div class="empty">Aucune création publiée.</div>';
 }
 
 async function toggleFollow(userId){
  if(!currentUser)return showLogin();
  if(userId===currentUser.id)return;
 
- const {data}=await db.from("follows")
-  .select("id")
-  .eq("follower_id",currentUser.id)
-  .eq("following_id",userId)
-  .maybeSingle();
+ const {data}=await db.from("follows").select("id")
+  .eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();
 
  let error;
-
  if(data){
   ({error}=await db.from("follows").delete().eq("id",data.id));
  }else{
-  ({error}=await db.from("follows").insert({
-   follower_id:currentUser.id,
-   following_id:userId
-  }));
-
+  ({error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:userId}));
   if(!error)await createNotification(userId,"follow","a commencé à te suivre.");
  }
 
@@ -950,30 +867,18 @@ async function toggleFollow(userId){
 }
 
 async function editProfile(){
- const {data:p,error}=await db.from("profiles")
-  .select("*")
-  .eq("id",currentUser.id)
-  .single();
-
+ const {data:p,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
  if(error)return toast(error.message);
 
  $("profileContent").innerHTML=`
- <div class="panel">
- <h2>Modifier mon profil</h2>
+ <div class="panel"><h2>Modifier mon profil</h2>
  <form id="editProfileForm">
- <label class="field">Nom d'utilisateur
- <input id="editUsername" required maxlength="30" value="${esc(p?.username||"")}">
- </label>
- <label class="field">Biographie
- <textarea id="editBio" maxlength="500">${esc(p?.bio||"")}</textarea>
- </label>
- <label class="field">Photo de profil
- <input id="editAvatar" type="file" accept="image/jpeg,image/png,image/webp">
- </label>
+ <label class="field">Nom d'utilisateur<input id="editUsername" required maxlength="30" value="${esc(p?.username||"")}"></label>
+ <label class="field">Biographie<textarea id="editBio" maxlength="500">${esc(p?.bio||"")}</textarea></label>
+ <label class="field">Photo de profil<input id="editAvatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <div id="avatarPreview"></div>
  <button class="primary">Enregistrer mon profil</button>
- </form>
- </div>`;
+ </form></div>`;
 
  $("editAvatar").onchange=()=>{
   const f=$("editAvatar").files[0];
@@ -982,19 +887,15 @@ async function editProfile(){
 
  $("editProfileForm").onsubmit=async e=>{
   e.preventDefault();
-
   let avatar=p?.avatar_url||null;
   const f=$("editAvatar").files[0];
 
   try{
    if(f){
     if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
-
     const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
-
     const {error:up}=await db.storage.from("avatars").upload(path,f,{contentType:f.type});
     if(up)throw up;
-
     avatar=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
    }
 
@@ -1004,150 +905,111 @@ async function editProfile(){
     bio:$("editBio").value.trim(),
     avatar_url:avatar
    });
-
    if(error)throw error;
 
    toast("Profil mis à jour.");
    await updateTop();
    await openProfile(currentUser.id);
-
-  }catch(err){
-   toast(err.message);
-  }
+  }catch(err){toast(err.message);}
  };
 }
 
 async function loadUsers(){
  const {data,error}=await db.from("profiles")
-  .select("id,username,bio,avatar_url")
-  .neq("id",currentUser.id)
-  .limit(30);
-
+  .select("id,username,bio,avatar_url").neq("id",currentUser.id).limit(30);
  if(error)return toast(error.message);
 
  $("discoverUsers").innerHTML=(data||[]).map(u=>`
  <article class="card">
  <div style="display:flex;align-items:center;gap:12px">
  ${avatarHTML(u.avatar_url,u.username,"avatar")}
- <div>
- <b>${esc(u.username||"Créateur")}</b>
- <p class="muted">${esc(u.bio||"Créateur AFRICOM")}</p>
- </div>
+ <div><b>${esc(u.username||"Créateur")}</b><p class="muted">${esc(u.bio||"Créateur AFRICOM")}</p></div>
  </div>
  <button class="ghost" onclick="openProfile('${u.id}')">Voir le profil</button>
- </article>
- `).join("")||'<div class="empty">Aucun autre créateur pour le moment.</div>';
+ </article>`).join("")||'<div class="empty">Aucun autre créateur pour le moment.</div>';
 }
 
 async function loadDashboard(){
- const {count:posts}=await db.from("stories")
-  .select("*",{count:"exact",head:true})
-  .eq("user_id",currentUser.id);
-
- const {count:followers}=await db.from("follows")
-  .select("*",{count:"exact",head:true})
-  .eq("following_id",currentUser.id);
-
- const {count:following}=await db.from("follows")
-  .select("*",{count:"exact",head:true})
-  .eq("follower_id",currentUser.id);
+ const {count:posts}=await db.from("stories").select("*",{count:"exact",head:true}).eq("user_id",currentUser.id);
+ const {count:followers}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
+ const {count:following}=await db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);
 
  $("statPosts").textContent=posts||0;
  $("statFollowers").textContent=followers||0;
  $("statFollowing").textContent=following||0;
-
  await loadPosts();
 }
 
 async function loadMyProducts(){
- const {data,error}=await db.from("products")
-  .select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false});
-
+ const {data,error}=await db.from("products").select("*")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error)return toast(error.message);
 
- $("myProducts").innerHTML=(data||[])
-  .map(p=>productCard(p,true))
-  .join("")||'<div class="empty">Aucun produit ajouté.</div>';
+ $("myProducts").innerHTML=(data||[]).map(p=>productCard(p,true)).join("")||'<div class="empty">Aucun produit ajouté.</div>';
 }
 
 async function loadMarketplace(){
- const {data,error}=await db.from("products")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(100);
-
+ const {data,error}=await db.from("products").select("*")
+  .order("created_at",{ascending:false}).limit(100);
  if(error)return toast(error.message);
 
- $("marketProducts").innerHTML=(data||[])
-  .map(p=>productCard(p,false))
-  .join("")||'<div class="empty">Aucun produit disponible.</div>';
+ $("marketProducts").innerHTML=(data||[]).map(p=>productCard(p,false)).join("")||'<div class="empty">Aucun produit disponible.</div>';
 }
 
 function productCard(p,own){
  return `<article class="product-card">
- ${p.image_url
-  ?`<div class="product-image"><img src="${esc(p.image_url)}" alt="${esc(p.name)}"></div>`
-  :`<div class="product-no-image">✦</div>`}
+ ${p.image_url?`<div class="product-image"><img src="${esc(p.image_url)}" alt="${esc(p.name)}"></div>`:`<div class="product-no-image">✦</div>`}
  <div class="product-info">
- <h3>${esc(p.name)}</h3>
- <p class="product-description">${esc(p.description)}</p>
+ <h3>${esc(p.name)}</h3><p class="product-description">${esc(p.description)}</p>
  <div class="product-price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div>
  <button class="user-link" onclick="openProfile('${p.user_id}')">Voir le vendeur</button>
  ${own?`<button class="ghost" onclick="deleteProduct('${p.id}')">Supprimer</button>`:""}
- </div>
- </article>`;
+ </div></article>`;
 }
 
 $("productForm").onsubmit=async e=>{
  e.preventDefault();
+ if(!currentUser)return showLogin();
 
  const f=$("productImage").files[0];
+ const price=Number($("productPrice").value);
+
+ if(!Number.isFinite(price)||price<0){
+  toast("Entre un prix valide.");
+  return;
+ }
+
  let imageUrl=null;
 
  try{
   if(f){
    if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
-
    const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
-
    const {error:up}=await db.storage.from("creations").upload(path,f,{contentType:f.type});
    if(up)throw up;
-
    imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
   }
 
   const {error}=await db.from("products").insert({
    user_id:currentUser.id,
    name:$("productName").value.trim(),
-   price:Number($("productPrice").value),
+   price:price,
    description:$("productDescription").value.trim(),
    image_url:imageUrl
   });
-
   if(error)throw error;
 
   $("productForm").reset();
   toast("Produit enregistré.");
   await loadMyProducts();
   await loadMarketplace();
-
- }catch(err){
-  toast(err.message);
- }
+ }catch(err){toast(err.message);}
 };
 
 async function deleteProduct(id){
  if(!confirm("Supprimer ce produit ?"))return;
-
- const {error}=await db.from("products")
-  .delete()
-  .eq("id",id)
-  .eq("user_id",currentUser.id);
-
+ const {error}=await db.from("products").delete().eq("id",id).eq("user_id",currentUser.id);
  if(error)return toast(error.message);
-
  toast("Produit supprimé.");
  await loadMyProducts();
  await loadMarketplace();
@@ -1156,28 +1018,21 @@ async function deleteProduct(id){
 $("generateSales").onclick=()=>{
  const name=$("salesName").value.trim();
  const description=$("salesDescription").value.trim();
-
  if(!name||!description)return toast("Renseigne le nom et la description.");
 
- $("salesPreview").textContent=
-  name.toUpperCase()+"\n\n"+
-  description+"\n\n"+
-  $("salesPrice").value+"\n\n"+
-  "Contact : "+$("salesContact").value+
-  "\n\nPrésenté avec AFRICOM LIGHT.";
+ $("salesPreview").textContent=name.toUpperCase()+"\n\n"+description+"\n\n"+
+ $("salesPrice").value+"\n\nContact : "+$("salesContact").value+
+ "\n\nPrésenté avec AFRICOM LIGHT.";
 };
 
 $("copySales").onclick=()=>navigator.clipboard.writeText($("salesPreview").textContent)
- .then(()=>toast("Texte copié."))
- .catch(()=>toast("Copie indisponible."));
+ .then(()=>toast("Texte copié.")).catch(()=>toast("Copie indisponible."));
 
 /* AMITIÉS ET MESSAGERIE */
 
 async function getFriendship(userId){
- const {data,error}=await db.from("friend_requests")
-  .select("*")
+ const {data,error}=await db.from("friend_requests").select("*")
   .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`);
-
  if(error)throw error;
  return data||[];
 }
@@ -1188,26 +1043,16 @@ async function sendFriendRequest(userId){
 
  try{
   const requests=await getFriendship(userId);
-
-  if(requests.some(r=>r.status==="accepted")){
-   return toast("Vous êtes déjà amis.");
-  }
-
-  if(requests.some(r=>r.status==="pending")){
-   return toast("Une demande existe déjà.");
-  }
+  if(requests.some(r=>r.status==="accepted"))return toast("Vous êtes déjà amis.");
+  if(requests.some(r=>r.status==="pending"))return toast("Une demande existe déjà.");
 
   const {error}=await db.from("friend_requests").insert({
-   sender_id:currentUser.id,
-   receiver_id:userId,
-   status:"pending"
+   sender_id:currentUser.id,receiver_id:userId,status:"pending"
   });
-
   if(error)throw error;
 
   toast("Demande d'amitié envoyée.");
   await openProfile(userId);
-
  }catch(error){
   console.error(error);
   toast(error.message);
@@ -1215,31 +1060,21 @@ async function sendFriendRequest(userId){
 }
 
 async function acceptFriendRequest(id){
- const {error}=await db.from("friend_requests")
-  .update({
-   status:"accepted",
-   updated_at:new Date().toISOString()
-  })
-  .eq("id",id)
-  .eq("receiver_id",currentUser.id);
+ const {error}=await db.from("friend_requests").update({
+  status:"accepted",updated_at:new Date().toISOString()
+ }).eq("id",id).eq("receiver_id",currentUser.id);
 
  if(error)return toast(error.message);
-
  toast("Demande acceptée !");
  await loadMessages();
 }
 
 async function rejectFriendRequest(id){
- const {error}=await db.from("friend_requests")
-  .update({
-   status:"rejected",
-   updated_at:new Date().toISOString()
-  })
-  .eq("id",id)
-  .eq("receiver_id",currentUser.id);
+ const {error}=await db.from("friend_requests").update({
+  status:"rejected",updated_at:new Date().toISOString()
+ }).eq("id",id).eq("receiver_id",currentUser.id);
 
  if(error)return toast(error.message);
-
  toast("Demande refusée.");
  await loadMessages();
 }
@@ -1248,73 +1083,39 @@ async function loadMessages(){
  if(!currentUser)return;
 
  try{
-  const {data,error}=await db.from("friend_requests")
-   .select("*")
+  const {data,error}=await db.from("friend_requests").select("*")
    .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
    .order("created_at",{ascending:false});
-
   if(error)throw error;
 
   const requests=data||[];
-
-  const received=requests.filter(r=>
-   r.receiver_id===currentUser.id&&r.status==="pending"
-  );
-
-  const sent=requests.filter(r=>
-   r.sender_id===currentUser.id&&r.status==="pending"
-  );
-
+  const received=requests.filter(r=>r.receiver_id===currentUser.id&&r.status==="pending");
+  const sent=requests.filter(r=>r.sender_id===currentUser.id&&r.status==="pending");
   const accepted=requests.filter(r=>r.status==="accepted");
 
-  $("receivedRequests").innerHTML=received.length
-   ?(await Promise.all(received.map(async r=>{
-      const u=await userInfo(r.sender_id);
-      return `
-       <div class="friend-card">
-        ${avatarHTML(u.avatar_url,u.username)}
-        <div class="friend-info">
-         <b>${esc(u.username)}</b>
-         <p>Souhaite devenir ton ami.</p>
-        </div>
-        <div class="friend-actions">
-         <button class="primary" onclick="acceptFriendRequest('${r.id}')">Accepter</button>
-         <button class="ghost" onclick="rejectFriendRequest('${r.id}')">Refuser</button>
-        </div>
-       </div>`;
-     }))).join("")
-   :'<p class="muted">Aucune demande reçue.</p>';
+  $("receivedRequests").innerHTML=received.length?(await Promise.all(received.map(async r=>{
+   const u=await userInfo(r.sender_id);
+   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
+   <div class="friend-info"><b>${esc(u.username)}</b><p>Souhaite devenir ton ami.</p></div>
+   <div class="friend-actions">
+   <button class="primary" onclick="acceptFriendRequest('${r.id}')">Accepter</button>
+   <button class="ghost" onclick="rejectFriendRequest('${r.id}')">Refuser</button>
+   </div></div>`;
+  }))).join(""):'<p class="muted">Aucune demande reçue.</p>';
 
-  $("sentRequests").innerHTML=sent.length
-   ?(await Promise.all(sent.map(async r=>{
-      const u=await userInfo(r.receiver_id);
-      return `
-       <div class="friend-card">
-        ${avatarHTML(u.avatar_url,u.username)}
-        <div class="friend-info">
-         <b>${esc(u.username)}</b>
-         <p>Demande en attente.</p>
-        </div>
-       </div>`;
-     }))).join("")
-   :'<p class="muted">Aucune demande envoyée.</p>';
+  $("sentRequests").innerHTML=sent.length?(await Promise.all(sent.map(async r=>{
+   const u=await userInfo(r.receiver_id);
+   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
+   <div class="friend-info"><b>${esc(u.username)}</b><p>Demande en attente.</p></div></div>`;
+  }))).join(""):'<p class="muted">Aucune demande envoyée.</p>';
 
-  $("friendsList").innerHTML=accepted.length
-   ?(await Promise.all(accepted.map(async r=>{
-      const id=r.sender_id===currentUser.id?r.receiver_id:r.sender_id;
-      const u=await userInfo(id);
-
-      return `
-       <div class="friend-card">
-        ${avatarHTML(u.avatar_url,u.username)}
-        <div class="friend-info">
-         <b>${esc(u.username)}</b>
-         <p>Ami AFRICOM LIGHT</p>
-        </div>
-        <button class="primary" onclick="openMessagesWith('${id}')">Message</button>
-       </div>`;
-     }))).join("")
-   :'<p class="muted">Tu n’as pas encore d’amis.</p>';
+  $("friendsList").innerHTML=accepted.length?(await Promise.all(accepted.map(async r=>{
+   const id=r.sender_id===currentUser.id?r.receiver_id:r.sender_id;
+   const u=await userInfo(id);
+   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
+   <div class="friend-info"><b>${esc(u.username)}</b><p>Ami AFRICOM LIGHT</p></div>
+   <button class="primary" onclick="openMessagesWith('${id}')">Message</button></div>`;
+  }))).join(""):'<p class="muted">Tu n’as pas encore d’amis.</p>';
 
  }catch(error){
   console.error(error);
@@ -1325,118 +1126,83 @@ async function loadMessages(){
 async function openMessagesWith(userId){
  try{
   const requests=await getFriendship(userId);
-
-  if(!requests.some(r=>r.status==="accepted")){
-   return toast("Vous devez être amis pour discuter.");
-  }
+  if(!requests.some(r=>r.status==="accepted"))return toast("Vous devez être amis pour discuter.");
 
   selectedChatUserId=userId;
-
   const u=await userInfo(userId);
   $("chatTitle").textContent="Conversation avec "+u.username;
   $("chatForm").classList.remove("hidden");
-
+  showAppPage("messages");
   await loadChatMessages();
-
- }catch(error){
-  toast(error.message);
- }
+ }catch(error){toast(error.message);}
 }
 
 async function loadChatMessages(){
  if(!selectedChatUserId)return;
 
- const {data,error}=await db.from("messages")
-  .select("*")
+ const {data,error}=await db.from("messages").select("*")
   .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedChatUserId}),and(sender_id.eq.${selectedChatUserId},receiver_id.eq.${currentUser.id})`)
   .order("created_at",{ascending:true});
-
  if(error)return toast(error.message);
 
  $("chatMessages").innerHTML=(data||[]).map(m=>`
-  <div class="chat-message ${m.sender_id===currentUser.id?"mine":""}">
-   <p>${esc(m.content)}</p>
-   <small>${new Date(m.created_at).toLocaleString("fr-FR")}</small>
-  </div>
- `).join("")||"Aucun message. Commence la conversation !";
+ <div class="chat-message ${m.sender_id===currentUser.id?"mine":""}">
+ <p>${esc(m.content)}</p><small>${new Date(m.created_at).toLocaleString("fr-FR")}</small>
+ </div>`).join("")||"Aucun message. Commence la conversation !";
 
  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
 }
 
 $("chatForm").onsubmit=async e=>{
  e.preventDefault();
-
  const content=$("chatText").value.trim();
  if(!content||!selectedChatUserId)return;
 
  try{
   const requests=await getFriendship(selectedChatUserId);
-
-  if(!requests.some(r=>r.status==="accepted")){
-   return toast("Vous n'êtes plus amis.");
-  }
+  if(!requests.some(r=>r.status==="accepted"))return toast("Vous n'êtes plus amis.");
 
   const {error}=await db.from("messages").insert({
-   sender_id:currentUser.id,
-   receiver_id:selectedChatUserId,
-   content
+   sender_id:currentUser.id,receiver_id:selectedChatUserId,content
   });
-
   if(error)throw error;
 
   $("chatText").value="";
   await loadChatMessages();
-
- }catch(error){
-  toast(error.message);
- }
+ }catch(error){toast(error.message);}
 };
 
 async function loadNotifications(){
- const {data,error}=await db.from("notifications")
-  .select("*")
+ const {data,error}=await db.from("notifications").select("*")
   .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false})
-  .limit(50);
-
+  .order("created_at",{ascending:false}).limit(50);
  if(error)return toast(error.message);
 
  $("notificationList").innerHTML=(data||[]).map(n=>`
-  <div class="list-item">
-   <b>${esc(n.message)}</b>
-   <p class="muted">${new Date(n.created_at).toLocaleString("fr-FR")}</p>
-   ${n.post_id?`<button class="ghost" onclick="showAppPage('discover')">Voir les créations</button>`:""}
-  </div>
- `).join("")||"Aucune notification pour le moment.";
+ <div class="list-item">
+ <b>${esc(n.message)}</b>
+ <p class="muted">${new Date(n.created_at).toLocaleString("fr-FR")}</p>
+ ${n.post_id?`<button class="ghost" onclick="showAppPage('discover')">Voir les créations</button>`:""}
+ </div>`).join("")||"Aucune notification pour le moment.";
 
  const unread=(data||[]).filter(n=>!n.read_at).map(n=>n.id);
-
  if(unread.length){
-  await db.from("notifications")
-   .update({read_at:new Date().toISOString()})
-   .in("id",unread);
+  await db.from("notifications").update({read_at:new Date().toISOString()}).in("id",unread);
  }
 }
 
+/* AUTHENTIFICATION */
 db.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
 
- if(event==="SIGNED_IN"&&currentUser){
-  setTimeout(async()=>{
-   await ensureProfile();
-   await showApplication();
-   await loadPosts();
-  },0);
- }
-
  if(event==="SIGNED_OUT"){
-  currentUser=null;
   selectedChatUserId=null;
   updateLoggedOutTop();
   showPublicHome();
  }
 });
 
+/* RESTAURATION DE LA SESSION */
 (async()=>{
  try{
   const {data,error}=await db.auth.getSession();
@@ -1448,11 +1214,10 @@ db.auth.onAuthStateChange((event,session)=>{
    await ensureProfile();
    await refreshAccount();
    await showApplication();
-   await loadPosts();
   }else{
    showPublicHome();
+   updateLoggedOutTop();
   }
-
  }catch(error){
   console.error("Supabase:",error);
   showPublicHome();
