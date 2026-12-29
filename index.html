@@ -378,9 +378,14 @@ footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--l
 <div class="toast" id="toast"></div>
 
 <script>
+/* CONFIGURATION SUPABASE */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhbGciOiJIUzI1NiIsInJlZiI6ImhqYXhwanV4b3F0Z3F1dW1xeWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Njc5NzQsImV4cCI6MjExMTU0Mzk3NH0.ORsdxhd_Ss8dy0Urb7Hx9xqHfuL_58LfB4IPAqyP0TI";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
+);
 
 let currentUser=null;
 let allPosts=[];
@@ -809,6 +814,7 @@ $("postForm").onsubmit=async e=>{
   showAppPage("home");
 
  }catch(err){
+  console.error("Erreur publication:",err);
   toast(err.message||"Erreur de publication.");
  }finally{
   $("publishButton").disabled=false;
