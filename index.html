@@ -1,1299 +1,653 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090711">
+<meta name="theme-color" content="#0b0712">
 <title>AFRICOM LIGHT</title>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090711;--panel:#171020;--line:#382747;--purple:#963cff;--pink:#d18aff;--text:#faf6ff;--muted:#a99eb5}
+:root{
+--bg:#0b0712;--panel:#171020;--panel2:#21152e;--line:#382747;
+--purple:#a66aff;--purple2:#7138d6;--text:#fff;--muted:#aa9db8;
+--green:#45d6a0;--red:#ff647d
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.primary,.ghost{padding:12px 18px;border-radius:11px;font-weight:bold}
-.primary{background:linear-gradient(110deg,#8130e9,#c45cff);border:0;color:white}
-.ghost{background:#21172d;border:1px solid #59436d;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
-header{height:70px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#0c0913ed;border-bottom:1px solid var(--line)}
-.logo{font-size:23px;font-weight:950;color:white;text-decoration:none;letter-spacing:1px}
-.logo span{color:var(--pink)}
-nav{display:flex;gap:10px;align-items:center}
+.app{min-height:100vh}
+.sidebar{
+position:fixed;inset:0 auto 0 0;width:250px;padding:22px 15px;
+background:#100b19;border-right:1px solid var(--line);
+display:flex;flex-direction:column;z-index:10;overflow-y:auto
+}
+.logo{font-size:21px;font-weight:900;margin:5px 8px 30px;letter-spacing:1px}
+.logo span{color:var(--purple)}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:20px 10px 9px}
+.nav button{
+display:flex;gap:12px;align-items:center;width:100%;padding:13px;
+border:0;border-radius:11px;background:transparent;color:var(--muted);
+text-align:left;margin:2px 0;font-size:13px
+}
+.nav button:hover,.nav button.active{background:#2b1c40;color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{margin-top:auto;padding-top:20px}
+.user-mini{padding:12px;border:1px solid var(--line);border-radius:13px}
+.user-row{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{
+width:39px;height:39px;border-radius:50%;background:#41245e;
+display:grid;place-items:center;overflow:hidden;flex-shrink:0;font-weight:bold
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{min-width:0}
+.user-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.user-info small{color:var(--muted);font-size:10px}
+.main{margin-left:250px;min-height:100vh}
+.topbar{
+height:70px;padding:0 28px;background:#100b19;border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5
+}
+.topbar h2{font-size:17px}
+.content{padding:28px;max-width:1450px;margin:auto}
 .page{display:none}
 .page.active{display:block}
-.container{max-width:1200px;margin:auto;padding:35px 22px}
-.hero{min-height:480px;padding:65px 7%;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:35px;background:radial-gradient(ellipse at 15% 10%,#542477,transparent 50%),linear-gradient(135deg,#21132e,#0c0913)}
-.eyebrow{font-size:11px;letter-spacing:3px;color:#d09aff;font-weight:bold}
-.hero h1{font-size:clamp(38px,6vw,70px);line-height:1.05;margin:20px 0}
-.gradient{background:linear-gradient(100deg,#b879ff,#f09aff);background-clip:text;color:transparent}
-.hero p{color:#c6bbd0;line-height:1.9;max-width:580px}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.orbit{width:230px;height:230px;border:1px solid #8752ad;border-radius:50%;display:grid;place-items:center;margin:auto;box-shadow:0 0 75px #963cff35;font-size:23px;font-weight:900;position:relative}
-.orbit:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:linear-gradient(130deg,#8032c9,#d36cff);box-shadow:0 0 45px #a34cff}
-.orbit span{z-index:1}
-.section-title{text-align:center;margin:45px 0 25px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
-.card,.panel{padding:22px;border-radius:17px;background:var(--panel);border:1px solid var(--line)}
-.card p,.muted{color:var(--muted);line-height:1.7}
-.card-icon{font-size:28px;width:50px;height:50px;display:grid;place-items:center;background:#30203e;border-radius:13px}
-.cta{margin-top:55px;padding:45px 25px;text-align:center;border:1px solid #71448e;border-radius:20px;background:linear-gradient(120deg,#3a1b51,#171020)}
-footer{text-align:center;padding:25px;color:#8e829b;border-top:1px solid var(--line);margin-top:40px}
-.login-screen{min-height:calc(100vh - 70px);display:grid;grid-template-columns:1fr 1fr}
-.login-left{padding:55px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at 15% 15%,#542477,transparent 45%),linear-gradient(145deg,#21132e,#0d0914)}
-.login-left h1{font-size:clamp(38px,5vw,62px);line-height:1.1}
-.login-left p{color:#c6bbd0;line-height:1.9;max-width:480px}
-.login-right{display:flex;align-items:center;justify-content:center;padding:35px 22px;background:#faf9fc;color:#21172d}
-.login-box{width:100%;max-width:420px}
-.login-box h2{font-size:32px;margin-bottom:8px}
-.login-subtitle{color:#81788a;font-size:14px;margin-bottom:25px}
-.login-brand{font-size:20px;font-weight:950;color:#21172d;margin-bottom:35px}
-.login-brand span{color:#963cff}
-.tabs{display:flex;gap:8px;padding:5px;background:#eeeaf3;border-radius:12px;margin:20px 0}
-.tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:transparent;color:#776b82;font-weight:bold}
-.tabs button.active{background:white;color:#7131ac}
-.login-field,.field{display:block;margin:15px 0;font-size:13px;font-weight:bold}
-.login-field{color:#51475b}
-.login-field input{display:block;width:100%;padding:15px;margin-top:8px;border:1px solid #ddd7e5;border-radius:11px;background:white;color:#21172d}
-.login-submit{width:100%;padding:16px;border:0;border-radius:11px;background:linear-gradient(100deg,#8130e9,#bd59f4);color:white;font-weight:bold;margin-top:12px}
-.forgot{display:block;margin:12px 0 0 auto;border:0;background:none;color:#7832b9;font-size:12px}
-.login-message{font-size:12px;color:#776b82;line-height:1.6;min-height:35px}
-.app-layout{max-width:1450px;margin:auto;padding:22px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px}
-.sidebar{position:sticky;top:90px;height:calc(100vh - 110px);overflow:auto}
-.side-title{font-size:10px;letter-spacing:2px;color:#9d8eaa;font-weight:bold;padding:12px}
-.sidebtn{width:100%;text-align:left;padding:13px;border:0;background:transparent;color:#c8bed3;border-radius:11px;margin:2px 0}
-.sidebtn:hover,.sidebtn.active{background:#291b39;color:white}
-.main{min-width:0}
-.app-page{display:none;min-height:70vh}
-.app-page.active{display:block}
-.field{color:#dcd2e6}
-.field input,.field textarea,.field select{width:100%;display:block;margin-top:7px;padding:12px;border-radius:10px;background:#100c18;border:1px solid #493858;color:white}
-.field textarea{min-height:100px}
-.post-grid,.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:18px 0}
-.post-card,.product-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.post-card img,.post-card video{width:100%;aspect-ratio:1;object-fit:cover;background:#24192f}
-.post-content,.product-info{padding:14px}
-.post-content p,.product-description{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
-.post-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.post-actions button{background:#2a1c38;color:white;border:1px solid #59436d;padding:7px 10px;border-radius:8px}
-.product-image{height:190px}
-.product-image img{width:100%;height:100%;object-fit:cover}
-.product-no-image{height:190px;display:grid;place-items:center;font-size:40px;background:#30203e}
-.product-price{color:#d6a0ff;font-weight:900}
-.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #59436d;border-radius:13px;grid-column:1/-1}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{padding:16px;background:#21172d;border:1px solid var(--line);border-radius:13px}
-.stat strong{display:block;font-size:25px}
+.welcome{
+padding:30px;border:1px solid #51346c;border-radius:20px;
+background:linear-gradient(120deg,#32194c,#171020 70%);
+margin-bottom:22px
+}
+.welcome h1{font-size:27px;margin:10px 0}
+.welcome p{color:#c9bad8;line-height:1.6}
+.eyebrow{color:#c99cff;font-size:10px;letter-spacing:2px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.stat{
+background:var(--panel);border:1px solid var(--line);
+border-radius:15px;padding:19px
+}
 .stat small{color:var(--muted)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sales-preview{white-space:pre-wrap;line-height:1.8;padding:15px;background:#100c18;border:1px solid var(--line);border-radius:12px}
-.hidden{display:none!important}
-.toast{display:none;position:fixed;z-index:100;bottom:20px;left:50%;transform:translateX(-50%);background:#281b35;border:1px solid #8050a3;padding:13px 18px;border-radius:12px;max-width:90%}
-.mobile-nav{display:none}
-.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #b879ff;background:#30203e}
-.avatar-small{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #a65aff;background:#30203e;display:grid;place-items:center;color:white;font-weight:bold;flex-shrink:0}
-.profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;background:linear-gradient(120deg,#281538,#171020);border:1px solid var(--line);border-radius:17px}
-.profile-numbers{display:flex;gap:24px;flex-wrap:wrap;margin:18px 0}
-.profile-numbers strong{display:block;font-size:21px}
-.profile-numbers small{color:var(--muted)}
-.preview-media{width:100%;max-height:300px;object-fit:contain;background:#100c18;border:1px solid var(--line);border-radius:12px;margin:10px 0}
-.user-link{border:0;background:none;color:#e5c5ff;font-weight:bold;padding:0}
-.list-item{padding:12px;border-bottom:1px solid var(--line)}
-.top-profile{display:flex;align-items:center;gap:9px;border:1px solid #59436d;background:#21172d;color:white;padding:5px 12px 5px 5px;border-radius:30px}
-.top-profile .avatar-small{width:42px;height:42px;border:2px solid #b879ff}
-.top-profile-name{font-size:13px;font-weight:bold;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.friend-card{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.friend-info{flex:1;min-width:100px}
-.friend-info p{margin:5px 0;color:var(--muted);font-size:12px}
-.friend-actions{display:flex;gap:7px;flex-wrap:wrap}
-.chat-box{background:#100c18;border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:15px;max-height:450px;overflow:auto}
-.chat-message{padding:10px 13px;margin:8px 0;border-radius:12px;max-width:85%;background:#2a1c38;overflow-wrap:anywhere}
-.chat-message.mine{margin-left:auto;background:#65319a}
-@media(max-width:900px){.app-layout{grid-template-columns:180px 1fr}.post-grid,.product-grid{grid-template-columns:repeat(2,1fr)}}
+.stat strong{display:block;font-size:27px;margin:12px 0}
+.stat span{color:#c49aff}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 15px}
+.section-head h2{font-size:18px;margin:0}
+.btn{
+border:0;border-radius:10px;padding:12px 16px;
+background:linear-gradient(120deg,var(--purple),var(--purple2));
+color:white;font-size:13px;font-weight:bold
+}
+.btn.secondary{background:#2a1d38;border:1px solid var(--line)}
+.btn.danger{background:#542333}
+.btn.small{padding:8px 11px;font-size:11px}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+input,textarea,select{
+width:100%;padding:12px;background:#0e0a16;color:white;
+border:1px solid var(--line);border-radius:9px;outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+textarea{min-height:100px;resize:vertical}
+label{display:block;color:#d8cce3;font-size:12px;margin-bottom:8px}
+.field{margin-bottom:16px}
+.form-card{max-width:700px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.products,.posts,.sales-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.product,.post,.sale-card{
+border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden
+}
+.product img,.post img,.post video{width:100%;height:175px;object-fit:cover;background:#24172f}
+.product-body,.post-body,.sale-body{padding:14px}
+.product h3,.post h3,.sale-card h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.price{font-weight:bold;color:#c99cff;margin:10px 0}
+.empty{
+grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);
+border:1px dashed #514064;border-radius:13px
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--muted);font-weight:normal}
+.badge{font-size:10px;padding:5px 9px;border-radius:20px;background:#322344;color:#d9baff}
+.preview{
+background:#fff;color:#24172e;border-radius:14px;padding:25px;
+min-height:220px;margin-top:18px
+}
+.preview h2{color:#32194c}
+.auth-screen{
+min-height:100vh;display:grid;place-items:center;padding:20px;
+background:radial-gradient(circle at top,#321746,#0b0712 65%)
+}
+.auth-card{
+width:min(440px,100%);padding:30px;border-radius:20px;
+border:1px solid var(--line);background:var(--panel)
+}
+.auth-card h1{font-size:25px}
+.auth-switch{color:#c99cff;cursor:pointer;text-decoration:underline}
+.toast{
+display:none;position:fixed;right:20px;bottom:20px;z-index:100;
+background:#291d38;border:1px solid #68468b;border-radius:12px;
+padding:14px 18px;max-width:90%;font-size:13px
+}
+.toast.show{display:block}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:1000px){
+.grid{grid-template-columns:repeat(2,1fr)}
+.products,.posts,.sales-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:700px){
- header{padding:0 12px;height:60px}
- .logo{font-size:18px}
- header nav{gap:5px}
- header nav .primary,header nav .ghost{padding:9px;font-size:11px}
- .top-profile-name{display:none}
- .hero{grid-template-columns:1fr;padding:35px 22px}
- .orbit{width:170px;height:170px}
- .login-screen{grid-template-columns:1fr}
- .login-left{padding:30px;min-height:300px}
- .login-right{min-height:570px}
- .cards{grid-template-columns:1fr}
- .app-layout{display:block;padding:12px}
- .sidebar{display:none}
- .post-grid,.product-grid{grid-template-columns:repeat(2,1fr);gap:9px}
- .form-grid{grid-template-columns:1fr}
- .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:80;justify-content:space-around;background:#110b19;border-top:1px solid #49345e;padding:9px 2px}
- .mobile-nav button{flex:1;border:0;background:none;color:#d6c7e3;font-size:10px}
- body{padding-bottom:65px}
+.sidebar{width:68px;padding:16px 7px}
+.logo{font-size:0;text-align:center;margin:8px 0 22px}
+.logo:first-letter{font-size:22px}
+.nav-label{font-size:0;margin:12px 0}
+.nav button{font-size:0;justify-content:center;padding:13px 4px}
+.nav button span{font-size:18px}
+.user-mini{padding:6px}
+.user-info,.user-mini .btn{display:none}
+.main{margin-left:68px}
+.content{padding:16px}
+.topbar{padding:0 14px}
+.welcome{padding:21px}
+.welcome h1{font-size:22px}
+.products,.posts,.sales-grid{grid-template-columns:1fr}
+.two{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<header>
-<a class="logo" href="#" onclick="showPublicHome();return false">AFRICOM <span>LIGHT</span></a>
-<nav id="topActions">
-<button class="ghost" onclick="showLogin()">Se connecter</button>
-<button class="primary" onclick="showLogin('signup')">Commencer gratuitement</button>
-</nav>
-</header>
+<div id="authScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="logo">AFRICOM <span>LIGHT</span></div>
+  <div id="loginPanel">
+   <h1>Bienvenue !</h1>
+   <p class="muted">Connecte-toi à ton espace vendeur.</p>
+   <form id="loginForm">
+    <div class="field"><label>E-mail</label><input id="loginEmail" type="email" required></div>
+    <div class="field"><label>Mot de passe</label><input id="loginPassword" type="password" required></div>
+    <button class="btn full" id="loginButton">Se connecter</button>
+   </form>
+   <p class="small muted">Pas de compte ? <span class="auth-switch" onclick="showRegister()">Créer un compte</span></p>
+  </div>
+  <div id="registerPanel" hidden>
+   <h1>Créer mon compte</h1>
+   <p class="muted">Rejoins AFRICOM LIGHT.</p>
+   <form id="registerForm">
+    <div class="field"><label>Nom affiché</label><input id="registerName" required maxlength="60"></div>
+    <div class="field"><label>E-mail</label><input id="registerEmail" type="email" required></div>
+    <div class="field"><label>Mot de passe</label><input id="registerPassword" type="password" minlength="6" required></div>
+    <button class="btn full" id="registerButton">Créer mon compte</button>
+   </form>
+   <p class="small muted">Déjà inscrit ? <span class="auth-switch" onclick="showLogin()">Connexion</span></p>
+  </div>
+ </div>
+</div>
 
-<section id="publicHome" class="page active">
-<div class="hero">
-<div>
-<div class="eyebrow">✦ LA PLATEFORME CRÉATIVE AFRICAINE</div>
-<h1>La créativité africaine <span class="gradient">mérite sa scène.</span></h1>
-<p>Ton talent mérite d’être reconnu, valorisé et apprécié. Partage tes créations, rencontre des talents et développe tes projets depuis un seul espace.</p>
-<div class="hero-actions">
-<button class="primary" onclick="showLogin('signup')">Commencer gratuitement →</button>
-<button class="ghost" onclick="showLogin()">J'ai déjà un compte</button>
-</div>
-</div>
-<div class="orbit"><span>AFRICA ✦</span></div>
-</div>
-<div class="container">
-<div class="section-title">
-<div class="eyebrow">UN ESPACE, PLUSIEURS POSSIBILITÉS</div>
-<h2>Tout ton univers créatif au même endroit</h2>
-<p class="muted">Crée. Partage. Entreprends. Fais-toi connaître.</p>
-</div>
-<div class="cards">
-<div class="card"><div class="card-icon">✦</div><h3>Réseau créatif</h3><p>Publie tes créations, découvre les talents et échange avec la communauté.</p></div>
-<div class="card"><div class="card-icon">▣</div><h3>Marketing digital</h3><p>Présente tes offres et prépare tes textes commerciaux.</p></div>
-<div class="card"><div class="card-icon">🛍️</div><h3>Marketplace</h3><p>Crée ta vitrine et présente tes produits.</p></div>
-</div>
-<div class="cta">
-<div class="eyebrow">TON TALENT A SA PLACE ICI</div>
-<h2>Prêt à lancer ton aventure ?</h2>
-<button class="primary" onclick="showLogin('signup')">Créer mon compte gratuitement →</button>
-</div>
-</div>
-<footer>AFRICOM LIGHT · Ton talent mérite d’être reconnu, valorisé et apprécié.</footer>
-</section>
-
-<section id="loginPage" class="page">
-<div class="login-screen">
-<div class="login-left">
-<div class="logo">AFRICOM <span>LIGHT</span></div>
-<div class="eyebrow">✦ BIENVENUE DANS TON UNIVERS</div>
-<h1>Ton talent mérite d’être <span class="gradient">reconnu, valorisé et apprécié.</span></h1>
-<p>Connecte-toi pour publier tes créations, découvrir des talents et développer ton activité.</p>
-<div class="hero-actions"><span>✦ Créations</span><span>▣ Business</span><span>🌍 Communauté</span></div>
-</div>
-<div class="login-right">
-<div class="login-box">
-<div class="login-brand">✦ AFRICOM <span>LIGHT</span></div>
-<h2 id="loginTitle">Se connecter</h2>
-<p class="login-subtitle" id="loginSubtitle">Accède à ton espace créateur.</p>
-<div class="tabs">
-<button id="loginTab" class="active" onclick="setAuthMode('login')">Connexion</button>
-<button id="signupTab" onclick="setAuthMode('signup')">Inscription</button>
-</div>
-<form id="authForm">
-<label class="login-field hidden" id="nameField">Ton nom<input id="authName" autocomplete="name"></label>
-<label class="login-field">Adresse e-mail<input id="authEmail" type="email" required autocomplete="email" placeholder="exemple@email.com"></label>
-<label class="login-field">Mot de passe<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label>
-<button class="login-submit" id="authSubmit">Se connecter</button>
-</form>
-<button class="forgot" id="resetPassword" type="button">Mot de passe oublié ?</button>
-<p class="login-message" id="authMessage">Connexion par e-mail uniquement.</p>
-<button class="forgot" onclick="showPublicHome()">← Retour à l'accueil</button>
-</div>
-</div>
-</div>
-</section>
-
-<section id="appPage" class="page">
-<div class="app-layout">
+<div id="app" style="display:none">
 <aside class="sidebar">
-<div class="side-title">RÉSEAU CRÉATIF</div>
-<button class="sidebtn active" onclick="showAppPage('home')">⌂ Accueil</button>
-<button class="sidebtn" onclick="showAppPage('discover')">⌕ Découvrir</button>
-<button class="sidebtn" onclick="showAppPage('publish')">＋ Publier</button>
-<button class="sidebtn" onclick="showAppPage('dashboard')">▦ Tableau de bord</button>
-<div class="side-title">BUSINESS</div>
-<button class="sidebtn" onclick="showAppPage('business')">✦ Espace business</button>
-<button class="sidebtn" onclick="showAppPage('products')">▤ Mes produits</button>
-<button class="sidebtn" onclick="showAppPage('marketplace')">▣ Marketplace</button>
-<button class="sidebtn" onclick="showAppPage('sales')">↗ Pages de vente</button>
-<div class="side-title">COMMUNAUTÉ</div>
-<button class="sidebtn" onclick="showAppPage('messages')">✉ Messages</button>
-<button class="sidebtn" onclick="showAppPage('notifications')">♢ Notifications</button>
-<div class="side-title">MON ESPACE</div>
-<button class="sidebtn" onclick="openMyProfile()">◉ Mon profil</button>
-<button class="sidebtn" onclick="showAppPage('account')">⚙ Paramètres</button>
+ <div class="logo">AFRICOM <span>LIGHT</span></div>
+ <nav class="nav">
+  <div class="nav-label">PRINCIPAL</div>
+  <button class="active" data-page="dashboard"><span>⌂</span> Tableau de bord</button>
+  <button data-page="publish"><span>＋</span> Publier</button>
+  <button data-page="publications"><span>▣</span> Publications</button>
+  <div class="nav-label">BOUTIQUE</div>
+  <button data-page="products"><span>◇</span> Mes produits</button>
+  <button data-page="addProduct"><span>⊕</span> Ajouter un produit</button>
+  <button data-page="sales"><span>▤</span> Pages de vente</button>
+  <button data-page="orders"><span>▥</span> Commandes</button>
+  <button data-page="customers"><span>♙</span> Clients</button>
+  <div class="nav-label">COMPTE</div>
+  <button data-page="profile"><span>◉</span> Mon profil</button>
+  <button data-page="settings"><span>⚙</span> Paramètres</button>
+ </nav>
+ <div class="sidebar-bottom">
+  <div class="user-mini">
+   <div class="user-row"><div class="avatar" id="sideAvatar">A</div>
+    <div class="user-info"><strong id="sideName">Créateur</strong><small>Mon compte</small></div>
+   </div>
+   <button class="btn secondary full small" style="margin-top:12px" onclick="logout()">Déconnexion</button>
+  </div>
+ </div>
 </aside>
 
 <main class="main">
-<section class="app-page active" id="home">
-<div class="hero">
-<div>
-<div class="eyebrow">CRÉE, PARTAGE ET DÉCOUVRE</div>
-<h1>La scène créative <span class="gradient">africaine</span></h1>
-<p>Ton talent mérite d’être reconnu, valorisé et apprécié. Partage tes créations et découvre une communauté créative.</p>
-<button class="primary" onclick="showAppPage('publish')">Présenter mon travail</button>
-</div>
-<div class="orbit"><span>AFRICA ✦</span></div>
-</div>
-<h2>Créations récentes</h2>
-<div class="post-grid" id="featuredPosts"></div>
+<header class="topbar">
+ <h2 id="pageTitle">Tableau de bord</h2>
+ <div class="user-row"><span class="badge">ESPACE VENDEUR</span><div class="avatar" id="topAvatar">A</div></div>
+</header>
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+ <div class="welcome">
+  <div class="eyebrow">TON ESPACE PROFESSIONNEL</div>
+  <h1>Développe ton activité ✦</h1>
+  <p>Présente tes créations, développe ta boutique et organise tes ventes avec AFRICOM LIGHT.</p>
+  <div class="btn-row">
+   <button class="btn" onclick="go('addProduct')">＋ Ajouter un produit</button>
+   <button class="btn secondary" onclick="go('sales')">Créer une page de vente</button>
+  </div>
+ </div>
+ <div class="grid">
+  <div class="stat"><small>Publications</small><strong id="statPosts">0</strong><span>▣</span></div>
+  <div class="stat"><small>Produits</small><strong id="statProducts">0</strong><span>◇</span></div>
+  <div class="stat"><small>Commandes</small><strong id="statOrders">—</strong><span>▤</span></div>
+  <div class="stat"><small>Chiffre d'affaires</small><strong id="statRevenue">—</strong><span>FCFA</span></div>
+ </div>
+ <div class="section-head"><h2>Activité récente</h2><button class="btn secondary small" onclick="go('publications')">Voir tout</button></div>
+ <div class="posts" id="dashboardPosts"><div class="empty">Chargement…</div></div>
 </section>
 
-<section class="app-page" id="discover">
-<h2>Découvrir les créations</h2>
-<p class="muted">Découvre les publications de la communauté.</p>
-<div class="post-grid" id="discoverPosts"></div>
-<h2>Découvrir les créateurs</h2>
-<div class="post-grid" id="discoverUsers"></div>
+<section class="page" id="page-publish">
+ <div class="section-head"><h2>Publier une création</h2></div>
+ <div class="card form-card">
+  <p class="muted small">Partage une photo ou une vidéo.</p>
+  <form id="postForm">
+   <div class="field"><label>Titre</label><input id="postTitle" maxlength="120"></div>
+   <div class="field"><label>Description</label><textarea id="postDescription" maxlength="3000"></textarea></div>
+   <div class="field"><label>Catégorie</label>
+    <select id="postCategory"><option>Création</option><option>Mode</option><option>Art</option><option>Commerce</option><option>Technologie</option><option>Autre</option></select>
+   </div>
+   <div class="field"><label>Photo ou vidéo</label><input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required></div>
+   <p id="mediaInfo" class="muted small"></p>
+   <button class="btn" id="publishButton">Publier ma création</button>
+  </form>
+ </div>
 </section>
 
-<section class="app-page" id="profile">
-<h2>Profil du créateur</h2>
-<div id="profileContent"></div>
+<section class="page" id="page-publications">
+ <div class="section-head"><h2>Mes publications</h2><button class="btn" onclick="go('publish')">＋ Publier</button></div>
+ <div class="posts" id="allPosts"><div class="empty">Chargement…</div></div>
 </section>
 
-<section class="app-page" id="dashboard">
-<h2>Tableau de bord</h2>
-<div class="stats">
-<div class="stat"><strong id="statPosts">0</strong><small>Publications</small></div>
-<div class="stat"><strong id="statFollowers">0</strong><small>Abonnés</small></div>
-<div class="stat"><strong id="statFollowing">0</strong><small>Abonnements</small></div>
-</div>
-<h2>Mes créations</h2>
-<div class="post-grid" id="myPosts"></div>
+<section class="page" id="page-products">
+ <div class="section-head"><h2>Ma boutique</h2><button class="btn" onclick="go('addProduct')">＋ Ajouter</button></div>
+ <div class="products" id="productList"><div class="empty">Chargement…</div></div>
 </section>
 
-<section class="app-page" id="publish">
-<h2>Publier une création</h2>
-<form class="panel" id="postForm">
-<label class="field">Titre<input id="postTitle" required maxlength="120"></label>
-<label class="field">Description<textarea id="postDescription" maxlength="3000"></textarea></label>
-<label class="field">Catégorie<select id="postCategory"><option>Art</option><option>Mode</option><option>Design</option><option>Artisanat</option><option>Photographie</option><option>Vidéo</option><option>Musique</option><option>Autre</option></select></label>
-<label class="field">Photo ou vidéo<input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required></label>
-<div id="mediaPreview"></div>
-<button class="primary" id="publishButton">Publier ma création</button>
-</form>
+<section class="page" id="page-addProduct">
+ <div class="section-head"><h2>Nouveau produit</h2></div>
+ <div class="card form-card">
+  <form id="productForm">
+   <div class="field"><label>Nom du produit</label><input id="productTitle" required maxlength="150"></div>
+   <div class="field"><label>Description</label><textarea id="productDescription" maxlength="3000"></textarea></div>
+   <div class="field"><label>Prix en FCFA</label><input id="productPrice" type="number" min="0" step="1" required></div>
+   <div class="field"><label>Image du produit</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   <button class="btn" id="productButton">Enregistrer le produit</button>
+  </form>
+ </div>
 </section>
 
-<section class="app-page" id="business">
-<div class="panel">
-<h2>AFRICOM LIGHT BUSINESS</h2>
-<p class="muted">Présente tes produits et prépare tes supports de vente.</p>
-<button class="primary" onclick="showAppPage('products')">Ajouter un produit</button>
-<button class="ghost" onclick="showAppPage('sales')">Créer une page de vente</button>
-</div>
+<section class="page" id="page-sales">
+ <div class="section-head"><h2>Créateur de pages de vente</h2></div>
+ <div class="card form-card">
+  <p class="muted small">Prépare la présentation de ta future page de vente. L'enregistrement et le partage seront connectés à Supabase après la création des tables.</p>
+  <form id="salesForm">
+   <div class="field"><label>Nom de ta page</label><input id="salesTitle" placeholder="Ex : Ma boutique officielle" required></div>
+   <div class="field"><label>Sous-titre</label><input id="salesSubtitle" placeholder="Ce que tu proposes à tes clients"></div>
+   <div class="field"><label>Description commerciale</label><textarea id="salesDescription" placeholder="Présente ton activité et tes produits…"></textarea></div>
+   <div class="field"><label>Texte du bouton</label><input id="salesButtonText" value="Découvrir mes produits"></div>
+   <button class="btn" type="submit">Actualiser l'aperçu</button>
+  </form>
+  <div class="preview" id="salesPreview">
+   <h2>Ta future page de vente</h2>
+   <p>Ton aperçu apparaîtra ici.</p>
+  </div>
+  <p class="muted small">Aperçu local uniquement : cette page n'est pas encore publiée en ligne.</p>
+ </div>
 </section>
 
-<section class="app-page" id="products">
-<h2>Mes produits</h2>
-<form class="panel" id="productForm">
-<label class="field">Nom du produit<input id="productName" required maxlength="120"></label>
-<div class="form-grid">
-<label class="field">Prix en FCFA<input id="productPrice" type="number" min="0" required></label>
-<label class="field">Photo<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
-</div>
-<label class="field">Description<textarea id="productDescription" maxlength="2000"></textarea></label>
-<button class="primary">Enregistrer le produit</button>
-</form>
-<div class="product-grid" id="myProducts"></div>
+<section class="page" id="page-orders">
+ <div class="section-head"><h2>Gestion des commandes</h2></div>
+ <div class="card">
+  <p>Cette page accueillera les commandes, leur statut, les informations des acheteurs et le suivi des ventes.</p>
+  <p class="muted small">Connexion à la base de données à effectuer lors de la configuration des tables.</p>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Client</th><th>Montant</th><th>Statut</th></tr></thead><tbody><tr><td colspan="4" class="muted">Aucune commande chargée.</td></tr></tbody></table></div>
+ </div>
 </section>
 
-<section class="app-page" id="marketplace">
-<h2>Marketplace AFRICOM</h2>
-<p class="muted">Les produits publiés par les créateurs.</p>
-<div class="product-grid" id="marketProducts"></div>
+<section class="page" id="page-customers">
+ <div class="section-head"><h2>Mes clients</h2></div>
+ <div class="card">
+  <p>Ton espace clients permettra de consulter les acheteurs et leur historique de commandes.</p>
+  <p class="muted small">La liste sera connectée après configuration des tables Supabase.</p>
+  <div class="table-wrap"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Commandes</th></tr></thead><tbody><tr><td colspan="3" class="muted">Aucun client chargé.</td></tr></tbody></table></div>
+ </div>
 </section>
 
-<section class="app-page" id="sales">
-<h2>Pages de vente</h2>
-<div class="panel">
-<label class="field">Nom de ton offre<input id="salesName"></label>
-<label class="field">Prix affiché<input id="salesPrice" placeholder="5 000 FCFA"></label>
-<label class="field">Description<textarea id="salesDescription"></textarea></label>
-<label class="field">Contact<input id="salesContact"></label>
-<button class="primary" id="generateSales">Générer ma présentation</button>
-</div>
-<div class="panel">
-<h3>Aperçu</h3>
-<div id="salesPreview" class="sales-preview">Ton texte apparaîtra ici.</div>
-<button class="ghost" id="copySales">Copier</button>
-</div>
+<section class="page" id="page-profile">
+ <div class="section-head"><h2>Mon profil</h2></div>
+ <div class="card form-card">
+  <div class="user-row" style="margin-bottom:22px">
+   <div class="avatar" id="profileAvatar" style="width:65px;height:65px">A</div>
+   <div><strong id="profileName">Créateur</strong><p class="muted small" id="profileEmail"></p></div>
+  </div>
+  <form id="profileForm">
+   <div class="field"><label>Nom affiché</label><input id="profileDisplayName" required maxlength="60"></div>
+   <div class="field"><label>Photo de profil</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   <button class="btn">Enregistrer le profil</button>
+  </form>
+ </div>
 </section>
 
-<section class="app-page" id="messages">
-<h2>Messagerie AFRICOM</h2>
-<div class="panel">
-<h3>Demandes d'amitié reçues</h3>
-<div id="receivedRequests">Chargement...</div>
-</div>
-<div class="panel" style="margin-top:15px">
-<h3>Demandes envoyées</h3>
-<div id="sentRequests">Chargement...</div>
-</div>
-<div class="panel" style="margin-top:15px">
-<h3>Mes amis</h3>
-<div id="friendsList">Chargement...</div>
-</div>
-<div class="panel" style="margin-top:15px">
-<h3 id="chatTitle">Conversation</h3>
-<div id="chatMessages" class="chat-box">Sélectionne un ami pour commencer une conversation.</div>
-<form id="chatForm" class="hidden">
-<label class="field">Ton message<textarea id="chatText" maxlength="3000" required></textarea></label>
-<button class="primary" type="submit">Envoyer le message</button>
-</form>
-</div>
+<section class="page" id="page-settings">
+ <div class="section-head"><h2>Paramètres</h2></div>
+ <div class="card">
+  <h3>Mon compte</h3><p class="muted" id="settingsEmail"></p>
+  <hr><p>AFRICOM LIGHT — Espace créateur.</p>
+  <button class="btn danger" onclick="logout()">Déconnexion</button>
+ </div>
 </section>
 
-<section class="app-page" id="notifications">
-<h2>Notifications</h2>
-<div class="panel" id="notificationList">Chargement…</div>
-</section>
-
-<section class="app-page" id="account">
-<h2>Paramètres du compte</h2>
-<div class="panel">
-<p id="accountEmail" class="muted"></p>
-<button class="primary" onclick="openMyProfile()">Modifier mon profil</button>
-<hr style="border-color:#382747;margin:20px 0">
-<button class="ghost" id="logoutButton">Déconnexion</button>
 </div>
-</section>
 </main>
 </div>
+<div id="toast" class="toast"></div>
 
-<nav class="mobile-nav">
-<button onclick="showAppPage('home')">⌂<br>Accueil</button>
-<button onclick="showAppPage('discover')">⌕<br>Découvrir</button>
-<button onclick="showAppPage('publish')">＋<br>Publier</button>
-<button onclick="showAppPage('marketplace')">▣<br>Boutique</button>
-<button onclick="openMyProfile()">◉<br>Profil</button>
-</nav>
-<footer>AFRICOM LIGHT · Ton talent mérite d’être reconnu, valorisé et apprécié.</footer>
-</section>
+<script>
+"use strict";
 
-<div class="toast" id="toast"></div>
-
-<!-- LA PARTIE 2 COMMENCE ICI --><script>
-/* CONFIGURATION SUPABASE */
+/* CONFIGURATION DU PROJET */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
-
-if(!window.supabase||!window.supabase.createClient){
- document.body.innerHTML='<div style="background:#090711;color:white;min-height:100vh;display:grid;place-items:center;padding:25px;font-family:Arial"><div style="max-width:500px;text-align:center"><h2 style="color:#d18aff">AFRICOM LIGHT</h2><h3>Connexion impossible</h3><p>La bibliothèque Supabase ne s’est pas chargée. Vérifie ta connexion Internet et actualise la page.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:10px;background:#963cff;color:white">Réessayer</button></div></div>';
- throw new Error("Bibliothèque Supabase indisponible.");
-}
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const SUPABASE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
-let allPosts=[];
-let authMode="login";
-let profileUser=null;
-let selectedChatUserId=null;
-let toastTimer=null;
-const likesInProgress=new Set();
+let myPosts=[];
+let myProducts=[];
 
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const shortId=id=>String(id||"").slice(0,8);
-
-function toast(m){
- const el=$("toast");
- el.textContent=m;
- el.style.display="block";
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>{el.style.display="none";},3500);
+function toast(message){
+ const el=$("toast");el.textContent=message;el.classList.add("show");
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),5000);
 }
-
-function activatePage(id){
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function errorText(error){
+ console.error(error);return error?.message||"Une erreur est survenue.";
+}
+function showLogin(){
+ $("authScreen").style.display="grid";$("app").style.display="none";
+ $("loginPanel").hidden=false;$("registerPanel").hidden=true;
+}
+function showRegister(){
+ $("loginPanel").hidden=true;$("registerPanel").hidden=false;
+}
+function setUser(){
+ if(!currentUser)return;
+ const name=currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Créateur";
+ $("sideName").textContent=name;$("profileName").textContent=name;
+ $("profileEmail").textContent=currentUser.email||"";
+ $("settingsEmail").textContent=currentUser.email||"";
+ $("profileDisplayName").value=name;
+ const initial=(name[0]||"A").toUpperCase();
+ ["sideAvatar","topAvatar","profileAvatar"].forEach(id=>$(id).textContent=initial);
+ const avatar=currentUser.user_metadata?.avatar_url;
+ if(avatar){
+  ["sideAvatar","topAvatar","profileAvatar"].forEach(id=>{
+   $(id).innerHTML=`<img src="${safe(avatar)}" alt="Profil">`;
+  });
+ }
+}
+const titles={
+ dashboard:"Tableau de bord",publish:"Publier une création",
+ publications:"Mes publications",products:"Ma boutique",
+ addProduct:"Ajouter un produit",sales:"Pages de vente",
+ orders:"Commandes",customers:"Clients",profile:"Mon profil",settings:"Paramètres"
+};
+function go(page){
+ const target=$("page-"+page);if(!target)return;
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const page=$(id);
- if(page)page.classList.add("active");
- window.scrollTo(0,0);
-}
-
-function showPublicHome(){activatePage("publicHome")}
-function showLogin(mode="login"){activatePage("loginPage");setAuthMode(mode)}
-
-async function showApplication(){
- activatePage("appPage");
- showAppPage("home");
- await updateTop();
-}
-
-async function updateTop(){
- if(!currentUser)return;
- const userId=currentUser.id;
-
- const {data:p,error}=await db.from("profiles")
-  .select("username,avatar_url")
-  .eq("id",userId)
-  .maybeSingle();
-
- if(error)console.error(error);
- if(!currentUser||currentUser.id!==userId)return;
-
- const username=p?.username||currentUser.email?.split("@")[0]||"Mon profil";
- const avatar=p?.avatar_url||null;
-
- $("topActions").innerHTML=`
-  <button class="top-profile" onclick="openMyProfile()" title="Ouvrir mon profil">
-   ${avatarHTML(avatar,username)}
-   <span class="top-profile-name">${esc(username)}</span>
-  </button>
-  <button class="primary" onclick="showAppPage('publish')">＋ Publier</button>`;
-}
-
-function showAppPage(id){
- const target=$(id);
- if(!target)return;
-
- document.querySelectorAll(".app-page").forEach(p=>p.classList.remove("active"));
  target.classList.add("active");
-
- document.querySelectorAll(".sidebtn").forEach(b=>{
-  b.classList.toggle("active",b.getAttribute("onclick")===`showAppPage('${id}')`);
- });
-
- if(id==="home"||id==="discover")loadPosts();
- if(id==="discover")loadUsers();
- if(id==="dashboard")loadDashboard();
- if(id==="products")loadMyProducts();
- if(id==="marketplace")loadMarketplace();
- if(id==="account")refreshAccount();
- if(id==="messages")loadMessages();
- if(id==="notifications")loadNotifications();
-
- window.scrollTo(0,0);
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("pageTitle").textContent=titles[page]||"AFRICOM LIGHT";
+ if(page==="products")loadProducts();
+ if(page==="publications")loadPosts();
+ if(page==="dashboard")refreshDashboard();
+ if(page==="profile")setUser();
 }
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 
-function setAuthMode(mode){
- authMode=mode;
- const signup=mode==="signup";
- $("loginTab").classList.toggle("active",!signup);
- $("signupTab").classList.toggle("active",signup);
- $("nameField").classList.toggle("hidden",!signup);
- $("authSubmit").textContent=signup?"Créer mon compte":"Se connecter";
- $("loginTitle").textContent=signup?"Créer un compte":"Se connecter";
- $("loginSubtitle").textContent=signup?"Rejoins la communauté AFRICOM LIGHT.":"Accède à ton espace créateur.";
- $("resetPassword").classList.toggle("hidden",signup);
-}
-
-function authMessage(m,error=false){
- $("authMessage").textContent=m;
- $("authMessage").style.color=error?"#c43c50":"#776b82";
-}
-
-$("authForm").onsubmit=async e=>{
- e.preventDefault();
- const b=$("authSubmit");
- b.disabled=true;
- authMessage("Connexion au serveur…");
-
- try{
-  const email=$("authEmail").value.trim();
-  const password=$("authPassword").value;
-
-  const result=authMode==="signup"
-   ?await db.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}})
-   :await db.auth.signInWithPassword({email,password});
-
-  if(result.error)throw result.error;
-
-  if(authMode==="signup"&&!result.data.session){
-   authMessage("Compte créé. Vérifie ton e-mail pour confirmer ton inscription.");
-  }else{
-   currentUser=result.data.user||result.data.session?.user;
-   await ensureProfile();
-   await refreshAccount();
-   await showApplication();
-  }
- }catch(err){
-  console.error(err);
-  authMessage(err.message||"Erreur de connexion.",true);
- }finally{
-  b.disabled=false;
- }
-};
-
-$("resetPassword").onclick=async()=>{
- const email=$("authEmail").value.trim();
- if(!email)return authMessage("Entre ton adresse e-mail d'abord.",true);
-
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
- authMessage(error?error.message:"Vérifie ta boîte e-mail.");
-};
-
-async function ensureProfile(){
+async function enterApp(){
  if(!currentUser)return;
-
- const {data,error}=await db.from("profiles")
-  .select("id")
-  .eq("id",currentUser.id)
-  .maybeSingle();
-
- if(error){
-  console.error("Profil:",error);
-  return;
- }
-
- if(!data){
-  const base=(currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"createur")
-   .toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20);
-
-  const {error:insertError}=await db.from("profiles").upsert({
-   id:currentUser.id,username:base,bio:"",avatar_url:null
-  });
-
-  if(insertError)console.error(insertError);
- }
-}
-
-async function refreshAccount(){
- if(!currentUser)return;
- $("accountEmail").textContent=currentUser.email||"";
- await updateTop();
-}
-
-$("logoutButton").onclick=async()=>{
- await db.auth.signOut();
- currentUser=null;
- selectedChatUserId=null;
- updateLoggedOutTop();
- showPublicHome();
-};
-
-function updateLoggedOutTop(){
- $("topActions").innerHTML=`
- <button class="ghost" onclick="showLogin()">Se connecter</button>
- <button class="primary" onclick="showLogin('signup')">Commencer gratuitement</button>`;
-}
-
-async function loadPosts(){
- const {data,error}=await db.from("stories")
-  .select("*").order("created_at",{ascending:false}).limit(60);
-
- if(error){
-  console.error(error);
-  toast(error.message);
-  return;
- }
-
- allPosts=data||[];
- await renderPosts();
-}
-
-async function userInfo(id){
- const {data}=await db.from("profiles")
-  .select("username,avatar_url").eq("id",id).maybeSingle();
-
- return data||{username:"Créateur",avatar_url:null};
-}
-
-function avatarHTML(url,name,cls="avatar-small"){
- return url
-  ?`<img class="${cls}" src="${esc(url)}" alt="Photo de profil">`
-  :`<div class="${cls}">${esc((name||"A").charAt(0).toUpperCase())}</div>`;
-}
-
-async function postCard(p){
- const u=await userInfo(p.user_id);
-
- const media=p.media_type==="video"
-  ?`<video src="${esc(p.cover_url)}" controls playsinline preload="metadata"></video>`
-  :`<img src="${esc(p.cover_url)}" alt="${esc(p.title)}" loading="lazy">`;
-
- const {count:likes}=await db.from("post_likes")
-  .select("*",{count:"exact",head:true}).eq("post_id",p.id);
-
- const {count:comments}=await db.from("comments")
-  .select("*",{count:"exact",head:true}).eq("post_id",p.id);
-
- let liked=false;
- if(currentUser){
-  const {data}=await db.from("post_likes").select("id")
-   .eq("post_id",p.id).eq("user_id",currentUser.id).maybeSingle();
-  liked=!!data;
- }
-
- return `<article class="post-card">
- ${media}
- <div class="post-content">
- <button class="user-link" onclick="openProfile('${p.user_id}')">
- ${avatarHTML(u.avatar_url,u.username)} ${esc(u.username||"Créateur")}
- </button>
- <h3>${esc(p.title)}</h3>
- <p>${esc(p.content)}</p>
- <small>${esc(p.category||"Création")}</small>
- <div class="post-actions">
- <button onclick="toggleLike('${p.id}')">${liked?"♥":"♡"} ${likes||0}</button>
- <button onclick="openComments('${p.id}')">Commentaires (${comments||0})</button>
- ${p.user_id===currentUser?.id?`<button onclick="deletePost('${p.id}')">Supprimer</button>`:""}
- </div></div></article>`;
-}
-
-async function renderPosts(){
- const cards=await Promise.all(allPosts.map(postCard));
- const html=cards.join("")||'<div class="empty">Aucune création pour le moment.</div>';
-
- $("discoverPosts").innerHTML=html;
- $("featuredPosts").innerHTML=cards.slice(0,6).join("")||'<div class="empty">Aucune création pour le moment.</div>';
-
- if($("myPosts")){
-  $("myPosts").innerHTML=cards.filter((_,i)=>allPosts[i]?.user_id===currentUser?.id).join("")||'<div class="empty">Aucune publication.</div>';
- }
-}
-
-async function deletePost(id){
- if(!confirm("Supprimer cette publication ?"))return;
-
- const {error}=await db.from("stories").delete().eq("id",id).eq("user_id",currentUser.id);
- if(error)return toast(error.message);
-
- toast("Publication supprimée.");
- await loadPosts();
-}
-
-async function toggleLike(postId){
- if(!currentUser)return showLogin();
- if(likesInProgress.has(postId))return;
-
- likesInProgress.add(postId);
- try{
-  const {data,error}=await db.from("post_likes")
-   .select("id").eq("post_id",postId)
-   .eq("user_id",currentUser.id).maybeSingle();
-
-  if(error)throw error;
-
-  if(data){
-   const {error:delError}=await db.from("post_likes").delete().eq("id",data.id);
-   if(delError)throw delError;
-  }else{
-   const {error:insertError}=await db.from("post_likes").insert({
-    post_id:postId,user_id:currentUser.id
-   });
-   if(insertError)throw insertError;
-
-   const {data:post}=await db.from("stories").select("user_id")
-    .eq("id",postId).maybeSingle();
-
-   if(post&&post.user_id!==currentUser.id){
-    await createNotification(post.user_id,"like","a aimé ta publication.",postId);
-   }
-  }
-  await loadPosts();
- }catch(error){
-  console.error(error);
-  toast(error.message||"Impossible de modifier le J'aime.");
- }finally{
-  likesInProgress.delete(postId);
- }
-}
-
-async function openComments(postId){
- if(!currentUser)return showLogin();
-
- const {data,error}=await db.from("comments").select("*")
-  .eq("post_id",postId).order("created_at");
-
- if(error)return toast(error.message);
-
- const answer=prompt("Commentaires :\n\n"+(data||[]).map(c=>c.content).join("\n")+"\n\nÉcris ton commentaire :");
- if(answer===null||!answer.trim())return;
-
- const {error:err}=await db.from("comments").insert({
-  post_id:postId,user_id:currentUser.id,content:answer.trim()
- });
- if(err)return toast(err.message);
-
- const {data:post}=await db.from("stories").select("user_id").eq("id",postId).single();
- if(post&&post.user_id!==currentUser.id)await createNotification(post.user_id,"comment","a commenté ta publication.",postId);
-
- toast("Commentaire publié.");
- await loadPosts();
-}
-
-async function createNotification(userId,type,message,postId=null){
- const {error}=await db.from("notifications").insert({
-  user_id:userId,actor_id:currentUser.id,type,message,post_id:postId
- });
- if(error)console.error("Notification:",error.message);
-}
-
-$("postMedia").onchange=()=>{
- const f=$("postMedia").files[0];
- if(!f){$("mediaPreview").innerHTML="";return;}
-
- const url=URL.createObjectURL(f);
- $("mediaPreview").innerHTML=f.type.startsWith("video")
-  ?`<video class="preview-media" controls src="${url}"></video>`
-  :`<img class="preview-media" src="${url}" alt="Aperçu">`;
-};
-
-$("postForm").onsubmit=async e=>{
-
-$("postForm").onsubmit=async e=>{
- e.preventDefault();
-
- if(!currentUser)return showLogin();
-
- const file=$("postMedia").files[0];
-
- if(!file){
-  toast("Choisis une image ou une vidéo.");
-  return;
- }
-
- if(file.size>50*1024*1024){
-  toast("Fichier trop volumineux : 50 Mo maximum.");
-  return;
- }
-
- const allowedTypes=[
-  "image/jpeg","image/png","image/webp","image/gif",
-  "video/mp4","video/webm","video/quicktime"
- ];
-
- if(!allowedTypes.includes(file.type)){
-  toast("Format de fichier non accepté.");
-  return;
- }
-
- const button=$("publishButton");
- button.disabled=true;
- button.textContent="Envoi du fichier…";
-
- let uploadedPath=null;
- let stage="Vérification de la connexion";
-
- try{
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-
-  if(sessionError)throw sessionError;
-  if(!sessionData.session)throw Error("Reconnecte-toi avant de publier.");
-
-  const userId=sessionData.session.user.id;
-  currentUser=sessionData.session.user;
-
-  const extension=(file.name.split(".").pop()||"file")
-   .toLowerCase().replace(/[^a-z0-9]/g,"");
-
-  const path=`${userId}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
-
-  stage="Envoi du fichier vers Supabase";
-  button.textContent="Envoi du fichier…";
-
-  const {data:uploadData,error:uploadError}=await db.storage
-   .from("creations")
-   .upload(path,file,{
-    cacheControl:"3600",
-    contentType:file.type,
-    upsert:false
-   });
-
-  if(uploadError)throw uploadError;
-
-  uploadedPath=uploadData.path;
-
-  const {data:publicData}=db.storage
-   .from("creations")
-   .getPublicUrl(uploadedPath);
-
-  const publicUrl=publicData?.publicUrl;
-
-  if(!publicUrl)throw Error("Impossible de récupérer l'adresse du fichier.");
-
-  stage="Enregistrement de la publication";
-  button.textContent="Enregistrement…";
-
-  const {error:insertError}=await db.from("stories").insert({
-   user_id:userId,
-   title:$("postTitle").value.trim(),
-   content:$("postDescription").value.trim(),
-   category:$("postCategory").value,
-   cover_url:publicUrl,
-   media_type:file.type.startsWith("video")?"video":"image"
-  });
-
-  if(insertError)throw insertError;
-
-  $("postForm").reset();
-  $("mediaPreview").innerHTML="";
-
-  toast("Création publiée avec succès !");
-  await loadPosts();
-  showAppPage("home");
-
- }catch(err){
-  console.error("Publication AFRICOM LIGHT :",stage,err);
-
-  if(uploadedPath){
-   const {error:removeError}=await db.storage
-    .from("creations").remove([uploadedPath]);
-
-   if(removeError)console.error("Nettoyage du fichier :",removeError);
-  }
-
-  toast(stage+" : "+(err.message||"Erreur réseau. Vérifie ta connexion."));
- }finally{
-  button.disabled=false;
-  button.textContent="Publier ma création";
- }
-};
- 
- }
-};
-
-async function openMyProfile(){
- if(!currentUser)return showLogin();
- await openProfile(currentUser.id);
-}
-
-async function openProfile(userId){
- profileUser=userId;
- showAppPage("profile");
-
- const {data:p,error}=await db.from("profiles").select("*").eq("id",userId).maybeSingle();
- if(error)return toast(error.message);
- if(!p){$("profileContent").innerHTML='<div class="empty">Profil introuvable.</div>';return;}
-
- const [{count:followers},{count:following},{count:posts}]=await Promise.all([
-  db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",userId),
-  db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",userId),
-  db.from("stories").select("*",{count:"exact",head:true}).eq("user_id",userId)
- ]);
-
- let isFollowing=false;
- if(currentUser&&currentUser.id!==userId){
-  const {data}=await db.from("follows").select("id")
-   .eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();
-  isFollowing=!!data;
- }
-
- const own=currentUser?.id===userId;
- let friendButton="";
-
- if(!own&&currentUser){
-  try{
-   const requests=await getFriendship(userId);
-   const accepted=requests.find(r=>r.status==="accepted");
-   const incoming=requests.find(r=>r.status==="pending"&&r.sender_id===userId);
-   const outgoing=requests.find(r=>r.status==="pending"&&r.sender_id===currentUser.id);
-
-   if(accepted)friendButton=`<button class="primary" onclick="openMessagesWith('${userId}')">✉ Envoyer un message</button>`;
-   else if(incoming)friendButton=`<button class="primary" onclick="acceptFriendRequest('${incoming.id}')">Accepter la demande</button> <button class="ghost" onclick="rejectFriendRequest('${incoming.id}')">Refuser</button>`;
-   else if(outgoing)friendButton='<button class="ghost" disabled>Demande envoyée</button>';
-   else friendButton=`<button class="primary" onclick="sendFriendRequest('${userId}')">＋ Ajouter en ami</button>`;
-  }catch(err){
-   console.error(err);
-   friendButton='<span class="muted">Demandes d’amitié indisponibles.</span>';
-  }
- }
-
- $("profileContent").innerHTML=`
- <div class="profile-head">
- ${avatarHTML(p.avatar_url,p.username,"avatar")}
- <div style="flex:1">
- <h2>${esc(p.username||"Créateur")}</h2>
- <p class="muted">${esc(p.bio||"Créateur AFRICOM LIGHT")}</p>
- ${own?'<button class="primary" onclick="editProfile()">Modifier mon profil</button>':friendButton+` <button class="ghost" onclick="toggleFollow('${userId}')">${isFollowing?"Se désabonner":"S'abonner"}</button>`}
- </div></div>
- <div class="profile-numbers">
- <div><strong>${posts||0}</strong><small>Publications</small></div>
- <div><strong>${followers||0}</strong><small>Abonnés</small></div>
- <div><strong>${following||0}</strong><small>Abonnements</small></div>
- </div>
- <h3>Ses créations</h3><div class="post-grid" id="profilePosts"></div>`;
-
- const {data:items}=await db.from("stories").select("*").eq("user_id",userId).order("created_at",{ascending:false});
- $("profilePosts").innerHTML=items?.length?(await Promise.all(items.map(postCard))).join(""):'<div class="empty">Aucune création publiée.</div>';
-}
-
-async function toggleFollow(userId){
- if(!currentUser)return showLogin();
- if(userId===currentUser.id)return;
-
- const {data}=await db.from("follows").select("id")
-  .eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle();
-
- let error;
- if(data){
-  ({error}=await db.from("follows").delete().eq("id",data.id));
- }else{
-  ({error}=await db.from("follows").insert({follower_id:currentUser.id,following_id:userId}));
-  if(!error)await createNotification(userId,"follow","a commencé à te suivre.");
- }
-
- if(error)toast(error.message);
- else{
-  toast(data?"Abonnement retiré.":"Tu suis maintenant ce créateur.");
-  await openProfile(userId);
- }
-}
-
-async function editProfile(){
- const {data:p,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
- if(error)return toast(error.message);
-
- $("profileContent").innerHTML=`
- <div class="panel"><h2>Modifier mon profil</h2>
- <form id="editProfileForm">
- <label class="field">Nom d'utilisateur<input id="editUsername" required maxlength="30" value="${esc(p?.username||"")}"></label>
- <label class="field">Biographie<textarea id="editBio" maxlength="500">${esc(p?.bio||"")}</textarea></label>
- <label class="field">Photo de profil<input id="editAvatar" type="file" accept="image/jpeg,image/png,image/webp"></label>
- <div id="avatarPreview"></div>
- <button class="primary">Enregistrer mon profil</button>
- </form></div>`;
-
- $("editAvatar").onchange=()=>{
-  const f=$("editAvatar").files[0];
-  if(f)$("avatarPreview").innerHTML=`<img class="avatar" src="${URL.createObjectURL(f)}">`;
- };
-
- $("editProfileForm").onsubmit=async e=>{
-  e.preventDefault();
-  let avatar=p?.avatar_url||null;
-  const f=$("editAvatar").files[0];
-
-  try{
-   if(f){
-    if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
-    const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
-    const {error:up}=await db.storage.from("avatars").upload(path,f,{contentType:f.type});
-    if(up)throw up;
-    avatar=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
-   }
-
-   const {error}=await db.from("profiles").upsert({
-    id:currentUser.id,
-    username:$("editUsername").value.trim(),
-    bio:$("editBio").value.trim(),
-    avatar_url:avatar
-   });
-   if(error)throw error;
-
-   toast("Profil mis à jour.");
-   await updateTop();
-   await openProfile(currentUser.id);
-  }catch(err){toast(err.message);}
- };
-}
-
-async function loadUsers(){
- const {data,error}=await db.from("profiles")
-  .select("id,username,bio,avatar_url").neq("id",currentUser.id).limit(30);
- if(error)return toast(error.message);
-
- $("discoverUsers").innerHTML=(data||[]).map(u=>`
- <article class="card">
- <div style="display:flex;align-items:center;gap:12px">
- ${avatarHTML(u.avatar_url,u.username,"avatar")}
- <div><b>${esc(u.username||"Créateur")}</b><p class="muted">${esc(u.bio||"Créateur AFRICOM")}</p></div>
- </div>
- <button class="ghost" onclick="openProfile('${u.id}')">Voir le profil</button>
- </article>`).join("")||'<div class="empty">Aucun autre créateur pour le moment.</div>';
-}
-
-async function loadDashboard(){
- const {count:posts}=await db.from("stories").select("*",{count:"exact",head:true}).eq("user_id",currentUser.id);
- const {count:followers}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
- const {count:following}=await db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);
-
- $("statPosts").textContent=posts||0;
- $("statFollowers").textContent=followers||0;
- $("statFollowing").textContent=following||0;
- await loadPosts();
-}
-
-async function loadMyProducts(){
- const {data,error}=await db.from("products").select("*")
-  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(error)return toast(error.message);
-
- $("myProducts").innerHTML=(data||[]).map(p=>productCard(p,true)).join("")||'<div class="empty">Aucun produit ajouté.</div>';
-}
-
-async function loadMarketplace(){
- const {data,error}=await db.from("products").select("*")
-  .order("created_at",{ascending:false}).limit(100);
- if(error)return toast(error.message);
-
- $("marketProducts").innerHTML=(data||[]).map(p=>productCard(p,false)).join("")||'<div class="empty">Aucun produit disponible.</div>';
-}
-
-function productCard(p,own){
- return `<article class="product-card">
- ${p.image_url?`<div class="product-image"><img src="${esc(p.image_url)}" alt="${esc(p.name)}"></div>`:`<div class="product-no-image">✦</div>`}
- <div class="product-info">
- <h3>${esc(p.name)}</h3><p class="product-description">${esc(p.description)}</p>
- <div class="product-price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div>
- <button class="user-link" onclick="openProfile('${p.user_id}')">Voir le vendeur</button>
- ${own?`<button class="ghost" onclick="deleteProduct('${p.id}')">Supprimer</button>`:""}
- </div></article>`;
-}
-
-$("productForm").onsubmit=async e=>{
- e.preventDefault();
- if(!currentUser)return showLogin();
-
- const f=$("productImage").files[0];
- const price=Number($("productPrice").value);
-
- if(!Number.isFinite(price)||price<0){
-  toast("Entre un prix valide.");
-  return;
- }
-
- let imageUrl=null;
-
- try{
-  if(f){
-   if(f.size>5*1024*1024)throw Error("Photo limitée à 5 Mo.");
-   const path=`${currentUser.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g,"_")}`;
-   const {error:up}=await db.storage.from("creations").upload(path,f,{contentType:f.type});
-   if(up)throw up;
-   imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
-  }
-
-  const {error}=await db.from("products").insert({
-   user_id:currentUser.id,
-   name:$("productName").value.trim(),
-   price:price,
-   description:$("productDescription").value.trim(),
-   image_url:imageUrl
-  });
-  if(error)throw error;
-
-  $("productForm").reset();
-  toast("Produit enregistré.");
-  await loadMyProducts();
-  await loadMarketplace();
- }catch(err){toast(err.message);}
-};
-
-async function deleteProduct(id){
- if(!confirm("Supprimer ce produit ?"))return;
- const {error}=await db.from("products").delete().eq("id",id).eq("user_id",currentUser.id);
- if(error)return toast(error.message);
- toast("Produit supprimé.");
- await loadMyProducts();
- await loadMarketplace();
-}
-
-$("generateSales").onclick=()=>{
- const name=$("salesName").value.trim();
- const description=$("salesDescription").value.trim();
- if(!name||!description)return toast("Renseigne le nom et la description.");
-
- $("salesPreview").textContent=name.toUpperCase()+"\n\n"+description+"\n\n"+
- $("salesPrice").value+"\n\nContact : "+$("salesContact").value+
- "\n\nPrésenté avec AFRICOM LIGHT.";
-};
-
-$("copySales").onclick=()=>navigator.clipboard.writeText($("salesPreview").textContent)
- .then(()=>toast("Texte copié.")).catch(()=>toast("Copie indisponible."));
-
-/* AMITIÉS ET MESSAGERIE */
-
-async function getFriendship(userId){
- const {data,error}=await db.from("friend_requests").select("*")
-  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`);
- if(error)throw error;
- return data||[];
-}
-
-async function sendFriendRequest(userId){
- if(!currentUser)return showLogin();
- if(userId===currentUser.id)return;
-
- try{
-  const requests=await getFriendship(userId);
-  if(requests.some(r=>r.status==="accepted"))return toast("Vous êtes déjà amis.");
-  if(requests.some(r=>r.status==="pending"))return toast("Une demande existe déjà.");
-
-  const {error}=await db.from("friend_requests").insert({
-   sender_id:currentUser.id,receiver_id:userId,status:"pending"
-  });
-  if(error)throw error;
-
-  toast("Demande d'amitié envoyée.");
-  await openProfile(userId);
- }catch(error){
-  console.error(error);
-  toast(error.message);
- }
-}
-
-async function acceptFriendRequest(id){
- const {error}=await db.from("friend_requests").update({
-  status:"accepted",updated_at:new Date().toISOString()
- }).eq("id",id).eq("receiver_id",currentUser.id);
-
- if(error)return toast(error.message);
- toast("Demande acceptée !");
- await loadMessages();
-}
-
-async function rejectFriendRequest(id){
- const {error}=await db.from("friend_requests").update({
-  status:"rejected",updated_at:new Date().toISOString()
- }).eq("id",id).eq("receiver_id",currentUser.id);
-
- if(error)return toast(error.message);
- toast("Demande refusée.");
- await loadMessages();
-}
-
-async function loadMessages(){
- if(!currentUser)return;
-
- try{
-  const {data,error}=await db.from("friend_requests").select("*")
-   .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
-   .order("created_at",{ascending:false});
-  if(error)throw error;
-
-  const requests=data||[];
-  const received=requests.filter(r=>r.receiver_id===currentUser.id&&r.status==="pending");
-  const sent=requests.filter(r=>r.sender_id===currentUser.id&&r.status==="pending");
-  const accepted=requests.filter(r=>r.status==="accepted");
-
-  $("receivedRequests").innerHTML=received.length?(await Promise.all(received.map(async r=>{
-   const u=await userInfo(r.sender_id);
-   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
-   <div class="friend-info"><b>${esc(u.username)}</b><p>Souhaite devenir ton ami.</p></div>
-   <div class="friend-actions">
-   <button class="primary" onclick="acceptFriendRequest('${r.id}')">Accepter</button>
-   <button class="ghost" onclick="rejectFriendRequest('${r.id}')">Refuser</button>
-   </div></div>`;
-  }))).join(""):'<p class="muted">Aucune demande reçue.</p>';
-
-  $("sentRequests").innerHTML=sent.length?(await Promise.all(sent.map(async r=>{
-   const u=await userInfo(r.receiver_id);
-   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
-   <div class="friend-info"><b>${esc(u.username)}</b><p>Demande en attente.</p></div></div>`;
-  }))).join(""):'<p class="muted">Aucune demande envoyée.</p>';
-
-  $("friendsList").innerHTML=accepted.length?(await Promise.all(accepted.map(async r=>{
-   const id=r.sender_id===currentUser.id?r.receiver_id:r.sender_id;
-   const u=await userInfo(id);
-   return `<div class="friend-card">${avatarHTML(u.avatar_url,u.username)}
-   <div class="friend-info"><b>${esc(u.username)}</b><p>Ami AFRICOM LIGHT</p></div>
-   <button class="primary" onclick="openMessagesWith('${id}')">Message</button></div>`;
-  }))).join(""):'<p class="muted">Tu n’as pas encore d’amis.</p>';
-
- }catch(error){
-  console.error(error);
-  toast(error.message);
- }
-}
-
-async function openMessagesWith(userId){
- try{
-  const requests=await getFriendship(userId);
-  if(!requests.some(r=>r.status==="accepted"))return toast("Vous devez être amis pour discuter.");
-
-  selectedChatUserId=userId;
-  const u=await userInfo(userId);
-  $("chatTitle").textContent="Conversation avec "+u.username;
-  $("chatForm").classList.remove("hidden");
-  showAppPage("messages");
-  await loadChatMessages();
- }catch(error){toast(error.message);}
-}
-
-async function loadChatMessages(){
- if(!selectedChatUserId)return;
-
- const {data,error}=await db.from("messages").select("*")
-  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${selectedChatUserId}),and(sender_id.eq.${selectedChatUserId},receiver_id.eq.${currentUser.id})`)
-  .order("created_at",{ascending:true});
- if(error)return toast(error.message);
-
- $("chatMessages").innerHTML=(data||[]).map(m=>`
- <div class="chat-message ${m.sender_id===currentUser.id?"mine":""}">
- <p>${esc(m.content)}</p><small>${new Date(m.created_at).toLocaleString("fr-FR")}</small>
- </div>`).join("")||"Aucun message. Commence la conversation !";
-
- $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-}
-
-$("chatForm").onsubmit=async e=>{
- e.preventDefault();
- const content=$("chatText").value.trim();
- if(!content||!selectedChatUserId)return;
-
- try{
-  const requests=await getFriendship(selectedChatUserId);
-  if(!requests.some(r=>r.status==="accepted"))return toast("Vous n'êtes plus amis.");
-
-  const {error}=await db.from("messages").insert({
-   sender_id:currentUser.id,receiver_id:selectedChatUserId,content
-  });
-  if(error)throw error;
-
-  $("chatText").value="";
-  await loadChatMessages();
- }catch(error){toast(error.message);}
-};
-
-async function loadNotifications(){
- const {data,error}=await db.from("notifications").select("*")
-  .eq("user_id",currentUser.id)
-  .order("created_at",{ascending:false}).limit(50);
- if(error)return toast(error.message);
-
- $("notificationList").innerHTML=(data||[]).map(n=>`
- <div class="list-item">
- <b>${esc(n.message)}</b>
- <p class="muted">${new Date(n.created_at).toLocaleString("fr-FR")}</p>
- ${n.post_id?`<button class="ghost" onclick="showAppPage('discover')">Voir les créations</button>`:""}
- </div>`).join("")||"Aucune notification pour le moment.";
-
- const unread=(data||[]).filter(n=>!n.read_at).map(n=>n.id);
- if(unread.length){
-  await db.from("notifications").update({read_at:new Date().toISOString()}).in("id",unread);
- }
+ $("authScreen").style.display="none";$("app").style.display="block";
+ setUser();go("dashboard");await refreshDashboard();
 }
 
 /* AUTHENTIFICATION */
-db.auth.onAuthStateChange((event,session)=>{
- currentUser=session?.user||null;
-
- if(event==="SIGNED_OUT"){
-  selectedChatUserId=null;
-  updateLoggedOutTop();
-  showPublicHome();
- }
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("loginButton");b.disabled=true;b.textContent="Connexion…";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("loginEmail").value.trim(),password:$("loginPassword").value
+  });
+  if(error)throw error;currentUser=data.user;await enterApp();
+ }catch(error){toast(errorText(error));}
+ finally{b.disabled=false;b.textContent="Se connecter";}
 });
-
-/* RESTAURATION DE LA SESSION */
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("registerButton");b.disabled=true;b.textContent="Création…";
+ try{
+  const {data,error}=await db.auth.signUp({
+   email:$("registerEmail").value.trim(),
+   password:$("registerPassword").value,
+   options:{data:{display_name:$("registerName").value.trim()}}
+  });
+  if(error)throw error;
+  if(data.session){currentUser=data.user;await enterApp();}
+  else{toast("Compte créé. Vérifie ton e-mail pour confirmer l'inscription.");showLogin();}
+ }catch(error){toast(errorText(error));}
+ finally{b.disabled=false;b.textContent="Créer mon compte";}
+});
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error){toast(errorText(error));return;}
+ currentUser=null;showLogin();
+}
+db.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ if(currentUser){
+  $("authScreen").style.display="none";$("app").style.display="block";setUser();
+ }else showLogin();
+});
 (async()=>{
  try{
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
-
   currentUser=data.session?.user||null;
-
-  if(currentUser){
-   await ensureProfile();
-   await refreshAccount();
-   await showApplication();
-  }else{
-   showPublicHome();
-   updateLoggedOutTop();
-  }
- }catch(error){
-  console.error("Supabase:",error);
-  showPublicHome();
-  authMessage("Erreur Supabase : "+error.message,true);
- }
+  if(currentUser)await enterApp();else showLogin();
+ }catch(error){showLogin();toast("Connexion impossible : "+errorText(error));}
 })();
+
+/* PUBLICATIONS */
+function renderPosts(id,items){
+ const container=$(id);
+ if(!items.length){container.innerHTML='<div class="empty">Aucune publication pour le moment.</div>';return;}
+ container.innerHTML=items.map(p=>{
+  const media=p.media_type==="video"
+   ?`<video src="${safe(p.cover_url)}" controls preload="metadata"></video>`
+   :`<img src="${safe(p.cover_url||"")}" alt="Publication" loading="lazy">`;
+  return `<article class="post">${media}<div class="post-body">
+   <h3>${safe(p.title||"Sans titre")}</h3>
+   <p class="muted small">${safe(p.content||"")}</p>
+   <span class="badge">${safe(p.category||"Création")}</span>
+  </div></article>`;
+ }).join("");
+}
+async function loadPosts(){
+ if(!currentUser)return;
+ try{
+  const {data,error}=await db.from("stories").select("*")
+   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  myPosts=data||[];renderPosts("allPosts",myPosts);
+  renderPosts("dashboardPosts",myPosts.slice(0,3));
+  $("statPosts").textContent=myPosts.length;
+ }catch(error){
+  console.error(error);
+  $("allPosts").innerHTML='<div class="empty">Chargement impossible. Vérifie les droits de stories.</div>';
+  $("dashboardPosts").innerHTML='<div class="empty">Publications indisponibles.</div>';
+ }
+}
+$("postMedia").addEventListener("change",()=>{
+ const f=$("postMedia").files[0];
+ $("mediaInfo").textContent=f?`${f.name} — ${(f.size/1048576).toFixed(1)} Mo`:"";
+});
+$("postForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentUser){showLogin();return;}
+ const file=$("postMedia").files[0];
+ if(!file){toast("Choisis un fichier.");return;}
+ if(file.size>50*1048576){toast("Fichier trop volumineux : 50 Mo maximum.");return;}
+ const types=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+ if(!types.includes(file.type)){toast("Format de fichier non accepté.");return;}
+ const b=$("publishButton");b.disabled=true;
+ let path=null;
+ try{
+  const {data:session,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  const userId=session.session?.user?.id;
+  if(!userId)throw new Error("Reconnecte-toi.");
+  b.textContent="Envoi du média…";
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+  path=`${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const {error:upError}=await db.storage.from("creations").upload(path,file,{
+   contentType:file.type,cacheControl:"3600",upsert:false
+  });
+  if(upError)throw new Error("Stockage : "+upError.message);
+  const publicUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  if(!publicUrl)throw new Error("URL du média indisponible.");
+  b.textContent="Enregistrement…";
+  const {error}=await db.from("stories").insert({
+   user_id:userId,title:$("postTitle").value.trim(),
+   content:$("postDescription").value.trim(),
+   category:$("postCategory").value,cover_url:publicUrl,
+   media_type:file.type.startsWith("video/")?"video":"image"
+  });
+  if(error)throw new Error("Enregistrement : "+error.message);
+  $("postForm").reset();$("mediaInfo").textContent="";
+  toast("Publication enregistrée !");
+  await loadPosts();go("publications");
+ }catch(error){
+  toast(errorText(error));
+  if(path){
+   const {error:removeError}=await db.storage.from("creations").remove([path]);
+   if(removeError)console.warn(removeError);
+  }
+ }finally{b.disabled=false;b.textContent="Publier ma création";}
+});
+
+/* PRODUITS */
+function renderProducts(){
+ const el=$("productList");
+ if(!myProducts.length){el.innerHTML='<div class="empty">Ta boutique est vide. Ajoute ton premier produit.</div>';return;}
+ el.innerHTML=myProducts.map(p=>`
+  <article class="product">
+   ${p.image_url?`<img src="${safe(p.image_url)}" alt="Produit">`:'<div style="height:175px;display:grid;place-items:center;font-size:42px">◇</div>'}
+   <div class="product-body"><h3>${safe(p.title)}</h3>
+   <p class="muted small">${safe(p.description||"")}</p>
+   <div class="price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div></div>
+  </article>`).join("");
+}
+async function loadProducts(){
+ if(!currentUser)return;
+ try{
+  const {data,error}=await db.from("products").select("*")
+   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  myProducts=data||[];renderProducts();
+  $("statProducts").textContent=myProducts.length;
+ }catch(error){
+  console.error(error);
+  $("productList").innerHTML='<div class="empty">Impossible de charger les produits. Vérifie la table products.</div>';
+ }
+}
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const b=$("productButton");b.disabled=true;b.textContent="Enregistrement…";
+ let path=null;
+ try{
+  const title=$("productTitle").value.trim();
+  const description=$("productDescription").value.trim();
+  const price=Number($("productPrice").value);
+  if(!title||!Number.isFinite(price)||price<0)throw new Error("Vérifie le nom et le prix.");
+  let imageUrl=null;const file=$("productImage").files[0];
+  if(file){
+   if(file.size>10*1048576)throw new Error("Image limitée à 10 Mo.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format image non accepté.");
+   const ext=file.name.split(".").pop().toLowerCase();
+   path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+   const {error}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw error;
+   imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await db.from("products").insert({
+   user_id:currentUser.id,title,description,price,image_url:imageUrl
+  });
+  if(error)throw error;
+  $("productForm").reset();toast("Produit ajouté !");
+  await loadProducts();go("products");
+ }catch(error){
+  toast(errorText(error));
+  if(path)await db.storage.from("creations").remove([path]);
+ }finally{b.disabled=false;b.textContent="Enregistrer le produit";}
+});
+
+/* APERCU LOCAL DE PAGE DE VENTE */
+$("salesForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const title=$("salesTitle").value.trim();
+ const subtitle=$("salesSubtitle").value.trim();
+ const description=$("salesDescription").value.trim();
+ const button=$("salesButtonText").value.trim()||"Découvrir";
+ $("salesPreview").innerHTML=`
+  <div style="text-align:center;padding:18px">
+   <h2>${safe(title)}</h2>
+   <h3 style="color:#7141a1">${safe(subtitle)}</h3>
+   <p style="line-height:1.7">${safe(description)}</p>
+   <button style="background:#7138d6;color:white;border:0;border-radius:8px;padding:12px 20px">${safe(button)}</button>
+  </div>`;
+ toast("Aperçu actualisé. Il n'est pas encore publié en ligne.");
+});
+
+/* PROFIL */
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const b=e.submitter;if(b){b.disabled=true;b.textContent="Enregistrement…";}
+ try{
+  const name=$("profileDisplayName").value.trim();
+  if(!name)throw new Error("Saisis ton nom.");
+  const {data,error}=await db.auth.updateUser({
+   data:{...currentUser.user_metadata,display_name:name}
+  });
+  if(error)throw error;currentUser=data.user;
+  const file=$("avatarFile").files[0];
+  if(file){
+   if(file.size>5*1048576)throw new Error("Photo limitée à 5 Mo.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format photo non accepté.");
+   const ext=file.name.split(".").pop().toLowerCase();
+   const path=`${currentUser.id}/avatar-${Date.now()}.${ext}`;
+   const {error:upError}=await db.storage.from("avatars").upload(path,file,{contentType:file.type,upsert:true});
+   if(upError)throw upError;
+   const url=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+   const {data:updated,error:updateError}=await db.auth.updateUser({
+    data:{...currentUser.user_metadata,display_name:name,avatar_url:url}
+   });
+   if(updateError)throw updateError;currentUser=updated.user;
+  }
+  setUser();toast("Profil mis à jour.");
+ }catch(error){toast(errorText(error));}
+ finally{if(b){b.disabled=false;b.textContent="Enregistrer le profil";}}
+});
+
+async function refreshDashboard(){
+ await Promise.all([loadPosts(),loadProducts()]);
+}
 </script>
 </body>
 </html>
