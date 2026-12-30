@@ -708,10 +708,16 @@ $("postForm").addEventListener("submit",async e=>{
    upsert:false
   });
 
-  if(upError)throw new Error("Stockage : "+upError.message);
-  uploaded=true;
-
-  const publicUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  let publicUrl;
+  if(upError){
+   const network=/NetworkError|Failed to fetch|Load failed/i.test(upError.message||"");
+   if(!network||!file.type.startsWith("image/"))throw new Error("Stockage : "+upError.message);
+   console.warn("Image non envoyée vers Storage :",upError);
+   publicUrl=await smallImage(file);
+  }else{
+   uploaded=true;
+   publicUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  }
   if(!publicUrl)throw new Error("URL du média indisponible.");
 
   b.textContent="Enregistrement…";
