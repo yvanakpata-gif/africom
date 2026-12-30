@@ -304,11 +304,12 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
  <div class="section-head"><h2>Nouveau produit</h2></div>
  <div class="card form-card">
   <form id="productForm">
-   <div class="field"><label>Nom du produit</label><input id="productTitle" required maxlength="150"></div>
-   <div class="field"><label>Description</label><textarea id="productDescription" maxlength="3000"></textarea></div>
-   <div class="field"><label>Prix en FCFA</label><input id="productPrice" type="number" min="0" step="1" required></div>
-   <div class="field"><label>Image du produit</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
-   <button class="btn" id="productButton">Enregistrer le produit</button>
+   <div class="field"><label>1. Photo du produit (facultative)</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+    <img id="productPreview" alt="Aperçu" hidden style="max-width:100%;max-height:220px;margin-top:10px;border-radius:10px"></div>
+   <div class="field"><label>2. Nom du produit</label><input id="productTitle" required maxlength="150"></div>
+   <div class="field"><label>3. Prix en FCFA</label><input id="productPrice" type="number" min="0" step="1" required></div>
+   <div class="field"><label>4. Description (facultative)</label><textarea id="productDescription" maxlength="3000"></textarea></div>
+   <button class="btn full" id="productButton">Ajouter le produit</button>
   </form>
  </div>
 </section>
@@ -809,6 +810,7 @@ $("productForm").addEventListener("submit",async e=>{
   }
 
   let imageUrl=null;
+  let imageMissing=false;
   const file=$("productImage").files[0];
 
   if(file){
@@ -826,10 +828,14 @@ $("productForm").addEventListener("submit",async e=>{
     upsert:false
    });
 
-   if(error)throw error;
-   uploaded=true;
-
-   imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+   if(error){
+    if(!/NetworkError|Failed to fetch|Load failed/i.test(error.message||""))throw error;
+    console.warn("Image non envoyée :",error);
+    imageMissing=true;
+   }else{
+    uploaded=true;
+    imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+   }
   }
 
   const {error}=await db.from("products").insert({
@@ -844,7 +850,7 @@ $("productForm").addEventListener("submit",async e=>{
   uploaded=false; /* produit enregistré : on garde l'image */
 
   $("productForm").reset();
-  toast("Produit ajouté !");
+  toast(imageMissing?"Produit ajouté SANS image : l'envoi de la photo a échoué.":"Produit ajouté !");
   await loadProducts();
   go("products");
 
@@ -857,9 +863,20 @@ $("productForm").addEventListener("submit",async e=>{
   }
  }finally{
   b.disabled=false;
-  b.textContent="Enregistrer le produit";
+  b.textContent="Ajouter le produit";
  }
 });
+
+/* APERÇU DE LA PHOTO DU PRODUIT */
+$("productImage").addEventListener("change",()=>{
+ const f=$("productImage").files[0];
+ const img=$("productPreview");
+ if(img.src)URL.revokeObjectURL(img.src);
+ img.hidden=!f;
+ if(f)img.src=URL.createObjectURL(f);
+ else img.removeAttribute("src");
+});
+$("productForm").addEventListener("reset",()=>{$("productPreview").hidden=true;});
 
 /* APERÇU LOCAL DE PAGE DE VENTE */
 $("salesForm").addEventListener("submit",e=>{
