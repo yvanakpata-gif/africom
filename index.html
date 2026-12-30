@@ -613,7 +613,7 @@ function renderPosts(id,items){
  }
 
  container.innerHTML=items.map(p=>{
-  const media=p.media_type==="video"
+  const media=/\.(mp4|webm|mov)$/i.test(p.cover_url||"")
    ?`<video src="${safe(p.cover_url)}" controls preload="metadata"></video>`
    :`<img src="${safe(p.cover_url||"")}" alt="Publication" loading="lazy">`;
 
@@ -721,8 +721,7 @@ $("postForm").addEventListener("submit",async e=>{
    title:$("postTitle").value.trim(),
    content:$("postDescription").value.trim(),
    category:$("postCategory").value,
-   cover_url:publicUrl,
-   media_type:file.type.startsWith("video/")?"video":"image"
+   cover_url:publicUrl
   });
 
   if(error)throw new Error("Enregistrement : "+error.message);
@@ -747,6 +746,20 @@ $("postForm").addEventListener("submit",async e=>{
  }
 });
 
+/* SOLUTION PROVISOIRE : photo réduite, enregistrée dans la table products */
+async function smallImage(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.6);
+}
+
 /* PRODUITS */
 function renderProducts(){
  const el=$("productList");
@@ -762,7 +775,7 @@ function renderProducts(){
     ?`<img src="${safe(p.image_url)}" alt="Produit">`
     :'<div style="height:175px;display:grid;place-items:center;font-size:42px">◇</div>'}
    <div class="product-body">
-    <h3>${safe(p.title)}</h3>
+    <h3>${safe(p.name)}</h3>
     <p class="muted small">${safe(p.description||"")}</p>
     <div class="price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div>
    </div>
@@ -810,7 +823,6 @@ $("productForm").addEventListener("submit",async e=>{
   }
 
   let imageUrl=null;
-  let imageMissing=false;
   const file=$("productImage").files[0];
 
   if(file){
@@ -831,7 +843,7 @@ $("productForm").addEventListener("submit",async e=>{
    if(error){
     if(!/NetworkError|Failed to fetch|Load failed/i.test(error.message||""))throw error;
     console.warn("Image non envoyée :",error);
-    imageMissing=true;
+    imageUrl=await smallImage(file);
    }else{
     uploaded=true;
     imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
@@ -840,7 +852,7 @@ $("productForm").addEventListener("submit",async e=>{
 
   const {error}=await db.from("products").insert({
    user_id:currentUser.id,
-   title,
+   name:title,
    description,
    price,
    image_url:imageUrl
@@ -850,7 +862,7 @@ $("productForm").addEventListener("submit",async e=>{
   uploaded=false; /* produit enregistré : on garde l'image */
 
   $("productForm").reset();
-  toast(imageMissing?"Produit ajouté SANS image : l'envoi de la photo a échoué.":"Produit ajouté !");
+  toast("Produit ajouté !");
   await loadProducts();
   go("products");
 
