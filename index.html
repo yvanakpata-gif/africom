@@ -650,11 +650,18 @@ async function loadPosts(){
  }
 }
 
-$("postMedia").addEventListener("change",()=>{
+$("postMedia").addEventListener("change",async()=>{
  const f=$("postMedia").files[0];
- $("mediaInfo").textContent=f
-  ?`${f.name} — ${(f.size/1048576).toFixed(1)} Mo`
-  :"";
+ const info=$("mediaInfo");
+ if(!f){info.textContent="";return;}
+ const label=`${f.name} — ${Math.round(f.size/1024)} Ko`;
+ info.textContent=label+" — test de lecture…";
+ try{
+  const bytes=await f.arrayBuffer();
+  info.textContent=label+` — FICHIER LISIBLE (${bytes.byteLength} octets)`;
+ }catch(error){
+  info.textContent=label+` — FICHIER ILLISIBLE (${error.name})`;
+ }
 });
 
 $("postForm").addEventListener("submit",async e=>{
