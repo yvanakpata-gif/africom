@@ -349,9 +349,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <script>
 "use strict";
 
-/* CONFIGURATION DU PROJET */
+/* CONFIGURATION SUPABASE */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
-const SUPABASE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
+const SUPABASE_KEY="sb_publishable_hA22iNVD5LE7g8mDUZdg_wUSs6in4";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
@@ -359,34 +359,66 @@ let myPosts=[];
 let myProducts=[];
 
 const $=id=>document.getElementById(id);
+
 function toast(message){
- const el=$("toast");el.textContent=message;el.classList.add("show");
- clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),5000);
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove("show"),6000);
 }
+
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
+
 function errorText(error){
- console.error(error);return error?.message||"Une erreur est survenue.";
+ console.error("AFRICOM LIGHT :",error);
+ if(error instanceof TypeError && /fetch/i.test(error.message)){
+  return "Connexion réseau impossible vers Supabase. Vérifie la connexion et réessaie. Si le problème continue aussi dans Supabase, le code HTML ne peut pas le corriger seul.";
+ }
+ return error?.message||"Une erreur est survenue.";
 }
+
+function makeFileName(file){
+ const raw=(file.name.split(".").pop()||"jpg").toLowerCase();
+ const ext=raw.replace(/[^a-z0-9]/g,"")||"jpg";
+ const unique=window.crypto?.randomUUID
+  ?window.crypto.randomUUID()
+  :`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+ return `${Date.now()}-${unique}.${ext}`;
+}
+
 function showLogin(){
- $("authScreen").style.display="grid";$("app").style.display="none";
- $("loginPanel").hidden=false;$("registerPanel").hidden=true;
+ $("authScreen").style.display="grid";
+ $("app").style.display="none";
+ $("loginPanel").hidden=false;
+ $("registerPanel").hidden=true;
 }
+
 function showRegister(){
- $("loginPanel").hidden=true;$("registerPanel").hidden=false;
+ $("loginPanel").hidden=true;
+ $("registerPanel").hidden=false;
 }
+
 function setUser(){
  if(!currentUser)return;
- const name=currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Créateur";
- $("sideName").textContent=name;$("profileName").textContent=name;
+ const name=currentUser.user_metadata?.display_name||
+  currentUser.email?.split("@")[0]||"Créateur";
+
+ $("sideName").textContent=name;
+ $("profileName").textContent=name;
  $("profileEmail").textContent=currentUser.email||"";
  $("settingsEmail").textContent=currentUser.email||"";
  $("profileDisplayName").value=name;
+
  const initial=(name[0]||"A").toUpperCase();
- ["sideAvatar","topAvatar","profileAvatar"].forEach(id=>$(id).textContent=initial);
+ ["sideAvatar","topAvatar","profileAvatar"].forEach(id=>{
+  $(id).textContent=initial;
+ });
+
  const avatar=currentUser.user_metadata?.avatar_url;
  if(avatar){
   ["sideAvatar","topAvatar","profileAvatar"].forEach(id=>{
@@ -394,44 +426,80 @@ function setUser(){
   });
  }
 }
+
 const titles={
- dashboard:"Tableau de bord",publish:"Publier une création",
- publications:"Mes publications",products:"Ma boutique",
- addProduct:"Ajouter un produit",sales:"Pages de vente",
- orders:"Commandes",customers:"Clients",profile:"Mon profil",settings:"Paramètres"
+ dashboard:"Tableau de bord",
+ publish:"Publier une création",
+ publications:"Mes publications",
+ products:"Ma boutique",
+ addProduct:"Ajouter un produit",
+ sales:"Pages de vente",
+ orders:"Commandes",
+ customers:"Clients",
+ profile:"Mon profil",
+ settings:"Paramètres"
 };
+
 function go(page){
- const target=$("page-"+page);if(!target)return;
+ const target=$("page-"+page);
+ if(!target)return;
+
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  target.classList.add("active");
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+
  $("pageTitle").textContent=titles[page]||"AFRICOM LIGHT";
+
  if(page==="products")loadProducts();
  if(page==="publications")loadPosts();
  if(page==="dashboard")refreshDashboard();
  if(page==="profile")setUser();
 }
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.addEventListener("click",()=>go(b.dataset.page));
+});
 
 async function enterApp(){
  if(!currentUser)return;
- $("authScreen").style.display="none";$("app").style.display="block";
- setUser();go("dashboard");await refreshDashboard();
+ $("authScreen").style.display="none";
+ $("app").style.display="block";
+ setUser();
+ go("dashboard");
 }
 
 /* AUTHENTIFICATION */
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=$("loginButton");b.disabled=true;b.textContent="Connexion…";
+ e.preventDefault();
+ const b=$("loginButton");
+ b.disabled=true;
+ b.textContent="Connexion…";
+
  try{
   const {data,error}=await db.auth.signInWithPassword({
-   email:$("loginEmail").value.trim(),password:$("loginPassword").value
+   email:$("loginEmail").value.trim(),
+   password:$("loginPassword").value
   });
-  if(error)throw error;currentUser=data.user;await enterApp();
- }catch(error){toast(errorText(error));}
- finally{b.disabled=false;b.textContent="Se connecter";}
+  if(error)throw error;
+  currentUser=data.user;
+  await enterApp();
+ }catch(error){
+  toast(errorText(error));
+ }finally{
+  b.disabled=false;
+  b.textContent="Se connecter";
+ }
 });
+
 $("registerForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=$("registerButton");b.disabled=true;b.textContent="Création…";
+ e.preventDefault();
+ const b=$("registerButton");
+ b.disabled=true;
+ b.textContent="Création…";
+
  try{
   const {data,error}=await db.auth.signUp({
    email:$("registerEmail").value.trim(),
@@ -439,53 +507,94 @@ $("registerForm").addEventListener("submit",async e=>{
    options:{data:{display_name:$("registerName").value.trim()}}
   });
   if(error)throw error;
-  if(data.session){currentUser=data.user;await enterApp();}
-  else{toast("Compte créé. Vérifie ton e-mail pour confirmer l'inscription.");showLogin();}
- }catch(error){toast(errorText(error));}
- finally{b.disabled=false;b.textContent="Créer mon compte";}
+
+  if(data.session){
+   currentUser=data.user;
+   await enterApp();
+  }else{
+   toast("Compte créé. Vérifie ton e-mail pour confirmer l'inscription.");
+   showLogin();
+  }
+ }catch(error){
+  toast(errorText(error));
+ }finally{
+  b.disabled=false;
+  b.textContent="Créer mon compte";
+ }
 });
+
 async function logout(){
  const {error}=await db.auth.signOut();
- if(error){toast(errorText(error));return;}
- currentUser=null;showLogin();
+ if(error){
+  toast(errorText(error));
+  return;
+ }
+ currentUser=null;
+ showLogin();
 }
+
 db.auth.onAuthStateChange((_event,session)=>{
  currentUser=session?.user||null;
  if(currentUser){
-  $("authScreen").style.display="none";$("app").style.display="block";setUser();
- }else showLogin();
+  $("authScreen").style.display="none";
+  $("app").style.display="block";
+  setUser();
+ }else{
+  showLogin();
+ }
 });
+
 (async()=>{
  try{
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
   currentUser=data.session?.user||null;
-  if(currentUser)await enterApp();else showLogin();
- }catch(error){showLogin();toast("Connexion impossible : "+errorText(error));}
+  if(currentUser)await enterApp();
+  else showLogin();
+ }catch(error){
+  showLogin();
+  toast("Connexion impossible : "+errorText(error));
+ }
 })();
 
 /* PUBLICATIONS */
 function renderPosts(id,items){
  const container=$(id);
- if(!items.length){container.innerHTML='<div class="empty">Aucune publication pour le moment.</div>';return;}
+
+ if(!items.length){
+  container.innerHTML='<div class="empty">Aucune publication pour le moment.</div>';
+  return;
+ }
+
  container.innerHTML=items.map(p=>{
   const media=p.media_type==="video"
    ?`<video src="${safe(p.cover_url)}" controls preload="metadata"></video>`
    :`<img src="${safe(p.cover_url||"")}" alt="Publication" loading="lazy">`;
-  return `<article class="post">${media}<div class="post-body">
-   <h3>${safe(p.title||"Sans titre")}</h3>
-   <p class="muted small">${safe(p.content||"")}</p>
-   <span class="badge">${safe(p.category||"Création")}</span>
-  </div></article>`;
+
+  return `<article class="post">
+   ${media}
+   <div class="post-body">
+    <h3>${safe(p.title||"Sans titre")}</h3>
+    <p class="muted small">${safe(p.content||"")}</p>
+    <span class="badge">${safe(p.category||"Création")}</span>
+   </div>
+  </article>`;
  }).join("");
 }
+
 async function loadPosts(){
  if(!currentUser)return;
+
  try{
   const {data,error}=await db.from("stories").select("*")
-   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+   .eq("user_id",currentUser.id)
+   .order("created_at",{ascending:false})
+   .limit(50);
+
   if(error)throw error;
-  myPosts=data||[];renderPosts("allPosts",myPosts);
+
+  myPosts=data||[];
+  renderPosts("allPosts",myPosts);
   renderPosts("dashboardPosts",myPosts.slice(0,3));
   $("statPosts").textContent=myPosts.length;
  }catch(error){
@@ -494,122 +603,229 @@ async function loadPosts(){
   $("dashboardPosts").innerHTML='<div class="empty">Publications indisponibles.</div>';
  }
 }
+
 $("postMedia").addEventListener("change",()=>{
  const f=$("postMedia").files[0];
- $("mediaInfo").textContent=f?`${f.name} — ${(f.size/1048576).toFixed(1)} Mo`:"";
+ $("mediaInfo").textContent=f
+  ?`${f.name} — ${(f.size/1048576).toFixed(1)} Mo`
+  :"";
 });
+
 $("postForm").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!currentUser){showLogin();return;}
+
+ if(!currentUser){
+  showLogin();
+  return;
+ }
+
  const file=$("postMedia").files[0];
- if(!file){toast("Choisis un fichier.");return;}
- if(file.size>50*1048576){toast("Fichier trop volumineux : 50 Mo maximum.");return;}
- const types=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
- if(!types.includes(file.type)){toast("Format de fichier non accepté.");return;}
- const b=$("publishButton");b.disabled=true;
+ if(!file){
+  toast("Choisis un fichier.");
+  return;
+ }
+
+ if(file.size>50*1048576){
+  toast("Fichier trop volumineux : 50 Mo maximum.");
+  return;
+ }
+
+ const types=[
+  "image/jpeg","image/png","image/webp","image/gif",
+  "video/mp4","video/webm","video/quicktime"
+ ];
+
+ if(!types.includes(file.type)){
+  toast("Format de fichier non accepté.");
+  return;
+ }
+
+ const b=$("publishButton");
+ b.disabled=true;
  let path=null;
+
  try{
   const {data:session,error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
+
   const userId=session.session?.user?.id;
   if(!userId)throw new Error("Reconnecte-toi.");
+
   b.textContent="Envoi du média…";
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-  path=`${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+  path=`${userId}/${makeFileName(file)}`;
+
   const {error:upError}=await db.storage.from("creations").upload(path,file,{
-   contentType:file.type,cacheControl:"3600",upsert:false
+   contentType:file.type,
+   cacheControl:"3600",
+   upsert:false
   });
+
   if(upError)throw new Error("Stockage : "+upError.message);
+
   const publicUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
   if(!publicUrl)throw new Error("URL du média indisponible.");
+
   b.textContent="Enregistrement…";
+
   const {error}=await db.from("stories").insert({
-   user_id:userId,title:$("postTitle").value.trim(),
+   user_id:userId,
+   title:$("postTitle").value.trim(),
    content:$("postDescription").value.trim(),
-   category:$("postCategory").value,cover_url:publicUrl,
+   category:$("postCategory").value,
+   cover_url:publicUrl,
    media_type:file.type.startsWith("video/")?"video":"image"
   });
+
   if(error)throw new Error("Enregistrement : "+error.message);
-  $("postForm").reset();$("mediaInfo").textContent="";
+
+  $("postForm").reset();
+  $("mediaInfo").textContent="";
   toast("Publication enregistrée !");
-  await loadPosts();go("publications");
+  await loadPosts();
+  go("publications");
+
  }catch(error){
   toast(errorText(error));
+
   if(path){
    const {error:removeError}=await db.storage.from("creations").remove([path]);
-   if(removeError)console.warn(removeError);
+   if(removeError)console.warn("Nettoyage du fichier :",removeError);
   }
- }finally{b.disabled=false;b.textContent="Publier ma création";}
+ }finally{
+  b.disabled=false;
+  b.textContent="Publier ma création";
+ }
 });
 
 /* PRODUITS */
 function renderProducts(){
  const el=$("productList");
- if(!myProducts.length){el.innerHTML='<div class="empty">Ta boutique est vide. Ajoute ton premier produit.</div>';return;}
+
+ if(!myProducts.length){
+  el.innerHTML='<div class="empty">Ta boutique est vide. Ajoute ton premier produit.</div>';
+  return;
+ }
+
  el.innerHTML=myProducts.map(p=>`
   <article class="product">
-   ${p.image_url?`<img src="${safe(p.image_url)}" alt="Produit">`:'<div style="height:175px;display:grid;place-items:center;font-size:42px">◇</div>'}
-   <div class="product-body"><h3>${safe(p.title)}</h3>
-   <p class="muted small">${safe(p.description||"")}</p>
-   <div class="price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div></div>
-  </article>`).join("");
+   ${p.image_url
+    ?`<img src="${safe(p.image_url)}" alt="Produit">`
+    :'<div style="height:175px;display:grid;place-items:center;font-size:42px">◇</div>'}
+   <div class="product-body">
+    <h3>${safe(p.title)}</h3>
+    <p class="muted small">${safe(p.description||"")}</p>
+    <div class="price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div>
+   </div>
+  </article>
+ `).join("");
 }
+
 async function loadProducts(){
  if(!currentUser)return;
+
  try{
   const {data,error}=await db.from("products").select("*")
-   .eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+   .eq("user_id",currentUser.id)
+   .order("created_at",{ascending:false})
+   .limit(100);
+
   if(error)throw error;
-  myProducts=data||[];renderProducts();
+
+  myProducts=data||[];
+  renderProducts();
   $("statProducts").textContent=myProducts.length;
  }catch(error){
   console.error(error);
   $("productList").innerHTML='<div class="empty">Impossible de charger les produits. Vérifie la table products.</div>';
  }
 }
+
 $("productForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!currentUser)return;
- const b=$("productButton");b.disabled=true;b.textContent="Enregistrement…";
+ e.preventDefault();
+ if(!currentUser)return;
+
+ const b=$("productButton");
+ b.disabled=true;
+ b.textContent="Enregistrement…";
  let path=null;
+
  try{
   const title=$("productTitle").value.trim();
   const description=$("productDescription").value.trim();
   const price=Number($("productPrice").value);
-  if(!title||!Number.isFinite(price)||price<0)throw new Error("Vérifie le nom et le prix.");
-  let imageUrl=null;const file=$("productImage").files[0];
+
+  if(!title||!Number.isFinite(price)||price<0){
+   throw new Error("Vérifie le nom et le prix.");
+  }
+
+  let imageUrl=null;
+  const file=$("productImage").files[0];
+
   if(file){
    if(file.size>10*1048576)throw new Error("Image limitée à 10 Mo.");
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format image non accepté.");
-   const ext=file.name.split(".").pop().toLowerCase();
-   path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-   const {error}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:false});
+
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    throw new Error("Format image non accepté.");
+   }
+
+   path=`${currentUser.id}/${makeFileName(file)}`;
+
+   const {error}=await db.storage.from("creations").upload(path,file,{
+    contentType:file.type,
+    cacheControl:"3600",
+    upsert:false
+   });
+
    if(error)throw error;
+
    imageUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
   }
+
   const {error}=await db.from("products").insert({
-   user_id:currentUser.id,title,description,price,image_url:imageUrl
+   user_id:currentUser.id,
+   title,
+   description,
+   price,
+   image_url:imageUrl
   });
+
   if(error)throw error;
-  $("productForm").reset();toast("Produit ajouté !");
-  await loadProducts();go("products");
+
+  $("productForm").reset();
+  toast("Produit ajouté !");
+  await loadProducts();
+  go("products");
+
  }catch(error){
   toast(errorText(error));
-  if(path)await db.storage.from("creations").remove([path]);
- }finally{b.disabled=false;b.textContent="Enregistrer le produit";}
+
+  if(path){
+   const {error:removeError}=await db.storage.from("creations").remove([path]);
+   if(removeError)console.warn(removeError);
+  }
+ }finally{
+  b.disabled=false;
+  b.textContent="Enregistrer le produit";
+ }
 });
 
-/* APERCU LOCAL DE PAGE DE VENTE */
+/* APERÇU LOCAL DE PAGE DE VENTE */
 $("salesForm").addEventListener("submit",e=>{
- e.preventDefault(); const title=safe($("salesTitle").value.trim()||"Ta future page de vente");
+ e.preventDefault();
+
+ const title=safe($("salesTitle").value.trim()||"Ta future page de vente");
  const subtitle=safe($("salesSubtitle").value.trim());
  const desc=safe($("salesDescription").value.trim());
  const btnText=safe($("salesButtonText").value.trim()||"Découvrir mes produits");
+
  $("salesPreview").innerHTML=`
   <h2>${title}</h2>
   ${subtitle?`<p style="color:#7138d6;font-weight:bold;margin-top:-10px">${subtitle}</p>`:""}
   <p style="line-height:1.5;margin:15px 0">${desc||"Aucune description renseignée."}</p>
   <button type="button" class="btn">${btnText}</button>
  `;
+
  toast("Aperçu mis à jour !");
 });
 
@@ -618,91 +834,64 @@ async function refreshDashboard(){
  await Promise.all([loadPosts(),loadProducts()]);
 }
 
-/* PROFIL */
+/* PROFIL ET PHOTO */
 $("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!currentUser)return;
+
  const btn=e.target.querySelector("button");
- btn.disabled=true;btn.textContent="Enregistrement…";
+ btn.disabled=true;
+ btn.textContent="Enregistrement…";
+
  try{
   const displayName=$("profileDisplayName").value.trim();
   if(!displayName)throw new Error("Le nom affiché est requis.");
+
   let avatarUrl=currentUser.user_metadata?.avatar_url||null;
   const file=$("avatarFile").files[0];
+
   if(file){
    if(file.size>5*1048576)throw new Error("Photo limitée à 5 Mo.");
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format image non accepté.");
-   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-   const path=`${currentUser.id}/avatar-${Date.now()}.${ext}`;
-   const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:true});
-   if(upErr)throw upErr;
-   avatarUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    throw new Error("Format image non accepté.");
+   }
+
+   const path=`${currentUser.id}/${makeFileName(file)}`;
+
+   const {error:upErr}=await db.storage.from("avatars").upload(path,file,{
+    contentType:file.type,
+    cacheControl:"3600",
+    upsert:false
+   });
+
+   if(upErr)throw new Error("Photo de profil : "+upErr.message);
+
+   avatarUrl=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
   }
+
   const {data,error}=await db.auth.updateUser({
-   data:{display_name:displayName,avatar_url:avatarUrl}
+   data:{
+    ...currentUser.user_metadata,
+    display_name:displayName,
+    avatar_url:avatarUrl
+   }
   });
+
   if(error)throw error;
+
   currentUser=data.user;
   setUser();
   $("avatarFile").value="";
   toast("Profil mis à jour !");
+
  }catch(error){
   toast(errorText(error));
  }finally{
-  btn.disabled=false;btn.textContent="Enregistrer le profil";
+  btn.disabled=false;
+  btn.textContent="Enregistrer le profil";
  }
 });
-</script>
-</body>
-</html>
-
- const title=$("salesTitle").value.trim();
- const subtitle=$("salesSubtitle").value.trim();
- const description=$("salesDescription").value.trim();
- const button=$("salesButtonText").value.trim()||"Découvrir";
- $("salesPreview").innerHTML=`
-  <div style="text-align:center;padding:18px">
-   <h2>${safe(title)}</h2>
-   <h3 style="color:#7141a1">${safe(subtitle)}</h3>
-   <p style="line-height:1.7">${safe(description)}</p>
-   <button style="background:#7138d6;color:white;border:0;border-radius:8px;padding:12px 20px">${safe(button)}</button>
-  </div>`;
- toast("Aperçu actualisé. Il n'est pas encore publié en ligne.");
-});
-
-/* PROFIL */
-$("profileForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!currentUser)return;
- const b=e.submitter;if(b){b.disabled=true;b.textContent="Enregistrement…";}
- try{
-  const name=$("profileDisplayName").value.trim();
-  if(!name)throw new Error("Saisis ton nom.");
-  const {data,error}=await db.auth.updateUser({
-   data:{...currentUser.user_metadata,display_name:name}
-  });
-  if(error)throw error;currentUser=data.user;
-  const file=$("avatarFile").files[0];
-  if(file){
-   if(file.size>5*1048576)throw new Error("Photo limitée à 5 Mo.");
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format photo non accepté.");
-   const ext=file.name.split(".").pop().toLowerCase();
-   const path=`${currentUser.id}/avatar-${Date.now()}.${ext}`;
-   const {error:upError}=await db.storage.from("avatars").upload(path,file,{contentType:file.type,upsert:true});
-   if(upError)throw upError;
-   const url=db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
-   const {data:updated,error:updateError}=await db.auth.updateUser({
-    data:{...currentUser.user_metadata,display_name:name,avatar_url:url}
-   });
-   if(updateError)throw updateError;currentUser=updated.user;
-  }
-  setUser();toast("Profil mis à jour.");
- }catch(error){toast(errorText(error));}
- finally{if(b){b.disabled=false;b.textContent="Enregistrer le profil";}}
-});
-
-async function refreshDashboard(){
- await Promise.all([loadPosts(),loadProducts()]);
-}
 </script>
 </body>
 </html>
