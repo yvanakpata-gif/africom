@@ -600,7 +600,62 @@ $("productForm").addEventListener("submit",async e=>{
 
 /* APERCU LOCAL DE PAGE DE VENTE */
 $("salesForm").addEventListener("submit",e=>{
+ e.preventDefault(); const title=safe($("salesTitle").value.trim()||"Ta future page de vente");
+ const subtitle=safe($("salesSubtitle").value.trim());
+ const desc=safe($("salesDescription").value.trim());
+ const btnText=safe($("salesButtonText").value.trim()||"Découvrir mes produits");
+ $("salesPreview").innerHTML=`
+  <h2>${title}</h2>
+  ${subtitle?`<p style="color:#7138d6;font-weight:bold;margin-top:-10px">${subtitle}</p>`:""}
+  <p style="line-height:1.5;margin:15px 0">${desc||"Aucune description renseignée."}</p>
+  <button type="button" class="btn">${btnText}</button>
+ `;
+ toast("Aperçu mis à jour !");
+});
+
+/* TABLEAU DE BORD */
+async function refreshDashboard(){
+ await Promise.all([loadPosts(),loadProducts()]);
+}
+
+/* PROFIL */
+$("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ if(!currentUser)return;
+ const btn=e.target.querySelector("button");
+ btn.disabled=true;btn.textContent="Enregistrement…";
+ try{
+  const displayName=$("profileDisplayName").value.trim();
+  if(!displayName)throw new Error("Le nom affiché est requis.");
+  let avatarUrl=currentUser.user_metadata?.avatar_url||null;
+  const file=$("avatarFile").files[0];
+  if(file){
+   if(file.size>5*1048576)throw new Error("Photo limitée à 5 Mo.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Format image non accepté.");
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+   const path=`${currentUser.id}/avatar-${Date.now()}.${ext}`;
+   const {error:upErr}=await db.storage.from("creations").upload(path,file,{contentType:file.type,upsert:true});
+   if(upErr)throw upErr;
+   avatarUrl=db.storage.from("creations").getPublicUrl(path).data.publicUrl;
+  }
+  const {data,error}=await db.auth.updateUser({
+   data:{display_name:displayName,avatar_url:avatarUrl}
+  });
+  if(error)throw error;
+  currentUser=data.user;
+  setUser();
+  $("avatarFile").value="";
+  toast("Profil mis à jour !");
+ }catch(error){
+  toast(errorText(error));
+ }finally{
+  btn.disabled=false;btn.textContent="Enregistrer le profil";
+ }
+});
+</script>
+</body>
+</html>
+
  const title=$("salesTitle").value.trim();
  const subtitle=$("salesSubtitle").value.trim();
  const description=$("salesDescription").value.trim();
