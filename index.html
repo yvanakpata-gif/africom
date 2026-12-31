@@ -1289,5 +1289,91 @@ new MutationObserver(()=>{
  document.querySelector('#socialTop [data-go="notifs"]').textContent="♪"+(n?" "+n[0]:"");
 }).observe($("notifLabel"),{childList:true});
 </script>
+<style>
+body{background:radial-gradient(900px 500px at 85% -10%,#271340,var(--bg) 70%) fixed}
+h1,h2,h3{letter-spacing:-.3px}
+.card,.stat,.post,.product{border-radius:18px;box-shadow:0 10px 30px #0004}
+.product,.post{transition:transform .2s,border-color .2s}
+.product:hover{transform:translateY(-3px);border-color:var(--purple2)}
+.btn{border-radius:30px;min-height:40px}
+input,textarea,select{border-radius:12px}
+.topbar{background:#100b19ee;backdrop-filter:blur(10px)}
+.welcome{box-shadow:0 14px 40px #2a105055}
+:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+#menuButton,#shade{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:700px){
+ #menuButton{display:block;background:none;border:0;color:#fff;font-size:24px;padding:8px}
+ .on-hub #menuButton{display:none}
+ #app .main{margin-left:0}
+ #app .sidebar{display:flex;width:min(280px,82vw);padding:20px 14px;z-index:30;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+ #app.menu-open .sidebar{transform:none;visibility:visible}
+ #app.menu-open #shade{display:block;position:fixed;inset:0;background:#000a;z-index:20}
+ #app .sidebar .logo{font-size:20px;text-align:left}
+ #app .nav-label{font-size:10px;margin:18px 10px 8px}
+ #app .nav button{font-size:15px;justify-content:flex-start;padding:14px}
+ #app .modes{flex-direction:row}
+ #app .modes button{font-size:13px}
+ #app .user-info,#app .user-mini .btn{display:block}
+ #app .topbar{height:60px;padding:0 8px;gap:4px}
+ .topbar .avatar{display:none}
+ .on-social #socialTop button{min-width:0;font-size:18px}
+ .content{padding:14px}
+ .card{padding:15px}
+ input,textarea,select{font-size:16px}
+ .grid{gap:10px}
+ .post img,.product img{height:220px}
+ .toast{left:12px;right:12px;bottom:12px;max-width:none}
+}
+</style>
+<script>
+"use strict";
+document.querySelector(".topbar").insertAdjacentHTML("afterbegin",'<button type="button" id="menuButton" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>');
+$("app").insertAdjacentHTML("beforeend",'<div id="shade"></div>');
+const setMenu=open=>{$("app").classList.toggle("menu-open",open);$("menuButton").setAttribute("aria-expanded",open);};
+$("menuButton").onclick=()=>setMenu(true);
+$("shade").onclick=()=>setMenu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false);});
+document.querySelector(".sidebar").addEventListener("click",e=>{if(e.target.closest("button"))setMenu(false);});
+</script>
+<script>
+"use strict";
+socialPages.push("market");
+titles.market="Marketplace";
+const side1=document.querySelector("#page-feed .side");
+side1.innerHTML=[["profile","👤","Mon profil"],["friends","👥","Amis"],["messages","💬","Messages"],["notifs","🔔","Notifications"],["publications","📝","Mes posts"],["market","🏪","Marketplace"]].map(([p,i,l])=>`<button type="button" class="link" data-go="${p}">${i}&nbsp; ${l}</button>`).join("");
+document.querySelector('#socialTop [data-go="notifs"]').insertAdjacentHTML("beforebegin",'<button type="button" data-go="market" title="Marketplace" aria-label="Marketplace">🏪</button>');
+document.querySelector("#navSocial").insertAdjacentHTML("beforeend",'<button type="button" data-go="market"><span>🏪</span> Marketplace</button>');
+
+section("market","Marketplace",'<input id="marketSearch" placeholder="Rechercher un produit"><div id="marketList" style="margin-top:14px"></div>');
+$("chatBox").insertAdjacentHTML("beforebegin",'<input id="messageSearch" placeholder="Rechercher dans la conversation" style="margin-top:12px">');
+$("notifList").insertAdjacentHTML("beforebegin",'<div class="btn-row" style="margin-bottom:12px"><button type="button" class="btn small" data-filter="all">Toutes</button><button type="button" class="btn secondary small" data-filter="new">Non lues</button></div>');
+
+const match=(nodes,text)=>nodes.forEach(n=>n.hidden=!n.textContent.toLowerCase().includes(text.toLowerCase()));
+const filterMessages=()=>match($("chatBox").querySelectorAll("p"),$("messageSearch").value);
+$("messageSearch").oninput=filterMessages;
+new MutationObserver(filterMessages).observe($("chatBox"),{childList:true});
+$("marketSearch").oninput=()=>match($("marketList").querySelectorAll("article"),$("marketSearch").value);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-filter]");
+ if(!b)return;
+ $("notifList").querySelectorAll(".card").forEach(c=>c.hidden=b.dataset.filter==="new"&&!c.textContent.startsWith("●"));
+ document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("secondary",x!==b));
+});
+
+const goMarket=go;
+go=function(page){
+ goMarket(page);
+ if(page!=="market")return;
+ $("roleBadge").hidden=true;
+ run(async()=>{
+  const [list,who]=await Promise.all([q(db.from("products").select("*").order("created_at",{ascending:false}).limit(50)),names()]);
+  $("marketList").innerHTML=list.map(p=>{
+   const phone=who[p.user_id]?.phone;
+   return `<article class="post" style="margin-bottom:14px">${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:""}<div class="post-body"><h3>${safe(p.name)}</h3><div class="price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div><p class="muted small">${safe(who[p.user_id]?.name||"Vendeur")}</p>${phone?`<a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(phone)}">Contacter sur WhatsApp</a>`:""}</div></article>`;
+  }).join("")||'<div class="empty">Aucun produit.</div>';
+ });
+};
+</script>
 </body>
 </html>
