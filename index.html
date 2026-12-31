@@ -1116,5 +1116,119 @@ $("profileForm").addEventListener("submit",async e=>{
  }
 });
 </script>
+<script>
+"use strict";
+const q=async r=>{const {data,error}=await r;if(error)throw error;return data;};
+const run=fn=>Promise.resolve().then(fn).catch(e=>toast(errorText(e)));
+const act=(a,id,label)=>`<button type="button" class="btn secondary small" data-a="${a}" data-id="${safe(id)}">${label}</button>`;
+let chatWith=null;
+const names=async()=>Object.fromEntries((await q(db.from("al_profiles").select("*"))).map(p=>[p.id,p]));
+const links=()=>q(db.from("al_friends").select("*").or(`from_id.eq.${currentUser.id},to_id.eq.${currentUser.id}`));
+
+document.querySelector("#navSocial").insertAdjacentHTML("beforeend",`<button data-page="friends"><span>♙</span> Amis</button><button data-page="messages"><span>✉</span> Messages</button><button data-page="notifs"><span>♪</span> <b id="notifLabel">Notifications</b></button>`);
+document.querySelectorAll("#navSocial [data-page]").forEach(b=>{if(["friends","messages","notifs"].includes(b.dataset.page))b.onclick=()=>go(b.dataset.page);});
+const section=(id,title,html)=>document.querySelector(".content").insertAdjacentHTML("beforeend",`<section class="page" id="page-${id}"><div class="feed"><div class="section-head"><h2>${title}</h2></div>${html}</div></section>`);
+section("friends","Amis",'<div id="friendList"></div>');
+section("messages","Messages",'<div id="chatList" class="btn-row"></div><div id="chatBox" class="card" style="margin:14px 0;max-height:360px;overflow:auto">Choisis un ami.</div><form id="chatForm" class="btn-row"><input id="chatText" maxlength="2000" placeholder="Ton message" required><button class="btn">Envoyer</button></form>');
+section("notifs","Notifications",'<div id="notifList"></div>');
+Object.assign(titles,{friends:"Amis",messages:"Messages",notifs:"Notifications"});
+
+$("page-products").insertAdjacentHTML("afterbegin",`<div class="card"><label>Numéro WhatsApp avec indicatif (visible sur ta boutique)</label><input id="shopPhone" inputmode="tel"><div class="btn-row" style="margin-top:10px">${act("phone","","Enregistrer")}${act("share","","Copier le lien de ma boutique")}</div></div><input id="search" placeholder="Rechercher un produit" style="margin-top:12px">`);
+
+const baseGo=go;
+go=function(page){
+ baseGo(page);
+ if(["friends","messages","notifs"].includes(page)){$("roleBadge").hidden=false;$("roleBadge").textContent="ESPACE CRÉATEUR";}
+ run(async()=>{
+  if(page==="hub"){
+   await q(db.from("al_profiles").upsert({id:currentUser.id,name:$("sideName").textContent,avatar:currentUser.user_metadata?.avatar_url||null}));
+   await badge();
+  }
+  if(page==="friends")await loadFriends();
+  if(page==="messages")await loadChats();
+  if(page==="notifs")await loadNotifs();
+  if(page==="products")$("shopPhone").value=(await names())[currentUser.id]?.phone||"";
+ });
+};
+
+loadFeed=()=>run(async()=>{
+ const [posts,likes,comments,who]=await Promise.all([
+  q(db.from("stories").select("*").order("created_at",{ascending:false}).limit(30)),
+  q(db.from("al_likes").select("*")),
+  q(db.from("al_comments").select("*").order("created_at")),names()]);
+ $("feedList").innerHTML=posts.map(p=>{
+  const l=likes.filter(x=>x.post_id===p.id), mine=l.some(x=>x.user_id===currentUser.id), url=safe(p.cover_url||"");
+  return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
+  ${!url?"":/\.(mp4|webm|mov)$/i.test(p.cover_url)?`<video src="${url}" controls></video>`:`<img src="${url}" alt="">`}
+  <div class="post-body">${act(mine?"unlike":"like",p.id,(mine?"♥":"♡")+" J'aime "+l.length)} ${act("comment",p.id,"Commenter")} ${p.user_id===currentUser.id?delButton("stories",p.id):""}
+  ${comments.filter(c=>c.post_id===p.id).map(c=>`<p class="small"><b>${safe(who[c.user_id]?.name||"Membre")}</b> ${safe(c.body)}</p>`).join("")}</div></article>`;
+ }).join("")||'<div class="empty">Aucune publication.</div>';
+});
+
+async function loadFriends(){
+ const [who,f]=await Promise.all([names(),links()]);
+ $("friendList").innerHTML=Object.values(who).filter(p=>p.id!==currentUser.id).map(p=>{
+  const r=f.find(x=>x.from_id===p.id||x.to_id===p.id);
+  const b=!r?act("add",p.id,"Ajouter"):r.accepted?"Ami "+act("remove",p.id,"Retirer"):r.to_id===currentUser.id?act("accept",p.id,"Accepter")+act("remove",p.id,"Refuser"):"Demande envoyée "+act("remove",p.id,"Annuler");
+  return `<div class="card btn-row" style="margin-bottom:8px"><strong>${safe(p.name)}</strong>${b}</div>`;
+ }).join("")||'<div class="empty">Aucun autre membre.</div>';
+}
+async function loadChats(){
+ const [who,f]=await Promise.all([names(),links()]);
+ $("chatList").innerHTML=f.filter(x=>x.accepted).map(x=>{const id=x.from_id===currentUser.id?x.to_id:x.from_id;return act("chat",id,safe(who[id]?.name||"Ami"));}).join("")||"Ajoute d'abord un ami.";
+ await loadChat();
+}
+async function loadChat(){
+ if(!chatWith)return;
+ const me=currentUser.id, m=await q(db.from("al_messages").select("*").or(`and(from_id.eq.${me},to_id.eq.${chatWith}),and(from_id.eq.${chatWith},to_id.eq.${me})`).order("created_at",{ascending:false}).limit(100));
+ $("chatBox").innerHTML=m.reverse().map(x=>`<p style="text-align:${x.from_id===me?"right":"left"}">${safe(x.body)}</p>`).join("")||"Aucun message.";
+}
+async function badge(){
+ const n=await q(db.from("al_notifs").select("id").eq("user_id",currentUser.id).eq("seen",false));
+ $("notifLabel").textContent="Notifications"+(n.length?` (${n.length})`:"");
+}
+async function loadNotifs(){
+ const [who,n]=await Promise.all([names(),q(db.from("al_notifs").select("*").order("created_at",{ascending:false}).limit(30))]);
+ $("notifList").innerHTML=n.map(x=>`<div class="card" style="margin-bottom:8px">${x.seen?"":"● "}<b>${safe(who[x.actor_id]?.name||"Membre")}</b> ${safe(x.kind)}</div>`).join("")||'<div class="empty">Rien pour le moment.</div>';
+ await q(db.from("al_notifs").update({seen:true}).eq("user_id",currentUser.id));
+ $("notifLabel").textContent="Notifications";
+}
+
+renderProducts=()=>{
+ const s=$("search").value.toLowerCase();
+ $("productList").innerHTML=myProducts.filter(p=>p.name.toLowerCase().includes(s)).map(p=>`<article class="product">${p.image_url?`<img src="${safe(p.image_url)}" alt="">`:""}<div class="product-body"><h3>${safe(p.name)}</h3><div class="price">${Number(p.price).toLocaleString("fr-FR")} FCFA</div>${act("price",p.id,"Modifier le prix")} ${delButton("products",p.id)}</div></article>`).join("")||'<div class="empty">Aucun produit.</div>';
+};
+$("search").oninput=()=>renderProducts();
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");
+ if(!b||!currentUser)return;
+ const a=b.dataset.a,id=b.dataset.id,me=currentUser.id;
+ run(async()=>{
+  if(a==="like")await q(db.from("al_likes").insert({post_id:id,user_id:me}));
+  if(a==="unlike")await q(db.from("al_likes").delete().eq("post_id",id).eq("user_id",me));
+  if(a==="comment"){const t=prompt("Ton commentaire");if(!t?.trim())return;await q(db.from("al_comments").insert({post_id:id,user_id:me,body:t.trim()}));}
+  if(["like","unlike","comment"].includes(a))await loadFeed();
+  if(a==="add")await q(db.from("al_friends").insert({from_id:me,to_id:id}));
+  if(a==="accept")await q(db.from("al_friends").update({accepted:true}).eq("from_id",id).eq("to_id",me));
+  if(a==="remove")await q(db.from("al_friends").delete().or(`and(from_id.eq.${me},to_id.eq.${id}),and(from_id.eq.${id},to_id.eq.${me})`));
+  if(["add","accept","remove"].includes(a))await loadFriends();
+  if(a==="chat"){chatWith=id;await loadChat();}
+  if(a==="phone"){await q(db.from("al_profiles").update({phone:$("shopPhone").value.replace(/\D/g,"")}).eq("id",me));toast("Numéro enregistré.");}
+  if(a==="share"){const link=location.origin+location.pathname+"?boutique="+me;prompt("Copie ce lien :",link);}
+  if(a==="price"){const v=prompt("Nouveau prix en FCFA");if(!v||!(Number(v)>=0))return;await q(db.from("products").update({price:Number(v)}).eq("id",id).eq("user_id",me));await loadProducts();}
+ });
+});
+$("chatForm").onsubmit=e=>{e.preventDefault();if(!chatWith)return toast("Choisis un ami.");run(async()=>{await q(db.from("al_messages").insert({from_id:currentUser.id,to_id:chatWith,body:$("chatText").value.trim()}));$("chatText").value="";await loadChat();});};
+setInterval(()=>{if(!currentUser)return;if($("page-messages").classList.contains("active"))run(loadChat);},5000);
+setInterval(()=>{if(currentUser)badge().catch(console.warn);},30000);
+
+/* BOUTIQUE PUBLIQUE */
+const shop=new URLSearchParams(location.search).get("boutique");
+if(shop)run(async()=>{
+ const [p,list]=await Promise.all([q(db.from("al_profiles").select("*").eq("id",shop).maybeSingle()),q(db.from("products").select("*").eq("user_id",shop))]);
+ document.body.insertAdjacentHTML("beforeend",`<div style="position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:20px"><h1>Boutique de ${safe(p?.name||"ce vendeur")}</h1><div class="products">${list.map(x=>`<article class="product">${x.image_url?`<img src="${safe(x.image_url)}" alt="">`:""}<div class="product-body"><h3>${safe(x.name)}</h3><p>${safe(x.description)}</p><div class="price">${Number(x.price).toLocaleString("fr-FR")} FCFA</div>${p?.phone?`<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(p.phone)}?text=${encodeURIComponent("Bonjour, je veux commander : "+x.name)}">Commander sur WhatsApp</a>`:""}</div></article>`).join("")||"Aucun produit."}</div></div>`);
+});
+</script>
 </body>
 </html>
