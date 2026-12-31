@@ -181,6 +181,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .on-hub .sidebar{display:none}
 .on-hub .main{margin-left:0}
 @media(max-width:700px){.hub{grid-template-columns:1fr;margin:10px auto}.topbar .badge{display:none}}
+[hidden]{display:none!important}
+#page-dashboard .grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 </style>
 </head>
 <body>
@@ -250,8 +252,6 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <div id="navMarketing">
   <div class="nav-label">PRINCIPAL</div>
   <button class="active" data-page="dashboard"><span>⌂</span> Tableau de bord</button>
-  <button data-page="publish"><span>＋</span> Publier</button>
-  <button data-page="publications"><span>▣</span> Publications</button>
   <div class="nav-label">BOUTIQUE</div>
   <button data-page="products"><span>◇</span> Mes produits</button>
   <button data-page="addProduct"><span>⊕</span> Ajouter un produit</button>
@@ -276,7 +276,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <main class="main">
 <header class="topbar">
  <h2 id="pageTitle">Tableau de bord</h2>
- <div class="user-row"><button class="btn secondary small" onclick="go('hub')">⌂ Accueil</button><span class="badge">ESPACE VENDEUR</span><div class="avatar" id="topAvatar">A</div></div>
+ <div class="user-row"><button class="btn secondary small" onclick="go('hub')">⌂ Accueil</button><span class="badge" id="roleBadge" hidden>ESPACE VENDEUR</span><div class="avatar" id="topAvatar">A</div></div>
 </header>
 <div class="content">
 
@@ -298,13 +298,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   </div>
  </div>
  <div class="grid">
-  <div class="stat"><small>Publications</small><strong id="statPosts">0</strong><span>▣</span></div>
+  <div class="stat" hidden><small>Publications</small><strong id="statPosts">0</strong><span>▣</span></div>
   <div class="stat"><small>Produits</small><strong id="statProducts">0</strong><span>◇</span></div>
   <div class="stat"><small>Commandes</small><strong id="statOrders">—</strong><span>▤</span></div>
   <div class="stat"><small>Chiffre d'affaires</small><strong id="statRevenue">—</strong><span>FCFA</span></div>
  </div>
- <div class="section-head"><h2>Activité récente</h2><button class="btn secondary small" onclick="go('publications')">Voir tout</button></div>
- <div class="posts" id="dashboardPosts"><div class="empty">Chargement…</div></div>
+ <div class="section-head" hidden><h2>Activité récente</h2><button class="btn secondary small" onclick="go('publications')">Voir tout</button></div>
+ <div class="posts" id="dashboardPosts" hidden><div class="empty">Chargement…</div></div>
 </section>
 
 <section class="page" id="page-feed">
@@ -536,6 +536,10 @@ function go(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  target.classList.add("active");
  $("app").classList.toggle("on-hub",page==="hub");
+ const badge=$("roleBadge");
+ if(page==="hub")badge.hidden=true;
+ else if(["feed","publish","publications"].includes(page)){badge.hidden=false;badge.textContent="ESPACE CRÉATEUR";}
+ else if(["dashboard","products","addProduct","sales","orders","customers"].includes(page)){badge.hidden=false;badge.textContent="ESPACE VENDEUR";}
 
  document.querySelectorAll(".nav button").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===page);
@@ -597,6 +601,7 @@ async function loadFeed(){
      <div class="muted small">${new Date(p.created_at).toLocaleString("fr-FR")}</div>
      <h3 style="margin-top:12px">${safe(p.title||"")}</h3>
      <p>${safe(p.content||"")}</p>
+     ${p.user_id===currentUser.id?delButton("stories",p.id):""}
     </div>${media}
    </article>`;
   }).join("");
@@ -605,6 +610,41 @@ async function loadFeed(){
   list.innerHTML='<div class="empty">Fil indisponible pour le moment.</div>';
  }
 }
+
+/* SUPPRESSION */
+function delButton(table,id){
+ return `<button type="button" class="btn danger small" data-del="${table}" data-id="${safe(id)}">Supprimer</button>`;
+}
+
+document.addEventListener("click",async e=>{
+ const button=e.target.closest("[data-del]");
+ if(!button||!currentUser)return;
+ const table=button.dataset.del;
+ if(!confirm("Supprimer définitivement cet élément ?"))return;
+ button.disabled=true;
+ try{
+  const {data,error}=await db.from(table).delete()
+   .eq("id",button.dataset.id)
+   .eq("user_id",currentUser.id)
+   .select();
+  if(error)throw error;
+  if(!data.length)throw new Error("Suppression refusée par les droits de la table "+table+".");
+
+  const url=data[0].cover_url||data[0].image_url||"";
+  const filePath=url.split("/object/public/creations/")[1];
+  if(filePath){
+   const {error:fileError}=await db.storage.from("creations").remove([decodeURIComponent(filePath)]);
+   if(fileError)console.warn("Fichier non supprimé :",fileError);
+  }
+
+  toast("Supprimé !");
+  if(table==="products")await loadProducts();
+  else await Promise.all([loadPosts(),loadFeed()]);
+ }catch(error){
+  button.disabled=false;
+  toast(errorText(error));
+ }
+});
 
 /* AUTHENTIFICATION */
 $("loginForm").addEventListener("submit",async e=>{
@@ -711,6 +751,7 @@ function renderPosts(id,items){
     <h3>${safe(p.title||"Sans titre")}</h3>
     <p class="muted small">${safe(p.content||"")}</p>
     <span class="badge">${safe(p.category||"Création")}</span>
+    <div style="margin-top:10px">${delButton("stories",p.id)}</div>
    </div>
   </article>`;
  }).join("");
@@ -879,6 +920,7 @@ function renderProducts(){
     <h3>${safe(p.name)}</h3>
     <p class="muted small">${safe(p.description||"")}</p>
     <div class="price">${Number(p.price||0).toLocaleString("fr-FR")} FCFA</div>
+    ${delButton("products",p.id)}
    </div>
   </article>
  `).join("");
