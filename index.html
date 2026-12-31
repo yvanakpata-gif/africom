@@ -1158,7 +1158,7 @@ loadFeed=()=>run(async()=>{
   q(db.from("al_comments").select("*").order("created_at")),names()]);
  $("feedList").innerHTML=posts.map(p=>{
   const l=likes.filter(x=>x.post_id===p.id), mine=l.some(x=>x.user_id===currentUser.id), url=safe(p.cover_url||"");
-  return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
+  return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><div class="muted small">${new Date(p.created_at).toLocaleString("fr-FR")}</div><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
   ${!url?"":/\.(mp4|webm|mov)$/i.test(p.cover_url)?`<video src="${url}" controls></video>`:`<img src="${url}" alt="">`}
   <div class="post-body">${act(mine?"unlike":"like",p.id,(mine?"♥":"♡")+" J'aime "+l.length)} ${act("comment",p.id,"Commenter")} ${p.user_id===currentUser.id?delButton("stories",p.id):""}
   ${comments.filter(c=>c.post_id===p.id).map(c=>`<p class="small"><b>${safe(who[c.user_id]?.name||"Membre")}</b> ${safe(c.body)}</p>`).join("")}</div></article>`;
@@ -1458,6 +1458,60 @@ document.querySelector(".topbar>.user-row").insertAdjacentHTML("beforeend",logo)
 document.querySelector(".home-bar").insertAdjacentHTML("beforeend",logo);
 $("authScreen").insertAdjacentHTML("beforeend",logo);
 document.head.insertAdjacentHTML("beforeend",`<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(logo.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"'))}">`);
+</script>
+<style>
+:root{--bg:#f4f2f8;--panel:#fff;--panel2:#f0ebfa;--line:#e7e2f0;--text:#1d1528;--muted:#6d647c;--purple:#7138d6;--purple2:#5b25bd}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif}
+#app .sidebar,#app .topbar,.home-bar{background:#fff;border-color:var(--line);backdrop-filter:none}
+.home-bar{width:100%;padding-block:12px}
+.card,.stat,.post,.product,.auth-card{border-color:var(--line);box-shadow:0 1px 3px #2a10501a}
+input,textarea,select{background:#f7f5fb;color:var(--text)}
+label{color:var(--text)}
+.nav button:hover,.nav button.active,#app .nav button.active{background:var(--panel2);color:var(--purple2)}
+.btn{box-shadow:none;background:var(--purple)}
+.btn.secondary{background:var(--panel2);border-color:transparent;color:var(--purple2)}
+.btn.danger{background:#fdecef;color:#b4233d}
+.badge,.avatar{background:var(--panel2);color:var(--purple2)}
+.home,.auth-screen{background:linear-gradient(180deg,#efe8ff,#f4f2f8 60%)}
+.home-main{text-align:center;padding-top:9vh}
+.home-main h1,.home-main p{margin-inline:auto}
+.home-main .btn-row{justify-content:center}
+.home-main p,.welcome p{color:var(--muted)}
+.home-list div{background:#fff;border:0;border-radius:18px;padding:20px;box-shadow:0 2px 10px #2a105014}
+.welcome,.hub button{background:linear-gradient(130deg,#7138d6,#9b5cf6);border:0;color:#fff;box-shadow:0 12px 30px #7138d633}
+.welcome p,.hub span{color:#f1e9ff}
+.welcome .eyebrow{color:#e5d6ff}
+.welcome .btn{background:#fff;color:var(--purple2)}
+.side button.link,.contact{color:var(--text);border-radius:10px}
+.side button.link:hover{background:#e9e3f5}
+.side button.link svg{color:var(--purple);margin-right:12px;vertical-align:middle}
+#socialTop button{color:var(--muted);display:flex;justify-content:center;align-items:center;gap:3px;border-radius:0}
+#socialTop button.active{color:var(--purple);border-color:var(--purple)}
+.story{border:0;background-color:var(--purple2)}
+#page-feed .feed .post img,#page-feed .feed .post video{max-height:380px;width:100%;object-fit:contain;background:#f0ebfa}
+.post .post-body h3:empty{display:none}
+.toast{background:#1d1528;color:#fff}
+#chatBox p.mine{color:#fff}
+.brand{width:40px;height:40px}
+.logo .brand{vertical-align:middle;margin-right:10px}
+.auth-card .logo{text-align:center}
+@media(max-width:700px){.topbar>.brand{display:none}.home-bar .btn{padding:9px 12px}.home-bar .brand{width:30px;height:30px;margin-right:6px}}
+</style>
+<script>
+"use strict";
+const paths={feed:'<path d="M3 11 12 3l9 8M5 10v10h14V10"/>',friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3.5 3 3.5 6"/>',messages:'<path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5A8.5 8.5 0 1 1 21 11.5z"/>',market:'<path d="M4 9h16l-1 11H5zM8 9a4 4 0 0 1 8 0"/>',notifs:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20a2 2 0 0 0 4 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',publications:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'};
+const icon=name=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+document.querySelectorAll("#socialTop button").forEach(b=>b.innerHTML=icon(b.dataset.go));
+document.querySelectorAll("#page-feed .side button.link").forEach(b=>b.innerHTML=icon(b.dataset.go)+b.textContent.replace(/^[^A-Za-z]+/,""));
+document.querySelectorAll("#navSocial button span").forEach(s=>{const page=s.parentElement.dataset.page;if(paths[page])s.innerHTML=icon(page);});
+new MutationObserver(()=>{
+ const n=$("notifLabel").textContent.match(/\d+/);
+ document.querySelector('#socialTop [data-go="notifs"]').innerHTML=icon("notifs")+(n?`<small>${n[0]}</small>`:"");
+}).observe($("notifLabel"),{childList:true});
+
+document.querySelector(".topbar").prepend(document.querySelector(".topbar .brand"));
+document.querySelector(".home-bar .logo").prepend(document.querySelector(".home-bar .brand"));
+document.querySelector(".auth-card .logo").prepend(document.querySelector("#authScreen>.brand"));
 </script>
 </body>
 </html>
