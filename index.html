@@ -1230,5 +1230,64 @@ if(shop)run(async()=>{
  document.body.insertAdjacentHTML("beforeend",`<div style="position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:20px"><h1>Boutique de ${safe(p?.name||"ce vendeur")}</h1><div class="products">${list.map(x=>`<article class="product">${x.image_url?`<img src="${safe(x.image_url)}" alt="">`:""}<div class="product-body"><h3>${safe(x.name)}</h3><p>${safe(x.description)}</p><div class="price">${Number(x.price).toLocaleString("fr-FR")} FCFA</div>${p?.phone?`<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(p.phone)}?text=${encodeURIComponent("Bonjour, je veux commander : "+x.name)}">Commander sur WhatsApp</a>`:""}</div></article>`).join("")||"Aucun produit."}</div></div>`);
 });
 </script>
+<style>
+#socialTop{display:none;flex:1;justify-content:center;gap:4px}
+#socialTop button{flex:1;max-width:120px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 2px;font-size:20px}
+#socialTop button.active{border-color:var(--purple);color:#fff}
+.on-social .sidebar,.on-social #pageTitle,.on-social #roleBadge{display:none}
+.on-social .main{margin-left:0}
+.on-social #socialTop{display:flex}
+#page-feed .feed{max-width:1280px;display:grid;grid-template-columns:230px minmax(0,590px) 260px;justify-content:space-between;gap:20px;align-items:start}
+.side button.link{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px}
+.composer{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.composer button{flex:1;text-align:left;border-radius:30px}
+.stories{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.story{flex:0 0 110px;height:170px;border:1px solid var(--line);border-radius:12px;background:var(--panel2) center/cover;color:#fff;display:flex;align-items:flex-end;padding:8px;font-size:12px;text-shadow:0 1px 4px #000}
+@media(max-width:1000px){#page-feed .feed{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+@media(max-width:700px){#socialTop button{font-size:16px}.on-social .topbar{gap:4px}}
+</style>
+<script>
+"use strict";
+document.querySelector(".topbar h2").insertAdjacentHTML("afterend",`<nav id="socialTop">${[["feed","⌂","Fil"],["friends","♙","Amis"],["messages","✉","Messages"],["notifs","♪","Notifications"],["profile","◉","Profil"]].map(([p,i,l])=>`<button type="button" data-go="${p}" title="${l}" aria-label="${l}">${i}</button>`).join("")}</nav>`);
+$("page-feed").innerHTML=`<div class="feed">
+ <aside class="side">${[["profile","Mon profil"],["friends","Amis"],["messages","Messages"],["publications","Mes posts"],["notifs","Notifications"]].map(([p,l])=>`<button type="button" class="link" data-go="${p}">${l}</button>`).join("")}</aside>
+ <div>
+  <div class="card composer"><div class="avatar" id="composerAvatar"></div><button type="button" class="btn secondary" data-go="publish">Quoi de neuf ?</button></div>
+  <div class="stories" id="storyRow"></div>
+  <div id="feedList"></div>
+ </div>
+ <aside class="side"><h3>Invitations</h3><div id="invites"></div></aside>
+</div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go);});
+
+const socialPages=["feed","publish","publications","friends","messages","notifs"];
+const goBefore=go;
+go=function(page){
+ goBefore(page);
+ if(page!=="profile")$("app").classList.toggle("on-social",socialPages.includes(page));
+ document.querySelectorAll("#socialTop button").forEach(b=>b.classList.toggle("active",b.dataset.go===page));
+};
+
+async function side(){
+ const [who,f]=await Promise.all([names(),links()]);
+ $("invites").innerHTML=f.filter(x=>!x.accepted&&x.to_id===currentUser.id).map(x=>`<div class="card" style="margin-bottom:8px"><b>${safe(who[x.from_id]?.name||"Membre")}</b><div class="btn-row" style="margin-top:8px">${act("accept",x.from_id,"Confirmer")}${act("remove",x.from_id,"Supprimer")}</div></div>`).join("")||'<p class="muted small">Aucune invitation.</p>';
+}
+const feedBefore=loadFeed;
+loadFeed=async()=>{
+ await feedBefore();
+ await run(async()=>{
+  $("composerAvatar").innerHTML=$("topAvatar").innerHTML;
+  const [who,posts]=await Promise.all([names(),q(db.from("stories").select("user_id,cover_url").order("created_at",{ascending:false}).limit(10))]);
+  $("storyRow").innerHTML='<button type="button" class="story" data-go="publish">＋ Créer</button>'+posts.filter(p=>p.cover_url&&!/\.(mp4|webm|mov)$/i.test(p.cover_url)).map(p=>`<div class="story" style="background-image:url(&quot;${safe(p.cover_url)}&quot;)">${safe(who[p.user_id]?.name||"Membre")}</div>`).join("");
+  await side();
+ });
+};
+const friendsBefore=loadFriends;
+loadFriends=async()=>{await friendsBefore();await side();};
+new MutationObserver(()=>{
+ const n=$("notifLabel").textContent.match(/\d+/);
+ document.querySelector('#socialTop [data-go="notifs"]').textContent="♪"+(n?" "+n[0]:"");
+}).observe($("notifLabel"),{childList:true});
+</script>
 </body>
 </html>
