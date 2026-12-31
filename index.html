@@ -427,7 +427,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 /* CONFIGURATION SUPABASE */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
 const SUPABASE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* Une session par onglet : deux comptes peuvent rester connectés en même temps */
+const tabId=sessionStorage.getItem("africomTab")||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+sessionStorage.setItem("africomTab",tabId);
+localStorage.removeItem("sb-hjaxpjuxoqtgquumqybt-auth-token"); /* ancienne session partagée */
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+ auth:{storage:window.sessionStorage,storageKey:"africom-"+tabId}
+});
 
 let currentUser=null;
 let myPosts=[];
