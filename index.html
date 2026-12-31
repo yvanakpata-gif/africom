@@ -424,6 +424,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <script>
 "use strict";
 
+/* Lu avant Supabase, qui efface ensuite cette partie de l'adresse */
+const startParams=new URLSearchParams(location.hash.slice(1));
+
 /* CONFIGURATION SUPABASE */
 const SUPABASE_URL="https://hjaxpjuxoqtgquumqybt.supabase.co";
 const SUPABASE_KEY="sb_publishable_hA22iNVD5LEg7m8HgDUZdg_wUSs6in4";
@@ -1539,7 +1542,11 @@ function askNewPassword(){
   $("recovery").remove();toast("Mot de passe modifié.");go("hub");
  });};
 }
-if(location.hash.includes("type=recovery"))askNewPassword();
+if(startParams.get("type")==="recovery")askNewPassword();
+if(startParams.get("error")){
+ showLogin();
+ alert("Lien refusé : "+(startParams.get("error_description")||startParams.get("error_code")||startParams.get("error"))+"\nDemande un nouvel e-mail.");
+}
 db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY")askNewPassword();});
 </script>
 </body>
