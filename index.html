@@ -166,6 +166,21 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .home-list p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
 .back{background:none;border:0;padding:0;margin-bottom:16px;color:#c99cff;text-decoration:underline}
 @media(max-width:700px){.home-list{grid-template-columns:1fr}.home-bar .logo{font-size:17px}}
+.modes{display:flex;gap:6px;margin-bottom:6px}
+.modes button{flex:1;padding:10px 4px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font-size:12px}
+.modes button.active{background:var(--purple2);color:#fff}
+.feed{max-width:600px;margin:auto}
+.feed .post{margin-bottom:16px}
+.feed .post img,.feed .post video{height:auto;max-height:520px;object-fit:contain}
+@media(max-width:700px){.modes{flex-direction:column}.modes button{font-size:0}.modes button:first-letter{font-size:15px}}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin:40px auto}
+.hub button{min-height:220px;padding:28px;text-align:left;color:#fff;border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#32194c,#171020 70%)}
+.hub button:hover,.hub button:focus-visible{border-color:var(--purple)}
+.hub strong{display:block;font-size:24px;margin-bottom:12px}
+.hub span{color:#c9bad8;line-height:1.5}
+.on-hub .sidebar{display:none}
+.on-hub .main{margin-left:0}
+@media(max-width:700px){.hub{grid-template-columns:1fr;margin:10px auto}.topbar .badge{display:none}}
 </style>
 </head>
 <body>
@@ -221,7 +236,18 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <div id="app" style="display:none">
 <aside class="sidebar">
  <div class="logo">AFRICOM <span>LIGHT</span></div>
+ <div class="modes">
+  <button id="modeMarketing" class="active" onclick="setMode('marketing')">Marketing</button>
+  <button id="modeSocial" onclick="setMode('social')">Social</button>
+ </div>
  <nav class="nav">
+  <div id="navSocial" hidden>
+   <div class="nav-label">RÉSEAU SOCIAL</div>
+   <button data-page="feed"><span>⌂</span> Fil d'actualité</button>
+   <button data-page="publish"><span>＋</span> Créer un post</button>
+   <button data-page="publications"><span>▣</span> Mes posts</button>
+  </div>
+  <div id="navMarketing">
   <div class="nav-label">PRINCIPAL</div>
   <button class="active" data-page="dashboard"><span>⌂</span> Tableau de bord</button>
   <button data-page="publish"><span>＋</span> Publier</button>
@@ -232,6 +258,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <button data-page="sales"><span>▤</span> Pages de vente</button>
   <button data-page="orders"><span>▥</span> Commandes</button>
   <button data-page="customers"><span>♙</span> Clients</button>
+  </div>
   <div class="nav-label">COMPTE</div>
   <button data-page="profile"><span>◉</span> Mon profil</button>
   <button data-page="settings"><span>⚙</span> Paramètres</button>
@@ -249,9 +276,16 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <main class="main">
 <header class="topbar">
  <h2 id="pageTitle">Tableau de bord</h2>
- <div class="user-row"><span class="badge">ESPACE VENDEUR</span><div class="avatar" id="topAvatar">A</div></div>
+ <div class="user-row"><button class="btn secondary small" onclick="go('hub')">⌂ Accueil</button><span class="badge">ESPACE VENDEUR</span><div class="avatar" id="topAvatar">A</div></div>
 </header>
 <div class="content">
+
+<section class="page" id="page-hub">
+ <div class="hub">
+  <button type="button" onclick="setMode('marketing')"><strong>Marketing digital</strong><span>Boutique, produits, pages de vente et commandes.</span></button>
+  <button type="button" onclick="setMode('social')"><strong>Réseau social</strong><span>Fil d'actualité et publications.</span></button>
+ </div>
+</section>
 
 <section class="page active" id="page-dashboard">
  <div class="welcome">
@@ -271,6 +305,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
  </div>
  <div class="section-head"><h2>Activité récente</h2><button class="btn secondary small" onclick="go('publications')">Voir tout</button></div>
  <div class="posts" id="dashboardPosts"><div class="empty">Chargement…</div></div>
+</section>
+
+<section class="page" id="page-feed">
+ <div class="feed">
+  <div class="section-head"><h2>Fil d'actualité</h2><button class="btn" onclick="go('publish')">＋ Publier</button></div>
+  <div id="feedList"><div class="empty">Chargement…</div></div>
+ </div>
 </section>
 
 <section class="page" id="page-publish">
@@ -474,7 +515,9 @@ function setUser(){
 }
 
 const titles={
+ hub:"Accueil",
  dashboard:"Tableau de bord",
+ feed:"Fil d'actualité",
  publish:"Publier une création",
  publications:"Mes publications",
  products:"Ma boutique",
@@ -492,6 +535,7 @@ function go(page){
 
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  target.classList.add("active");
+ $("app").classList.toggle("on-hub",page==="hub");
 
  document.querySelectorAll(".nav button").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===page);
@@ -503,6 +547,7 @@ function go(page){
  if(page==="publications")loadPosts();
  if(page==="dashboard")refreshDashboard();
  if(page==="profile")setUser();
+ if(page==="feed")loadFeed();
 }
 
 document.querySelectorAll(".nav button").forEach(b=>{
@@ -515,7 +560,50 @@ async function enterApp(){
  $("authScreen").style.display="none";
  $("app").style.display="block";
  setUser();
- go("dashboard");
+ go("hub");
+}
+
+/* MARKETING / SOCIAL */
+function setMode(mode){
+ const social=mode==="social";
+ $("navSocial").hidden=!social;
+ $("navMarketing").hidden=social;
+ $("modeSocial").classList.toggle("active",social);
+ $("modeMarketing").classList.toggle("active",!social);
+ go(social?"feed":"dashboard");
+}
+
+async function loadFeed(){
+ if(!currentUser)return;
+ const list=$("feedList");
+ try{
+  const {data,error}=await db.from("stories").select("*")
+   .order("created_at",{ascending:false})
+   .limit(30);
+  if(error)throw error;
+  if(!data.length){
+   list.innerHTML='<div class="empty">Aucune publication. Sois le premier à publier !</div>';
+   return;
+  }
+  list.innerHTML=data.map(p=>{
+   const url=safe(p.cover_url||"");
+   const media=!url?"":/\.(mp4|webm|mov)$/i.test(p.cover_url)
+    ?`<video src="${url}" controls preload="metadata"></video>`
+    :`<img src="${url}" alt="Publication" loading="lazy">`;
+   const author=p.user_id===currentUser.id?"Moi":"Membre AFRICOM";
+   return `<article class="post">
+    <div class="post-body">
+     <strong>${author}</strong>
+     <div class="muted small">${new Date(p.created_at).toLocaleString("fr-FR")}</div>
+     <h3 style="margin-top:12px">${safe(p.title||"")}</h3>
+     <p>${safe(p.content||"")}</p>
+    </div>${media}
+   </article>`;
+  }).join("");
+ }catch(error){
+  console.error(error);
+  list.innerHTML='<div class="empty">Fil indisponible pour le moment.</div>';
+ }
 }
 
 /* AUTHENTIFICATION */
