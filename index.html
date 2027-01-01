@@ -419,7 +419,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </div>
 </main>
 </div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" style="z-index:100"></div>
 
 <script>
 "use strict";
@@ -1236,7 +1236,7 @@ setInterval(()=>{if(currentUser)badge().catch(console.warn);},30000);
 const shop=new URLSearchParams(location.search).get("boutique");
 if(shop)run(async()=>{
  const [p,list]=await Promise.all([q(db.from("al_profiles").select("*").eq("id",shop).maybeSingle()),q(db.from("products").select("*").eq("user_id",shop))]);
- document.body.insertAdjacentHTML("beforeend",`<div style="position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:20px"><h1>Boutique de ${safe(p?.name||"ce vendeur")}</h1><div class="products">${list.map(x=>`<article class="product">${x.image_url?`<img src="${safe(x.image_url)}" alt="">`:""}<div class="product-body"><h3>${safe(x.name)}</h3><p>${safe(x.description)}</p><div class="price">${Number(x.price).toLocaleString("fr-FR")} FCFA</div>${p?.phone?`<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(p.phone)}?text=${encodeURIComponent("Bonjour, je veux commander : "+x.name)}">Commander sur WhatsApp</a>`:""}</div></article>`).join("")||"Aucun produit."}</div></div>`);
+ document.body.insertAdjacentHTML("beforeend",`<div style="position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:20px"><h1>Boutique de ${safe(p?.name||"ce vendeur")}</h1><div class="products">${list.map(x=>`<article class="product">${x.image_url?`<img src="${safe(x.image_url)}" alt="">`:""}<div class="product-body"><h3>${safe(x.name)}</h3><p>${safe(x.description)}</p><div class="price">${Number(x.price).toLocaleString("fr-FR")} FCFA</div><button type="button" class="btn full" data-buy="${safe(x.id)}" style="margin-bottom:8px">Commander</button>${p?.phone?`<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${safe(p.phone)}?text=${encodeURIComponent("Bonjour, je veux commander : "+x.name)}">Écrire sur WhatsApp</a>`:""}</div></article>`).join("")||"Aucun produit."}</div></div>`);
 });
 </script>
 <style>
@@ -1548,6 +1548,59 @@ if(startParams.get("error")){
  alert("Lien refusé : "+(startParams.get("error_description")||startParams.get("error_code")||startParams.get("error"))+"\nDemande un nouvel e-mail.");
 }
 db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY")askNewPassword();});
+</script>
+<style>
+#editBox{position:fixed;inset:0;z-index:70;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}
+#editBox form{width:min(460px,100%)}
+#friendList .card{justify-content:space-between;align-items:center}
+.products .product{display:flex;flex-direction:column}
+.products .product-body{flex:1}
+.product h3{font-size:17px}
+.price{font-size:18px}
+</style>
+<script>
+"use strict";
+$("page-friends").querySelector("#friendList").insertAdjacentHTML("beforebegin",'<input id="memberSearch" placeholder="Rechercher un membre" style="margin-bottom:12px">');
+const filterMembers=()=>match($("friendList").querySelectorAll(".card"),$("memberSearch").value);
+$("memberSearch").oninput=filterMembers;
+new MutationObserver(filterMembers).observe($("friendList"),{childList:true});
+
+const baseRender=renderProducts;
+renderProducts=()=>{
+ baseRender();
+ $("productList").querySelectorAll('[data-a="price"]').forEach(b=>{b.dataset.a="edit";b.textContent="Modifier";});
+};
+function editProduct(id){
+ const p=myProducts.find(x=>x.id===id);
+ if(!p)return;
+ document.body.insertAdjacentHTML("beforeend",`<div id="editBox"><form class="card"><h2>Modifier le produit</h2>
+ <div class="field"><label>Nom</label><input name="title" required maxlength="150" value="${safe(p.name)}"></div>
+ <div class="field"><label>Prix en FCFA</label><input name="price" type="number" min="0" required value="${safe(p.price)}"></div>
+ <div class="field"><label>Description</label><textarea name="description" maxlength="3000">${safe(p.description)}</textarea></div>
+ <div class="field"><label>Nouvelle photo (facultative)</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+ <div class="btn-row"><button class="btn">Enregistrer</button><button type="button" class="btn secondary" id="editCancel">Annuler</button></div></form></div>`);
+ const box=$("editBox"), form=box.querySelector("form");
+ $("editCancel").onclick=()=>box.remove();
+ form.onsubmit=e=>{e.preventDefault();run(async()=>{
+  const f=form.elements, changes={name:f.title.value.trim(),price:Number(f.price.value),description:f.description.value.trim()};
+  if(f.photo.files[0])changes.image_url=await smallImage(f.photo.files[0]);
+  const data=await q(db.from("products").update(changes).eq("id",id).eq("user_id",currentUser.id).select("id"));
+  if(!data.length)throw new Error("Modification refusée par les droits de la table products.");
+  box.remove();toast("Produit modifié.");await loadProducts();
+ });};
+}
+document.addEventListener("click",e=>{
+ const edit=e.target.closest('[data-a="edit"]');
+ if(edit)editProduct(edit.dataset.id);
+ const order=e.target.closest("[data-buy]");
+ if(order)run(async()=>{
+  const client=prompt("Ton nom et ton numéro de téléphone");
+  if(!client?.trim())return;
+  order.disabled=true;
+  try{await q(db.rpc("al_shop_order",{p_product:order.dataset.buy,p_client:client}));order.textContent="Commande envoyée ✓";}
+  catch(error){order.disabled=false;throw error;}
+ });
+});
 </script>
 </body>
 </html>
