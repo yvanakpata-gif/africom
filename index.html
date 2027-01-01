@@ -444,6 +444,31 @@ let myProducts=[];
 
 const $=id=>document.getElementById(id);
 
+/* Fenêtre de saisie ou de confirmation : renvoie le texte, ou null si annulé */
+function ask(title,{input=true,value="",ok="Valider"}={}){
+ return new Promise(resolve=>{
+  const d=document.createElement("dialog");
+  d.innerHTML=`<form method="dialog"><h3></h3>${input?'<textarea maxlength="1000"></textarea>':""}<div class="btn-row"><button class="btn secondary" value="no" formnovalidate>Annuler</button><button class="btn" value="yes"></button></div></form>`;
+  d.querySelector("h3").textContent=title;
+  d.querySelector('[value="yes"]').textContent=ok;
+  const field=d.querySelector("textarea");
+  if(field)field.value=value;
+  d.onclose=()=>{resolve(d.returnValue==="yes"?(field?field.value:""):null);d.remove();};
+  document.body.append(d);
+  d.showModal();
+ });
+}
+
+/* Date lisible : « il y a 2 h » */
+function ago(date){
+ const s=Math.max(0,(Date.now()-new Date(date))/1000);
+ if(s<60)return "à l’instant";
+ if(s<3600)return `il y a ${Math.floor(s/60)} min`;
+ if(s<86400)return `il y a ${Math.floor(s/3600)} h`;
+ if(s<604800)return `il y a ${Math.floor(s/86400)} j`;
+ return new Date(date).toLocaleDateString("fr-FR");
+}
+
 function toast(message){
  const el=$("toast");
  el.textContent=message;
@@ -607,7 +632,7 @@ async function loadFeed(){
    return `<article class="post">
     <div class="post-body">
      <strong>${author}</strong>
-     <div class="muted small">${new Date(p.created_at).toLocaleString("fr-FR")}</div>
+     <div class="muted small">${ago(p.created_at)}</div>
      <h3 style="margin-top:12px">${safe(p.title||"")}</h3>
      <p>${safe(p.content||"")}</p>
      ${p.user_id===currentUser.id?delButton("stories",p.id):""}
@@ -629,7 +654,7 @@ document.addEventListener("click",async e=>{
  const button=e.target.closest("[data-del]");
  if(!button||!currentUser)return;
  const table=button.dataset.del;
- if(!confirm("Supprimer définitivement cet élément ?"))return;
+ if(await ask("Supprimer définitivement cet élément ?",{input:false,ok:"Supprimer"})===null)return;
  button.disabled=true;
  try{
   const {data,error}=await db.from(table).delete()
@@ -1167,7 +1192,7 @@ loadFeed=()=>run(async()=>{
   q(db.from("al_comments").select("*").order("created_at")),names()]);
  $("feedList").innerHTML=posts.map(p=>{
   const l=likes.filter(x=>x.post_id===p.id), mine=l.some(x=>x.user_id===currentUser.id), url=safe(p.cover_url||"");
-  return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><div class="muted small">${new Date(p.created_at).toLocaleString("fr-FR")}</div><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
+  return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><div class="muted small">${ago(p.created_at)}</div><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
   ${!url?"":/\.(mp4|webm|mov)$/i.test(p.cover_url)?`<video src="${url}" controls></video>`:`<img src="${url}" alt="">`}
   <div class="post-body">${act(mine?"unlike":"like",p.id,(mine?"♥":"♡")+" J'aime "+l.length)} ${act("comment",p.id,"Commenter")} ${p.user_id===currentUser.id?delButton("stories",p.id):""}
   ${comments.filter(c=>c.post_id===p.id).map(c=>`<p class="small"><b>${safe(who[c.user_id]?.name||"Membre")}</b> ${safe(c.body)}</p>`).join("")}</div></article>`;
@@ -1216,7 +1241,7 @@ document.addEventListener("click",e=>{
  run(async()=>{
   if(a==="like")await q(db.from("al_likes").insert({post_id:id,user_id:me}));
   if(a==="unlike")await q(db.from("al_likes").delete().eq("post_id",id).eq("user_id",me));
-  if(a==="comment"){const t=prompt("Ton commentaire");if(!t?.trim())return;await q(db.from("al_comments").insert({post_id:id,user_id:me,body:t.trim()}));}
+  if(a==="comment"){const t=await ask("Ton commentaire",{ok:"Publier"});if(!t?.trim())return;await q(db.from("al_comments").insert({post_id:id,user_id:me,body:t.trim()}));}
   if(["like","unlike","comment"].includes(a))await loadFeed();
   if(a==="add")await q(db.from("al_friends").insert({from_id:me,to_id:id}));
   if(a==="accept")await q(db.from("al_friends").update({accepted:true}).eq("from_id",id).eq("to_id",me));
@@ -1224,7 +1249,7 @@ document.addEventListener("click",e=>{
   if(["add","accept","remove"].includes(a))await loadFriends();
   if(a==="chat"){chatWith=id;await loadChat();}
   if(a==="phone"){await q(db.from("al_profiles").update({phone:$("shopPhone").value.replace(/\D/g,"")}).eq("id",me));toast("Numéro enregistré.");}
-  if(a==="share"){const link=location.origin+location.pathname+"?boutique="+me;prompt("Copie ce lien :",link);}
+  if(a==="share"){const link=location.origin+location.pathname+"?boutique="+me;await ask("Copie le lien de ta boutique",{value:link,ok:"Fermer"});}
   if(a==="price"){const v=prompt("Nouveau prix en FCFA");if(!v||!(Number(v)>=0))return;await q(db.from("products").update({price:Number(v)}).eq("id",id).eq("user_id",me));await loadProducts();}
  });
 });
@@ -1594,12 +1619,128 @@ document.addEventListener("click",e=>{
  if(edit)editProduct(edit.dataset.id);
  const order=e.target.closest("[data-buy]");
  if(order)run(async()=>{
-  const client=prompt("Ton nom et ton numéro de téléphone");
+  const client=await ask("Ton nom et ton numéro de téléphone",{ok:"Commander"});
   if(!client?.trim())return;
   order.disabled=true;
   try{await q(db.rpc("al_shop_order",{p_product:order.dataset.buy,p_client:client}));order.textContent="Commande envoyée ✓";}
   catch(error){order.disabled=false;throw error;}
  });
+});
+</script>
+<style>
+#chatTools{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+#chatTools button{background:var(--panel2);color:var(--text);border:0;border-radius:20px;padding:8px 11px;font-size:17px}
+#chatTools button.rec{background:var(--red)}
+#chatBox img,#chatBox video{display:block;max-width:100%;max-height:260px;border-radius:12px}
+#chatBox audio{display:block;max-width:100%}
+#chatBox a{color:#fff}
+</style>
+<script>
+"use strict";
+$("chatForm").insertAdjacentHTML("beforebegin",`<div id="chatTools"><button type="button" id="attach" title="Photo, GIF, vidéo ou fichier" aria-label="Joindre">📎</button><button type="button" id="voice" title="Message vocal" aria-label="Message vocal">🎤</button>${["👍","❤️","😂","😮","😢","🙏"].map(x=>`<button type="button" data-emoji="${x}">${x}</button>`).join("")}<input id="chatFile" type="file" hidden></div>`);
+
+async function sendFile(file,to){
+ if(!to)throw new Error("Choisis un ami.");
+ if(file.size>20*1048576)throw new Error("Fichier limité à 20 Mo.");
+ const path=`${currentUser.id}/${to}/${makeFileName(file)}`;
+ toast("Envoi en cours…");
+ const {error}=await db.storage.from("al_chat").upload(path,file,{contentType:file.type||"application/octet-stream"});
+ if(error)throw error;
+ await q(db.from("al_messages").insert({from_id:currentUser.id,to_id:to,body:file.name.slice(0,200),media_path:path,media_type:file.type||"file"}));
+ toast("Envoyé !");await loadChat();
+}
+$("attach").onclick=()=>chatWith?$("chatFile").click():toast("Choisis un ami.");
+$("chatFile").onchange=()=>{const f=$("chatFile").files[0],to=chatWith;if(f)run(()=>sendFile(f,to)).finally(()=>$("chatFile").value="");};
+$("chatTools").addEventListener("click",e=>{
+ const x=e.target.dataset.emoji,to=chatWith;
+ if(!x)return;
+ if(!to)return toast("Choisis un ami.");
+ run(async()=>{await q(db.from("al_messages").insert({from_id:currentUser.id,to_id:to,body:x}));await loadChat();});
+});
+
+let recorder=null;
+$("voice").onclick=()=>run(async()=>{
+ if(recorder){recorder.stop();return;}
+ const to=chatWith;
+ if(!to)return toast("Choisis un ami.");
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const parts=[];
+ recorder=new MediaRecorder(stream);
+ recorder.ondataavailable=e=>parts.push(e.data);
+ recorder.onstop=()=>{
+  const type=recorder.mimeType.split(";")[0];
+  recorder=null;$("voice").classList.remove("rec");
+  stream.getTracks().forEach(t=>t.stop());
+  run(()=>sendFile(new File(parts,"vocal."+(type.split("/")[1]||"webm"),{type}),to));
+ };
+ recorder.start();$("voice").classList.add("rec");
+ toast("Enregistrement… touche encore 🎤 pour envoyer.");
+});
+
+const signed=new Map();
+loadChat=async()=>{
+ if(!chatWith)return;
+ const me=currentUser.id,other=chatWith;
+ const list=await q(db.from("al_messages").select("*").or(`and(from_id.eq.${me},to_id.eq.${other}),and(from_id.eq.${other},to_id.eq.${me})`).order("created_at",{ascending:false}).limit(100));
+ for(const m of list){
+  const old=m.media_path&&signed.get(m.media_path);
+  if(m.media_path&&(!old||old.until<Date.now())){
+   const {data}=await db.storage.from("al_chat").createSignedUrl(m.media_path,3600);
+   if(data)signed.set(m.media_path,{url:data.signedUrl,until:Date.now()+3000000});
+  }
+ }
+ if(other!==chatWith)return;
+ $("chatName").textContent=friendNames[other]?.name||"Ami";
+ document.querySelectorAll(".contact").forEach(c=>c.classList.toggle("active",c.dataset.id===other));
+ const content=m=>{
+  if(!m.media_path)return safe(m.body);
+  const url=safe(signed.get(m.media_path)?.url||""),type=m.media_type||"";
+  if(type.startsWith("image/"))return `<img src="${url}" alt="Photo">`;
+  if(type.startsWith("video/"))return `<video src="${url}" controls preload="metadata"></video>`;
+  if(type.startsWith("audio/"))return `<audio src="${url}" controls></audio>`;
+  return `<a href="${url}" target="_blank" rel="noopener">📄 ${safe(m.body)}</a>`;
+ };
+ const html=list.reverse().map(m=>`<p class="${m.from_id===me?"mine":""}">${content(m)}</p>`).join("")||"<p>Aucun message.</p>";
+ const box=$("chatBox");
+ if(box.dataset.last!==other+html){box.dataset.last=other+html;box.innerHTML=html;box.scrollTop=box.scrollHeight;}
+};
+</script>
+<style>
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(420px,92vw);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#05030acc;backdrop-filter:blur(4px)}
+dialog h3{margin-top:0}
+dialog .btn-row{justify-content:flex-end;margin-top:14px}
+dialog.viewer{width:auto;max-width:96vw;background:none;border:0;padding:0}
+.viewer img{display:block;max-width:96vw;max-height:90vh;border-radius:12px}
+#feedList img,#chatBox img,.products img{cursor:zoom-in}
+#feedList:empty,#friendList:empty,#notifList:empty,#marketList:empty{height:150px;border-radius:18px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%) 0/200% 100%;animation:shine 1.2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.hasNew{position:relative}
+.hasNew::after{content:"";position:absolute;top:6px;right:18%;width:10px;height:10px;border-radius:50%;background:var(--red)}
+@media(prefers-reduced-motion:reduce){#feedList:empty{animation:none}}
+</style>
+<script>
+"use strict";
+async function messageDot(mark){
+ if(!currentUser)return;
+ const unread=()=>db.from("al_notifs");
+ if(mark)await q(unread().update({seen:true}).eq("user_id",currentUser.id).like("kind","%message"));
+ const n=await q(unread().select("id").eq("user_id",currentUser.id).eq("seen",false).like("kind","%message"));
+ document.querySelectorAll('[data-go="messages"],[data-page="messages"]').forEach(b=>b.classList.toggle("hasNew",n.length>0));
+}
+const goDot=go;
+go=function(page){goDot(page);messageDot(page==="messages").catch(console.warn);};
+setInterval(()=>messageDot($("page-messages").classList.contains("active")).catch(console.warn),15000);
+
+document.addEventListener("click",e=>{
+ const img=e.target.closest("#feedList img,#chatBox img,.products img");
+ if(!img)return;
+ const d=document.createElement("dialog");
+ d.className="viewer";
+ const big=new Image();big.src=img.src;big.alt="Photo agrandie";
+ d.append(big);document.body.append(d);
+ d.onclick=()=>d.close();d.onclose=()=>d.remove();
+ d.showModal();
 });
 </script>
 </body>
