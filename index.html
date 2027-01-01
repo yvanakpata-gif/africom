@@ -1194,8 +1194,8 @@ loadFeed=()=>run(async()=>{
   const l=likes.filter(x=>x.post_id===p.id), mine=l.some(x=>x.user_id===currentUser.id), url=safe(p.cover_url||"");
   return `<article class="post"><div class="post-body"><strong>${safe(who[p.user_id]?.name||"Membre")}</strong><div class="muted small">${ago(p.created_at)}</div><h3>${safe(p.title)}</h3><p>${safe(p.content)}</p></div>
   ${!url?"":/\.(mp4|webm|mov)$/i.test(p.cover_url)?`<video src="${url}" controls></video>`:`<img src="${url}" alt="">`}
-  <div class="post-body">${act(mine?"unlike":"like",p.id,(mine?"♥":"♡")+" J'aime "+l.length)} ${act("comment",p.id,"Commenter")} ${p.user_id===currentUser.id?delButton("stories",p.id):""}
-  ${comments.filter(c=>c.post_id===p.id).map(c=>`<p class="small"><b>${safe(who[c.user_id]?.name||"Membre")}</b> ${safe(c.body)}</p>`).join("")}</div></article>`;
+  <div class="post-body">${act(mine?"unlike":"like",p.id,(mine?"♥":"♡")+" J'aime "+l.length)} ${act("comment",p.id,"Commenter")} ${p.user_id===currentUser.id?delButton("stories",p.id):act("rpost",p.id,"Signaler")}
+  ${comments.filter(c=>c.post_id===p.id).map(c=>`<p class="small"><b>${safe(who[c.user_id]?.name||"Membre")}</b> ${safe(c.body)} ${c.user_id===currentUser.id?"":act("rcomment",c.id,"Signaler")}</p>`).join("")}</div></article>`;
  }).join("")||'<div class="empty">Aucune publication.</div>';
 });
 
@@ -1741,6 +1741,45 @@ document.addEventListener("click",e=>{
  d.append(big);document.body.append(d);
  d.onclick=()=>d.close();d.onclose=()=>d.remove();
  d.showModal();
+});
+</script>
+<script>
+"use strict";
+const decorate=async()=>{
+ const mine=await q(db.from("al_blocks").select("blocked_id"));
+ const blocked=new Set(mine.map(x=>x.blocked_id));
+ $("friendList").querySelectorAll(".card").forEach(card=>{
+  const id=card.querySelector("[data-id]")?.dataset.id;
+  if(!id||card.dataset.done)return;
+  card.dataset.done="1";
+  if(blocked.has(id))card.querySelectorAll("[data-a]").forEach(b=>b.remove());
+  card.insertAdjacentHTML("beforeend",act(blocked.has(id)?"unblock":"block",id,blocked.has(id)?"Débloquer":"Bloquer")+act("ruser",id,"Signaler"));
+ });
+};
+const friendsBase=loadFriends;
+loadFriends=async()=>{await friendsBase();await decorate();};
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");
+ if(!b||!currentUser)return;
+ const a=b.dataset.a,id=b.dataset.id,me=currentUser.id;
+ run(async()=>{
+  if(a==="block"){
+   if(await ask("Bloquer ce membre ?",{input:false,ok:"Bloquer"})===null)return;
+   await q(db.from("al_blocks").insert({user_id:me,blocked_id:id}));
+   await q(db.from("al_friends").delete().or(`and(from_id.eq.${me},to_id.eq.${id}),and(from_id.eq.${id},to_id.eq.${me})`));
+   if(chatWith===id){chatWith=null;$("chatBox").innerHTML="";$("chatName").textContent="Choisis un ami";}
+   await loadFriends();toast("Membre bloqué.");
+  }
+  if(a==="unblock"){await q(db.from("al_blocks").delete().eq("user_id",me).eq("blocked_id",id));await loadFriends();toast("Membre débloqué.");}
+  const kind={ruser:"profil",rpost:"post",rcomment:"commentaire"}[a];
+  if(kind){
+   const reason=await ask("Pourquoi signales-tu ce "+kind+" ?",{ok:"Signaler"});
+   if(!reason?.trim())return;
+   await q(db.from("al_reports").insert({reporter:me,kind,target:id,reason:reason.trim()}));
+   toast("Signalement envoyé.");
+  }
+ });
 });
 </script>
 </body>
